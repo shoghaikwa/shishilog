@@ -854,7 +854,7 @@ function showActs(keep){
   <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button></p>
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
-    <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}<span class="tm">${ago(a.created_at)}</span></span>
+    <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
     ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}</li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
   ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
   <div class="row"><button class="btn" data-a="close">閉じる</button></div></div>`;
