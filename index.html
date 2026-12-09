@@ -661,9 +661,13 @@ sheet.addEventListener('click',async e=>{
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 /* keep the album where it was: the iPhone keyboard (writing a memo) can shift the page while the sheet is open */
 const _show=dlg.showModal.bind(dlg);
-dlg.showModal=()=>{openY=window.scrollY;_show()};
-const backTo=()=>{if(openY!=null&&Math.abs(window.scrollY-openY)>2)window.scrollTo(0,openY)};
-dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();backTo();requestAnimationFrame(backTo);setTimeout(backTo,350);setTimeout(()=>{backTo();openY=null},800)});
+const lockPage=y=>{const b=document.body.style;b.position='fixed';b.top=(-y)+'px';b.left='0';b.right='0';b.width='100%'};
+const unlockPage=()=>{const b=document.body.style;b.position=b.top=b.left=b.right=b.width=''};
+dlg.showModal=()=>{openY=window.scrollY;lockPage(openY);_show()};
+dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();
+  const y=openY;openY=null;unlockPage();if(y==null)return;
+  const back=()=>{if(!dlg.open&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
+  back();requestAnimationFrame(back);setTimeout(back,350);setTimeout(back,800)});
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
   if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
   openPhoto(b.dataset.id)});
