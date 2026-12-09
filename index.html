@@ -183,6 +183,10 @@ dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-back
 .mhead span{display:block;font-size:14px;color:var(--mute);margin-top:4px;word-break:break-all}
 .selbtn{border-color:transparent}
 header{padding-top:calc(22px + env(safe-area-inset-top))}
+.jump{position:fixed;right:max(14px,4vw);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:4}
+.jump[hidden],body:has(#selBar:not([hidden])) .jump{display:none}
+.jump button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#262421;display:grid;place-items:center;padding:0;box-shadow:0 8px 20px -8px rgb(0 0 0/.45);transition:opacity .2s}
+.jump button:disabled{opacity:.35}
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:10px;transition:box-shadow .2s}
 .topbar.stuck{box-shadow:0 10px 18px -14px rgb(0 0 0/.7)}
 .topbar.stuck header{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:0}
@@ -227,6 +231,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 <p id="status">読み込み中…</p>
 <main id="main"></main>
 
+<div class="jump" id="jump" hidden><button type="button" id="jTop" aria-label="一番上へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M12 20V9M7 13l5-5 5 5"/></svg></button><button type="button" id="jBot" aria-label="一番下へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M12 4v11M7 11l5 5 5-5"/></svg></button></div>
 <label class="fab" id="fab" for="file" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>写真を追加</label>
 <input type="file" id="file" accept="image/*" multiple>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -401,6 +406,11 @@ const setHtml=(sel,h)=>{const el=$(sel);if(el.dataset.h!==h){el.dataset.h=h;el.i
 function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want===want)return;img.dataset.want=want;const pre=new Image();pre.onload=()=>{if(img.dataset.want===want)img.src=want};pre.src=want}
 const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null)].join('|');
 let openY=null;
+{const j=document.getElementById('jump'),jt=document.getElementById('jTop'),jb=document.getElementById('jBot');
+const upd=()=>{if(document.body.style.position==='fixed')return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
+jt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+jb.addEventListener('click',()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(document.getElementById('main'));setInterval(upd,1500)}
 {const tb=document.getElementById('topbar');let st=false;const chk=()=>{if(document.body.style.position==='fixed')return;const v=window.scrollY>12;if(v!==st){st=v;tb.classList.toggle('stuck',v)}};addEventListener('scroll',chk,{passive:true});chk()}
 function render(){
   const all=[...pending,...photos].sort(byOrder);
