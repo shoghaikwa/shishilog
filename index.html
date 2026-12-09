@@ -757,6 +757,33 @@ async function backfill(){
   }finally{filling=false}
 }
 
+/* ---------- one-time move of the photos from the earlier album (staged in the private "import" bucket) ---------- */
+const IMPORT_DIR='import-6f8b8b6716fde4613f346ca4';let importing=false;
+async function importOld(){
+  if(importing||localStorage.getItem('shishi-imported')===IMPORT_DIR)return;importing=true;
+  try{
+    const imp=sb.storage.from('import');
+    const {data:mf,error}=await imp.download(IMPORT_DIR+'/manifest.json');
+    if(error||!mf)return;
+    const items=JSON.parse(await mf.text());
+    let n=0;
+    for(const it of items){
+      n++;toast(`以前の写真を移しています… ${n}/${items.length}`);
+      const path=`old/${it.asset}.jpg`;
+      const {data:ex}=await sb.from('photos').select('id').eq('path',path).limit(1);
+      if(ex&&ex.length)continue;
+      const cp=async(src,dst)=>{const {error}=await imp.copy(src,dst,{destinationBucket:BUCKET});if(error&&!/exist|duplicate/i.test(error.message||''))throw error};
+      await cp(`${IMPORT_DIR}/${it.asset}.jpg`,path);
+      let mi=null;if(it.memoImg){mi=`old/${it.memoImg}.png`;await cp(`${IMPORT_DIR}/${it.memoImg}.png`,mi)}
+      chk(await sb.from('photos').insert(toRow({asset:path,memoImg:mi,date:it.date,memo:it.memo,ink:it.ink,crop:it.crop||null,tags:it.tags||[],tilt:it.tilt,ord:Number.isFinite(it.ord)?it.ord:null,at:it.at})));
+    }
+    const {data:left}=await imp.list(IMPORT_DIR,{limit:1000});
+    if(left&&left.length)await imp.remove(left.map(f=>IMPORT_DIR+'/'+f.name));
+    localStorage.setItem('shishi-imported',IMPORT_DIR);toast(`以前の写真${items.length}枚を移しました`,4000);reloadSoon(0);
+  }catch(e){console.error(e);toast('以前の写真を移す途中で止まりました。開き直すと続きから再開します。',5000)}
+  finally{importing=false}
+}
+
 /* ---------- sign in with the shared passphrase, then connect ---------- */
 async function signedIn(){const {data}=await sb.auth.getSession();return data&&data.session}
 $('#loginF').addEventListener('submit',async e=>{
@@ -783,7 +810,7 @@ async function start(){
     photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0}});
     if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
-    render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs()}
+    render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs();importOld()}
   },err=>{clearTimeout(timer);loaded=true;$('#status').textContent='アルバムを読み込めませんでした。電波の良い所で開き直してください。';render()});
 }
 }
