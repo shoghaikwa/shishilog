@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ししログ</title>
+<meta name="theme-color" content="#3a3a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ししログ">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"zatsuA";src:url(fonts/zatsu-a.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"zatsuB";src:url(fonts/zatsu-b.woff2) format("woff2");font-display:swap}
+/* VOICE: calm, light, friendly — a small everyday app for two.
+   IDEA: a soft grey phone app (rounded cards, pill controls) holding a wall of instant prints.
+   PICTURE: the prints themselves, slightly tilted, white frames, marker-drawn date and words.
+   COLOUR and TYPE: soft sky-blue ground so the white prints stand out, translucent white rounded panels, near-black ink, the logo's orange as the one accent; logo image as title, Zen Maru Gothic UI.
+   LAYOUT: logo row with round select button, a rounded filter panel, prints oldest first grouped by month, floating pill add button. */
+:root{color-scheme:light;--bg:#3a3a38;--ink:#262421;--mute:#4c5e6e;--on:rgb(255 255 255/.78);--acc:#ef8c0c;--onacc:#fff;--card:#fff;--line:rgb(30 50 70/.13);--sheet:#fafaf9;--panel:rgb(255 255 255/.5);--soft:#efefed}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{padding:28px max(5vw,18px) 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1240px;margin:auto}
+h1{font:600 clamp(32px,7vw,46px)/1.05 "Klee One",serif;letter-spacing:.04em;margin:0;text-wrap:balance}
+.count{color:var(--mute);font-size:14px}
+#status{max-width:1240px;margin:4px auto 0;padding:0 max(5vw,18px);color:var(--mute);font-size:14px;min-height:1.5em}
+main{max-width:1240px;margin:auto;padding:0 max(5vw,18px) 140px}
+h2{font:500 15px/1 "Zen Maru Gothic",sans-serif;color:var(--mute);margin:34px 0 18px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:clamp(18px,3vw,30px) clamp(14px,2.6vw,28px)}
+.cheki{all:unset;box-sizing:border-box;display:block;background:var(--card);padding:0;container-type:inline-size;rotate:var(--r,0deg);box-shadow:0 1px 1px rgb(0 0 0/.08),0 8px 18px -8px rgb(0 0 0/.4);transition:rotate .25s,translate .25s;cursor:pointer}
+.cheki,.cheki img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.cheki:hover,.cheki:focus-visible{rotate:0deg;translate:0 -3px}
+.top{height:11cqw;display:block;padding:1.5cqw 8cqw 0}
+.mk{display:block;width:100%;height:100%;overflow:visible}
+.ph{position:relative;width:91%;margin:0 auto;aspect-ratio:46/62;background:#f1efec;overflow:hidden;container-type:inline-size}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mg{height:20cqw;overflow:hidden;display:grid;place-items:center;padding:0 5cqw;color:var(--pen,#1d1d1f)}
+.hand{width:100%;height:100%;object-fit:contain;display:block}
+.mg{position:relative}canvas.hand{position:absolute;inset:0}
+.hw{display:inline-block;white-space:nowrap}.hw span{display:inline-block}
+.ink-k{--pen:#1d1d1f}.ink-b{--pen:#1d3a9a}.ink-r{--pen:#c3242b}.ink-g{--pen:#1f6b3a}.ink-n{--pen:#6b3e1f}
+.busy .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.55) 50%,transparent 70%) 0 0/250% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.empty{display:grid;justify-items:center;gap:18px;padding:40px 0;text-align:center;color:var(--mute)}
+.empty .cheki{width:min(220px,60vw);--r:-3deg;cursor:default}
+.months{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,18px) 4px;max-width:1240px;margin:auto;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:15px;white-space:nowrap}
+.months button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.months:empty{display:none}
+.tags{padding-top:6px}.tags button{font-size:14px}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:0}
+.tagline span{font-size:13px;padding:3px 10px;border-radius:12px;background:light-dark(rgb(36 83 255/.1),rgb(255 213 74/.15));color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.addtag{display:flex;gap:8px}.addtag input{flex:1}
+.empty .ph{background:repeating-linear-gradient(135deg,#f0efec 0 10px,#e6e4e0 10px 20px)}
+.fab{position:fixed;right:max(18px,4vw);bottom:calc(20px + env(safe-area-inset-bottom));height:60px;padding:0 26px 0 20px;border-radius:30px;border:0;background:var(--acc);color:var(--onacc);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 24px -8px rgb(0 0 0/.55);z-index:5}
+.fab svg{width:24px;height:24px}
+.fab[hidden]{display:none}
+.selbtn{margin-left:auto;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:light-dark(rgb(255 255 255/.45),transparent);font-size:15px}
+.selbtn[hidden]{display:none}
+.selecting .cheki{rotate:0deg}
+.cheki .chk{position:absolute;top:2.5cqw;right:2.5cqw;width:13cqw;height:13cqw;border-radius:50%;border:2px solid #fff;background:rgb(0 0 0/.25);display:none;z-index:2}
+.selecting .cheki .chk{display:block}
+.cheki[aria-pressed=true] .chk{background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat;border-color:var(--acc)}
+.cheki[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:3px}
+.selbar{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));background:var(--sheet);display:flex;align-items:center;gap:12px;box-shadow:0 -8px 24px -12px rgb(0 0 0/.4);z-index:5}
+.selbar[hidden]{display:none}.selbar span{flex:1;font-weight:700;font-size:14px}.selbar{gap:8px}.selbar .btn{padding:0 12px}
+#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(640px,100vw);max-height:100dvh;border-radius:20px;box-shadow:0 30px 80px rgb(0 0 0/.4)}
+dialog::backdrop{background:rgb(10 10 10/.65);backdrop-filter:blur(3px)}
+@media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;width:100vw;max-width:100vw}}
+.sh{padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:14px;overflow:auto;max-height:100dvh}
+.sh .cheki{rotate:0deg;width:min(460px,90vw,calc((100dvh - var(--room,170px)) / 1.56));justify-self:center;--r:0deg;cursor:default;box-shadow:0 14px 30px -12px rgb(0 0 0/.45)}
+.sh .cheki:hover{translate:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;font-weight:500}
+.seg{display:flex;border:1px solid var(--line);border-radius:22px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;border:0;border-radius:19px;background:transparent;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.pad{width:100%;aspect-ratio:90/20;background:#fff;border-radius:6px;box-shadow:inset 0 0 0 2px light-dark(rgb(0 0 0/.12),rgb(0 0 0/.2));touch-action:none;display:block}
+.row.tight{flex-wrap:nowrap;gap:5px}.row.tight .btn{padding:0 8px;font-size:14px;flex:1 1 auto;white-space:nowrap}
+.menu{display:grid;gap:8px;width:min(360px,100%);justify-self:center}.menu .btn{width:100%}
+.row.tight .btn.x{flex:0 0 44px;padding:0;font-size:22px;line-height:1}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.del{color:#c0262d;border-color:currentColor}
+.fld{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.fld input[type=text],.fld input[type=date]{font-size:16px;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:light-dark(#fff,#161616);color:var(--ink);width:100%}
+.fld.dt{justify-items:center;text-align:center}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:220px;max-width:100%;min-width:0;text-align:center;line-height:46px}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:center}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px var(--sheet)}
+.sw .pen{background:currentColor}
+.months button{background:light-dark(rgb(255 255 255/.45),transparent)}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:-8px 0 0}
+.ask{text-align:center;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:14px;z-index:6;max-width:90vw}
+.toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.cheki{transition:none}.busy .ph::after{animation:none}}
+
+/* ---- ししログ look ---- */
+body{background:var(--bg)}
+header{align-items:center;padding:22px max(5vw,18px) 4px}
+h1{line-height:0}.logo{height:38px;width:auto;display:block}
+.count{background:rgb(255 255 255/.6);border-radius:12px;padding:2px 10px;font-size:13px}
+.selbtn{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 4px 14px -6px rgb(0 0 0/.25);font-size:14px;font-weight:700}
+.filters{max-width:calc(1240px - 2*max(5vw,18px));margin:14px max(5vw,18px) 0;background:var(--panel);border-radius:26px;padding:6px 0}
+@media(min-width:1300px){.filters{margin-inline:auto}}
+.filters:has(#months:empty):has(#tags:empty){display:none}
+.months{padding:6px 10px;margin:0;max-width:none}
+.months button{border:0;background:transparent;min-height:38px;color:var(--mute);font-weight:500}
+.months button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px rgb(0 0 0/.2)}
+.tags{border-top:1px solid var(--line);padding-top:8px}
+h2{color:var(--mute);font-size:14px;margin:30px 0 16px}
+h2::after{background:var(--line)}
+.cheki{box-shadow:0 1px 2px rgb(0 0 0/.06),0 10px 22px -12px rgb(0 0 0/.3)}
+.ph{background:#efeeec url(icon-faint.png) center/30% no-repeat}
+.ph img.bad{visibility:hidden}
+.fab{left:50%;right:auto;translate:-50% 0;height:58px;padding:0 28px 0 22px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 28px -10px rgb(0 0 0/.35)}
+.fab svg{color:var(--acc);stroke:var(--acc)}
+.selbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 12px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -10px rgb(0 0 0/.35)}
+dialog{background:var(--sheet);border-radius:28px}
+@media(max-width:600px){dialog{border-radius:28px 28px 0 0}}
+dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
+.btn{border:0;background:var(--soft);border-radius:22px}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.del{background:#fdecec;color:#c0262d}
+.seg{border:0;background:var(--panel);border-radius:24px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px rgb(0 0 0/.2)}
+.chips button{border:0;background:var(--soft)}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tagline span{background:#fdf0dc;color:#7a4a05}
+.fld input[type=text],.fld input[type=date]{background:#fff;border:1px solid var(--line);border-radius:14px}
+.toast{background:#262421;color:#fff}
+.selbar span{white-space:nowrap;font-size:13px}.selbar .btn{padding:0 11px;font-size:14px;white-space:nowrap}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+/* dark background: light text on the page itself */
+.count{background:rgb(255 255 255/.14);color:#fff}
+.filters{background:rgb(255 255 255/.1)}
+.filters .months button{color:var(--on)}
+.filters .months button[aria-pressed=true]{color:var(--ink)}
+.tags{border-top-color:rgb(255 255 255/.14)}
+#status{color:var(--on)}
+h2{color:var(--acc)}
+h2::after{background:rgb(255 255 255/.18)}
+.cheki{box-shadow:0 1px 2px rgb(0 0 0/.15),0 12px 26px -12px rgb(0 0 0/.55)}
+/* dark sheet */
+dialog{color-scheme:dark;--sheet:#2e2e2c;--ink:#f3f2ef;--mute:rgb(255 255 255/.6);--soft:rgb(255 255 255/.1);--line:rgb(255 255 255/.14);--panel:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.06)}
+dialog .cheki{color:#262421;box-shadow:0 14px 30px -12px rgb(0 0 0/.7)}
+dialog .seg button[aria-pressed=true]{color:#262421}
+dialog .btn{background:#f1f0ec;color:#262421}
+dialog .btn.pri{background:var(--acc);color:#fff}
+dialog .btn.del{background:#fbe3e3;color:#c0262d}
+dialog .btn:disabled{opacity:.45}
+dialog :focus-visible{outline:2px solid #fff;outline-offset:-4px}
+dialog :focus:not(:focus-visible){outline:none}
+dialog .fld input[type=text],dialog .fld input[type=date]{background:rgb(255 255 255/.08);color:var(--ink)}
+dialog .sw button[aria-pressed=true]{border-color:#fff}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-backdrop-filter:none}
+.order{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-4px}
+.order span{font-size:13px;color:var(--mute);min-width:9em;text-align:center}
+.order .btn{min-height:40px;padding:0 16px;font-size:14px}
+.mhead{display:flex;align-items:center;gap:16px;padding:4px 4px 2px}
+.mhead .mini{width:92px;flex:none}
+.sh .mhead .cheki{width:100%;box-shadow:0 6px 16px -6px rgb(0 0 0/.6)}
+.mhead b{display:block;font-size:18px}
+.mhead span{display:block;font-size:14px;color:var(--mute);margin-top:4px;word-break:break-all}
+.selbtn{border-color:transparent}
+header{padding-top:calc(22px + env(safe-area-inset-top))}
+.login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:28px;padding:24px}
+.login[hidden]{display:none}
+.login .logo{height:52px}
+.login form{display:grid;gap:12px;width:min(320px,86vw)}
+.login label{color:var(--on);font-size:14px}
+.login input[type=password]{font-size:17px;min-height:50px;padding:0 16px;border-radius:16px;border:0;background:#fff;color:#262421}
+.login .btn{min-height:50px;font-size:16px}
+.login p{color:#ffb4a8;font-size:14px;min-height:1.4em;margin:0;text-align:center}
+.share{display:grid;gap:12px;justify-items:center;text-align:center;padding:8px 0}
+.share p{margin:0}
+</style>
+</head>
+<body>
+<header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
+<div class="filters"><nav class="months" id="months" aria-label="月で絞り込む"></nav>
+<nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav></div>
+<p id="status">読み込み中…</p>
+<main id="main"></main>
+
+<label class="fab" id="fab" for="file" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>写真を追加</label>
+<input type="file" id="file" accept="image/*" multiple>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="selbar" id="selBar" hidden><span id="selN">写真を選んでください</span><button type="button" class="btn" id="selAll">すべて選択</button><button type="button" class="btn" id="selTag" disabled>タグ</button><button type="button" class="btn" id="selSave" disabled hidden>保存</button><button type="button" class="btn del" id="selDel" disabled>削除</button></div>
+
+<div class="login" id="login" hidden>
+  <img src="logo-w.png" alt="ししログ" class="logo">
+  <form id="loginF" autocomplete="on">
+    <input type="email" name="username" autocomplete="username" value="" hidden>
+    <label for="pw">ふたりの合言葉</label>
+    <input type="password" id="pw" name="password" autocomplete="current-password" enterkeyhint="go" required>
+    <button type="submit" class="btn pri" id="loginB">アルバムを開く</button>
+    <p id="loginMsg" role="status"></p>
+  </form>
+</div>
+<dialog id="dlg"><div class="sh" id="sheet"></div></dialog>
+
+<script src="vendor/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
+const MAXLEN=14;
+let downloads=null,db=null,assets=null,me=null,photos=[],pending=[],loaded=false,cur=null;
+let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){return 'all'}})();
+let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
+const cleanTag=t=>String(t||'').replace(/^[#＃\s]+/,'').trim().slice(0,20);
+const allTags=()=>{const m=new Map();for(const p of photos)for(const t of p.tags)m.set(t,(m.get(t)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).map(x=>x[0])};
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const penDate=s=>{const [y,m,d]=String(s||'').split('-');return y&&m&&d?`${y}.${+m}.${+d}`:''};
+const monthLabel=s=>{const [y,m]=String(s).split('-');return `${y}年${+m}月`};
+const thumbOf=p=>p.thumb?(local.get(p.thumb)||blobUrl(p.thumb)):srcOf(p);
+/* a copy saved on this phone that fails to open falls back to the online one */
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.closest('.ph'))return;if(i.dataset.net&&i.getAttribute('src')!==i.dataset.net){const k=[...local].find(([,v])=>v===i.getAttribute('src'));if(k)local.delete(k[0]);i.src=i.dataset.net}else i.classList.add('bad')},true);
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG')i.classList.remove('bad')},true);
+/* small copies kept on this phone (IndexedDB), so reopening the album shows them at once */
+const local=new Map();let idb=null;
+const idbReady=new Promise(res=>{
+  try{const r=indexedDB.open('shishi-thumbs',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('t');
+    r.onerror=()=>res();
+    r.onsuccess=()=>{idb=r.result;try{const q=idb.transaction('t').objectStore('t').openCursor();
+      q.onsuccess=()=>{const c=q.result;if(c){if(c.value instanceof Blob)local.set(c.key,URL.createObjectURL(c.value));c.continue()}else res()};q.onerror=()=>res()}catch(e){res()}};
+  }catch(e){res()}
+  setTimeout(res,1500);
+});
+let caching=false;
+async function cacheThumbs(){
+  if(!idb||caching)return;caching=true;
+  try{for(const p of photos){if(!p.thumb||local.has(p.thumb))continue;
+    try{const r=await fetch(blobUrl(p.thumb));if(!r.ok)continue;const b=await r.blob();if(!/^image\//.test(b.type)||!b.size)continue;
+      await new Promise((ok,ng)=>{const t=idb.transaction('t','readwrite');t.objectStore('t').put(b,p.thumb);t.oncomplete=ok;t.onerror=ng});
+      local.set(p.thumb,blobUrl(p.thumb)); /* stays on the network copy this visit; next open uses the saved one */
+    }catch(e){}}}
+  finally{caching=false}
+}
+const srcOf=p=>blobUrl(p.asset);
+
+/* ---------- Supabase backend (the same small interface the album used before) ---------- */
+const SB_URL='https://pvoyjkuykovvqroouzxm.supabase.co',SB_KEY='sb_publishable_aSaGmDExCSzBSFIc5RK8dw_nnAdCBG8';
+const LOGIN_EMAIL='futari@shishilog.app',BUCKET='photos';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'shishi-auth'}});
+const urlCache=(()=>{try{return JSON.parse(localStorage.getItem('shishi-urls')||'{}')}catch(e){return {}}})();
+const DAY=864e5,blank='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+function blobUrl(path){if(!path)return blank;const c=urlCache[path];return c&&c[1]>Date.now()+6e4?c[0]:blank}
+async function ensureUrls(paths){
+  const need=[...new Set(paths.filter(p=>p&&!(urlCache[p]&&urlCache[p][1]>Date.now()+DAY)))];
+  for(let i=0;i<need.length;i+=200){
+    const part=need.slice(i,i+200);
+    const {data,error}=await sb.storage.from(BUCKET).createSignedUrls(part,7*DAY/1000);
+    if(error)throw error;
+    for(const r of data||[])if(r.signedUrl&&!r.error)urlCache[r.path]=[r.signedUrl,Date.now()+7*DAY-DAY/2];
+  }
+  if(need.length){for(const k in urlCache)if(urlCache[k][1]<Date.now())delete urlCache[k];try{localStorage.setItem('shishi-urls',JSON.stringify(urlCache))}catch(e){}}
+}
+const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at'};
+const toRow=o=>{const r={};for(const [k,c] of Object.entries(FIELDS))if(o[k]!==undefined)r[c]=o[k];return r};
+const fromRow=r=>{const o={};for(const [k,c] of Object.entries(FIELDS))o[k]=r[c]??undefined;if(o.memoImg===undefined)o.memoImg=null;return o};
+const chk=({error})=>{if(error)throw error};
+let reloadT=null,reloadFn=null;
+const reloadSoon=(ms=150)=>{clearTimeout(reloadT);reloadT=setTimeout(()=>reloadFn&&reloadFn(),ms)};
+const sbDb={collection:()=>({
+  add:async o=>{chk(await sb.from('photos').insert(toRow(o)));reloadSoon()},
+  doc:id=>({
+    update:async patch=>{chk(await sb.from('photos').update(toRow(patch)).eq('id',id));reloadSoon()},
+    delete:async()=>{chk(await sb.from('photos').delete().eq('id',id));reloadSoon()}
+  }),
+  onSnapshot:(next,fail)=>{
+    let busy=false,again=false;
+    reloadFn=async()=>{
+      if(busy){again=true;return}busy=true;
+      try{
+        const {data,error}=await sb.from('photos').select('*').order('date').order('at');
+        if(error)throw error;
+        const rows=data||[];
+        await ensureUrls(rows.flatMap(r=>[r.path,r.thumb,r.memo_img]));
+        next({docs:rows.map(r=>({id:r.id,data:()=>fromRow(r)})),metadata:{fromCache:false}});
+      }catch(e){console.error(e);fail&&fail(e)}
+      finally{busy=false;if(again){again=false;reloadSoon(50)}}
+    };
+    reloadFn();
+    sb.channel('photos-live').on('postgres_changes',{event:'*',schema:'public',table:'photos'},()=>reloadSoon(300)).subscribe();
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reloadSoon(50)});
+    setInterval(()=>{if(document.visibilityState==='visible')reloadSoon(0)},5*60e3);
+    return ()=>{};
+  }
+})};
+const sbAssets={
+  upload:async blob=>{
+    const ext=/png/.test(blob.type)?'png':'jpg';
+    const path=`${new Date().toISOString().slice(0,7)}/${crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}.${ext}`;
+    chk(await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000',upsert:false}));
+    await ensureUrls([path]);
+    return {id:path,url:null};
+  },
+  delete:async path=>{if(path)chk(await sb.storage.from(BUCKET).remove([path]))}
+};
+/* saving to the phone: iOS needs the share sheet opened straight from a tap, so files are fetched first, then one more tap opens it */
+const sbDownloads={
+  prepare:async list=>{const files=[];for(const p of list){const r=await fetch(srcOf(p));if(!r.ok)throw new Error('fetch');const b=await r.blob();files.push(new File([b],`shishi_${(p.date||'photo').replace(/-/g,'')}_${String(p.id).slice(0,6)}.jpg`,{type:b.type||'image/jpeg'}))}return files},
+  give:async files=>{
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return}
+    for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  }
+};
+
+function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.hidden=!msg;clearTimeout(toast.t);if(msg&&ms)toast.t=setTimeout(()=>t.hidden=true,ms)}
+
+/* marker lettering: a thin handwriting face drawn with a wide round stroke,
+   the same nib as the finger pen, so typed words and dates match drawn ones */
+const inkEdge=c=>{const n=parseInt(c.slice(1),16);if(n<0x202020)return c;const f=.68;return '#'+[16,8,0].map(k=>Math.round(((n>>k)&255)*f).toString(16).padStart(2,'0')).join('')};
+const inkCore=c=>{const n=parseInt(c.slice(1),16);if(n>=0x202020)return c;return '#2b2b2e'};
+function marker(text,seed,W,H,maxFs,sw,col){
+  const chars=[...String(text)];if(!chars.length)return '';
+  let h=2166136261;for(const ch of String(seed))h=Math.imul(h^ch.charCodeAt(0),16777619);
+  const rnd=()=>{h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return ((h>>>0)%1000)/1000-.5};
+  const units=chars.reduce((a,c)=>a+(/[ -~]/.test(c)?.56:1),0);
+  const fs=Math.min(maxFs,(W*.92)/units);
+  const rot=chars.map(()=>(rnd()*2.4).toFixed(1)).join(' '),dy=chars.map((c,i)=>(i?rnd()*fs*.022:0).toFixed(1)).join(' ');
+  return `<svg class="mk" viewBox="0 0 ${W} ${H}" aria-label="${esc(text)}" role="img"><text x="${W/2}" y="${H/2}" dy="${dy}" rotate="${rot}" text-anchor="middle" dominant-baseline="central" font-family="zatsuA, zatsuB, Yomogi, sans-serif" font-size="${fs.toFixed(1)}" fill="${col}" stroke="${col}" stroke-width="${(fs*sw).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" opacity=".97" transform="rotate(${(rnd()*.8).toFixed(2)} ${W/2} ${H/2})">${esc(chars.join(''))}</text></svg>`;
+}
+const topHtml=p=>`<div class="top">${marker(penDate(p.date),(p.id||'x')+'d',840,95,62,.032,'#0a0a0b')}</div>`;
+function mgHtml(p){
+  const ink=INK.includes(p.ink)?p.ink:'k',memo=String(p.memo||'').slice(0,MAXLEN),n=[...memo].length;
+  if(p.memoImg)return `<div class="mg"><img class="hand" src="${esc(blobUrl(p.memoImg))}" alt="${esc(memo||'手書き')}"></div>`;
+  return `<div class="mg">${memo?marker(memo,(p.id||'x')+'m',900,200,104,.038,INK_FG[ink]):''}</div>`;
+}
+const cropOf=p=>{const c=p.crop||{};const n=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;return{x:n(c.x,50,0,100),y:n(c.y,50,0,100),z:n(c.z,1,1,3)}};
+const cropCss=c=>`object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.z})`;
+function chekiHtml(p,tag='button',extra=''){
+  const cr=cropOf(p);
+  const r=Math.max(-3,Math.min(3,+p.tilt||0));
+  return `<${tag} class="cheki${p.busy?' busy':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}</${tag}>`;
+}
+
+let lastKey='';
+const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
+const byOrder=(a,b)=>(a.date||'').localeCompare(b.date||'')||ordOf(a)-ordOf(b)||(a.at||0)-(b.at||0);
+const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
+async function moveCur(d){
+  const sb=sibsOf(cur),i=sb.findIndex(x=>x.id===cur.id),j=i+d;
+  if(i<0||j<0||j>=sb.length)return;
+  [sb[i],sb[j]]=[sb[j],sb[i]];
+  const ups=[];sb.forEach((p,k)=>{if(p.ord!==k*10){p.ord=k*10;ups.push([p.id,k*10])}});
+  render();showView();
+  try{await Promise.all(ups.map(([id,o])=>db.collection('photos').doc(id).update({ord:o})))}catch(e){toast('並び順を保存できませんでした。もう一度お試しください',3000)}
+}
+const setHtml=(sel,h)=>{const el=$(sel);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
+function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want===want)return;img.dataset.want=want;const pre=new Image();pre.onload=()=>{if(img.dataset.want===want)img.src=want};pre.src=want}
+const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null)].join('|');
+function render(){
+  const all=[...pending,...photos].sort(byOrder);
+  $('#count').textContent=photos.length?`${photos.length}枚`:'';
+  const keys=[...new Set(all.map(p=>(p.date||'').slice(0,7)))];
+  if(month!=='all'&&loaded&&!keys.includes(month))month='all';
+  const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
+  setHtml('#tags',tl.length?[['','すべてのタグ'],...tl.map(t=>[t,'#'+t])].map(([k,l])=>`<button type="button" data-t="${esc(k)}" aria-pressed="${tagF===k}">${esc(l)}</button>`).join(''):'');
+  setHtml('#months',keys.length>1?[['all','すべて'],...keys.map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  if(!all.length){lastKey='';
+    $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
+    return;
+  }
+  const groups=new Map();
+  let shown=0;for(const p of all){const k=(p.date||'').slice(0,7);if(month!=='all'&&k!==month)continue;if(tagF&&!(p.tags||[]).includes(tagF))continue;shown++;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
+  if(!shown){lastKey='';$('#main').innerHTML=`<div class="empty"><p>この条件の写真はありません。</p></div>`;return}
+  /* nothing on screen changed but lighter copies: swap those in place and leave the page alone */
+  const vis=[...groups].flatMap(([k,list])=>list);
+  const key=[tagF,month,selMode,...vis.map(p=>p.busy?'busy:'+p.id:p.id+'~'+sig(p)+'~'+(selMode&&sel.has(p.id)))].join('\n');
+  if(key===lastKey&&$('#main').querySelector('.cheki')){
+    for(const p of vis){if(p.busy)continue;const img=$('#main').querySelector(`.cheki[data-id="${CSS.escape(p.id)}"] .ph img`);if(img)swapSrc(img,thumbOf(p))}
+    return;
+  }
+  lastKey=key;const keepY=window.scrollY;
+  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2>${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?'disabled aria-label="アップロード中"':`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
+  /* keep cards whose content did not change, so their loaded photos never reload or flash */
+  const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
+  const t=document.createElement('template');t.innerHTML=html;
+  for(const n of t.content.querySelectorAll('.cheki[data-id]')){const o=old.get(n.dataset.id);if(o&&o.dataset.k===n.dataset.k){if(n.hasAttribute('aria-pressed'))o.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));else o.removeAttribute('aria-pressed');
+    /* a lighter copy arrived: load it first, then swap, so the print never goes blank */
+    const want=n.querySelector('.ph img')?.getAttribute('src'),img=o.querySelector('.ph img');
+    if(img&&want)swapSrc(img,want);
+    n.replaceWith(o)}}
+  $('#main').replaceChildren(t.content);
+  if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
+}
+$('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tagF=b.dataset.t;try{localStorage.setItem('shishi-tag',tagF)}catch(err){}render();window.scrollTo({top:0})});
+$('#months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
+
+/* ---------- EXIF date (JPEG) ---------- */
+async function exifDate(file){
+  try{
+    const buf=await file.slice(0,262144).arrayBuffer(),v=new DataView(buf);
+    if(v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o<v.byteLength-4){
+      const mk=v.getUint16(o),len=v.getUint16(o+2);
+      if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){
+        const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+        const ifd=(p)=>{const n=u16(p),out={};for(let i=0;i<n;i++){const e=p+2+i*12;out[u16(e)]={type:u16(e+2),count:u32(e+4),off:e+8}}return out};
+        const str=(e)=>{const p=e.count>4?u32(e.off):e.off;let s='';for(let i=0;i<e.count-1;i++)s+=String.fromCharCode(v.getUint8(t+p+i));return s};
+        const i0=ifd(u32(4));let s=null;
+        if(i0[0x8769]){const ex=ifd(u32(i0[0x8769].off));if(ex[0x9003])s=str(ex[0x9003]);else if(ex[0x9004])s=str(ex[0x9004])}
+        if(!s&&i0[0x0132])s=str(i0[0x0132]);
+        const m=s&&s.match(/^(\d{4}):(\d{2}):(\d{2})/);
+        return m&&m[1]!=='0000'?`${m[1]}-${m[2]}-${m[3]}`:null;
+      }
+      if((mk&0xFF00)!==0xFF00)break;
+      o+=2+len;
+    }
+  }catch(e){}
+  return null;
+}
+
+/* ---------- shrink before upload ---------- */
+async function shrink(file,max=1800,q=.86){
+  let src;
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
+  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  return await new Promise(res=>c.toBlob(res,'image/jpeg',q));
+}
+
+async function addFiles(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
+  if(!list.length)return;
+  let done=0,failed=0;
+  toast(`アップロード中… 0/${list.length}`);
+  for(const f of list){
+    const tmp={id:'tmp'+Math.random(),busy:true,at:Date.now(),date:today(),tilt:0,preview:URL.createObjectURL(f)};
+    pending.push(tmp);render();
+    try{
+      const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today());
+      tmp.date=date;render();
+      const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
+      const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
+      await db.collection('photos').add({asset:up.id,url:up.url,thumb:th,date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,by:me||'',at:Date.now()});
+    }catch(e){failed++;console.error(e)}
+    pending=pending.filter(p=>p!==tmp);URL.revokeObjectURL(tmp.preview);done++;
+    toast(`アップロード中… ${done}/${list.length}`);render();
+  }
+  toast(failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,3500);
+}
+$('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+
+/* ---------- detail sheet ---------- */
+const dlg=$('#dlg'),sheet=$('#sheet');
+let lite=false;
+const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
+const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(false);showView();dlg.showModal()}
+const room=px=>sheet.style.setProperty('--room',px+'px');
+function showView(){
+  if(lite){dlg.close();return}
+  const sb=sibsOf(cur),si=sb.findIndex(x=>x.id===cur.id);
+  room((cur.tags.length?255:225)+(sb.length>1?52:0));
+  sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
+  ${sb.length>1?`<div class="order"><button class="btn" data-a="mvL" ${si<=0?'disabled':''} aria-label="前へ移動">◀ 前へ</button><span>同じ日の ${si+1} / ${sb.length} 枚目</span><button class="btn" data-a="mvR" ${si>=sb.length-1?'disabled':''} aria-label="次へ移動">次へ ▶</button></div>`:''}
+  <div class="row tight"><button class="btn pri" data-a="note">書き込む</button><button class="btn" data-a="pos">位置</button><button class="btn" data-a="date">日付</button><button class="btn" data-a="tag">タグ</button></div>
+  <div class="row tight" style="margin-top:-6px">${downloads?'<button class="btn" data-a="dl">保存</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
+}
+function miniHtml(){
+  const memo=cur.memo?esc(cur.memo):cur.memoImg?'（手書きの書き込み）':'';
+  return `<div class="mhead"><div class="mini">${chekiHtml({...cur,src:thumbOf(cur),eager:true},'div')}</div><div><b>${esc(penDate(cur.date))}</b>${memo?`<span>${memo}</span>`:''}${cur.tags.length?`<span>${cur.tags.map(t=>'#'+esc(t)).join(' ')}</span>`:''}</div></div>`;
+}
+function showMenu(){
+  room(0);
+  sheet.innerHTML=`${miniHtml()}
+  <div class="menu">${downloads?'<button class="btn" data-a="dl">カメラロールに保存</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
+}
+function showAsk(){
+  room(250);
+  sheet.innerHTML=`${lite?miniHtml():photoOr()}<p class="ask">この写真をアルバムから削除しますか？<br><small style="color:var(--mute)">ふたりとも見られなくなります</small></p>
+  <div class="row"><button class="btn" data-a="view">やめる</button><button class="btn pri" data-a="del" style="background:#c0262d;border-color:#c0262d">削除する</button></div>`;
+}
+function showDate(){
+  room(235);
+  sheet.innerHTML=`${photoOr()}<label class="fld dt">写真の日付<input type="date" id="dIn" value="${esc(cur.date)}"></label>
+  <div class="row"><button class="btn" data-a="view">やめる</button><button class="btn pri" data-a="saveDate">保存</button></div>`;
+  $('#dIn').addEventListener('input',e=>{const t=sheet.querySelector('.top');if(t)t.outerHTML=topHtml({...cur,date:e.target.value})});
+}
+let draft=null;
+/* tags: single photo (cur) or the selected set (bulk) */
+let tagDraft=null,tagBulk=false;
+function showTags(bulk){
+  tagBulk=bulk;tagDraft=new Set(bulk?[]:cur.tags);
+  room(bulk?0:420);
+  const list=[...new Set([...allTags(),...tagDraft])];
+  sheet.innerHTML=`${bulk?`<p class="ask" style="font-weight:700;margin-top:6px">選んだ${sel.size}枚にタグを付ける</p>`:photoOr()}
+  <div class="fld">タグ（タップで付け外し）<div class="chips" id="chips">${list.length?list.map(t=>`<button type="button" data-tag="${esc(t)}" aria-pressed="${tagDraft.has(t)}">#${esc(t)}</button>`).join(''):'<span style="font-size:14px">まだタグはありません。下で作れます。</span>'}</div></div>
+  <div class="fld">新しいタグ<div class="addtag"><input type="text" id="tIn" maxlength="20" placeholder="例：沖縄旅行" enterkeyhint="done"><button class="btn" type="button" data-a="addTag">追加</button></div></div>
+  <div class="row tight"><button class="btn" data-a="${bulk?'close':'view'}">やめる</button><button class="btn pri" data-a="saveTags">保存</button></div>`;
+  $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;const t=b.dataset.tag;tagDraft.has(t)?tagDraft.delete(t):tagDraft.add(t);b.setAttribute('aria-pressed',tagDraft.has(t))});
+  $('#tIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag()}});
+}
+function addTag(){
+  const t=cleanTag($('#tIn').value);if(!t)return;
+  tagDraft.add(t);const c=$('#chips');if(!c.querySelector('button'))c.innerHTML='';
+  let b=[...c.querySelectorAll('[data-tag]')].find(x=>x.dataset.tag===t);
+  if(!b){c.insertAdjacentHTML('beforeend',`<button type="button" data-tag="${esc(t)}" aria-pressed="true">#${esc(t)}</button>`)}else b.setAttribute('aria-pressed','true');
+  $('#tIn').value='';
+}
+async function saveTags(){
+  const pend=cleanTag($('#tIn').value);if(pend)tagDraft.add(pend);
+  const add=[...tagDraft].slice(0,12);
+  if(!tagBulk)return save({tags:add},'タグを保存しました');
+  if(!add.length){dlg.close();return}
+  const ids=[...sel];let ok=0;dlg.close();
+  for(const id of ids){const p=photos.find(x=>x.id===id);if(!p)continue;
+    toast(`タグを付けています… ${ok}/${ids.length}`);
+    try{await db.collection('photos').doc(id).update({tags:[...new Set([...p.tags,...add])].slice(0,12)});ok++}catch(e){}}
+  toast(ok===ids.length?`${ok}枚に #${add.join(' #')} を付けました`:`${ids.length-ok}枚にタグを付けられませんでした`,3500);
+  if(ok===ids.length)setSel(false);
+}
+/* framing: drag the photo inside the frame, slider to zoom */
+let posDraft=null;
+function applyPos(){const img=sheet.querySelector('.ph img');if(img)img.style.cssText=cropCss(posDraft);const z=$('#zIn');if(z)z.value=posDraft.z}
+function showPos(){
+  posDraft=cropOf(cur);room(250);
+  sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),eager:true},'div')}
+  <p class="hint" style="margin:0">写真を指で動かして、写したい部分を枠に収めてください</p>
+  <label class="fld" style="grid-template-columns:auto 1fr;align-items:center;gap:12px">拡大<input type="range" id="zIn" min="1" max="3" step="0.01" value="${posDraft.z}" style="width:100%;accent-color:var(--acc);min-height:44px"></label>
+  <div class="row tight"><button class="btn" data-a="posReset">元に戻す</button><button class="btn" data-a="view">やめる</button><button class="btn pri" data-a="savePos">保存</button></div>`;
+  const ph=sheet.querySelector('.ph'),img=ph.querySelector('img');ph.style.touchAction='none';ph.style.cursor='grab';
+  $('#zIn').addEventListener('input',e=>{posDraft.z=+e.target.value;applyPos()});
+  let last=null;
+  ph.addEventListener('pointerdown',e=>{e.preventDefault();ph.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY]});
+  ph.addEventListener('pointermove',e=>{
+    if(!last||!img.naturalWidth)return;
+    const fw=ph.clientWidth,fh=ph.clientHeight,k=Math.max(fw/img.naturalWidth,fh/img.naturalHeight),z=posDraft.z;
+    const ox=img.naturalWidth*k*z-fw,oy=img.naturalHeight*k*z-fh;
+    const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
+    if(ox>1)posDraft.x=Math.max(0,Math.min(100,posDraft.x-dx/ox*100));
+    if(oy>1)posDraft.y=Math.max(0,Math.min(100,posDraft.y-dy/oy*100));
+    posDraft.x=Math.round(posDraft.x*10)/10;posDraft.y=Math.round(posDraft.y*10)/10;applyPos();
+  });
+  const end=()=>{last=null};ph.addEventListener('pointerup',end);ph.addEventListener('pointercancel',end);
+}
+let strokes=[];
+function showNote(){
+  draft={memo:cur.memo||'',ink:cur.ink||'k',mode:cur.memoImg?'pen':'text'};strokes=[];
+  noteUI();
+}
+function noteUI(){
+  const pen=draft.mode==='pen';
+  room(pen?470:400);
+  const has=cur.memo||cur.memoImg;
+  sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}
+  <div class="seg"><button type="button" data-mode="text" aria-pressed="${!pen}">文字で書く</button><button type="button" data-mode="pen" aria-pressed="${pen}">指で書く</button></div>
+  ${pen?`<canvas class="pad" id="pad"></canvas><div class="row tight"><button class="btn" data-a="undo">1画戻す</button><button class="btn" data-a="wipe">全部消す</button></div>`
+  :`<label class="fld">余白に書く言葉（${MAXLEN}文字まで）<input type="text" id="nIn" maxlength="${MAXLEN}" placeholder="例：気をつけてね!!" value="${esc(draft.memo)}" enterkeyhint="done"></label>`}
+  <div class="sw" id="swI" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-i="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${draft.ink===i}"><span class="pen" style="width:20px;height:20px;border-radius:50%"></span></button>`).join('')}</div>
+  <div class="row tight">${has?'<button class="btn del" data-a="peel">消す</button>':''}<button class="btn" data-a="view">やめる</button><button class="btn pri" data-a="saveNote">保存</button></div>`;
+  const drawMg=()=>{sheet.querySelector('.mg').outerHTML=pen?'<div class="mg"><canvas class="hand" id="mini"></canvas></div>':mgHtml({...cur,...draft,memoImg:null})};
+  drawMg();
+  sheet.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{draft.mode=b.dataset.mode;noteUI()}));
+  $('#swI').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draft.ink=b.dataset.i;$('#swI').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));pen?paint():drawMg()});
+  if(!pen){$('#nIn').addEventListener('input',e=>{draft.memo=e.target.value;drawMg()});return}
+  const pad=$('#pad');let curS=null;
+  const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);curS=[pt(e)];strokes.push(curS);paint()});
+  pad.addEventListener('pointermove',e=>{if(!curS)return;for(const ce of (e.getCoalescedEvents?.()||[e]))curS.push(pt(ce));paint()});
+  const end=()=>{curS=null};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+  paint();
+}
+/* marker ink: round nib, slightly translucent so crossings darken, edges a touch uneven */
+function drawInk(c,W,H,col){
+  const x=c.getContext('2d');x.clearRect(0,0,W,H);x.lineCap='round';x.lineJoin='round';
+  const lw=W*.016;
+  for(const s of strokes){
+    x.globalAlpha=.9;x.strokeStyle=col;x.fillStyle=col;
+    if(s.length<2){x.beginPath();x.arc(s[0][0]*W,s[0][1]*H,lw/2,0,7);x.fill();continue}
+    for(const [k,a] of [[1,.9],[.55,.35]]){
+      x.globalAlpha=a;x.lineWidth=lw*k;x.beginPath();x.moveTo(s[0][0]*W,s[0][1]*H);
+      for(let i=1;i<s.length-1;i++){const mx=(s[i][0]+s[i+1][0])/2*W,my=(s[i][1]+s[i+1][1])/2*H;x.quadraticCurveTo(s[i][0]*W,s[i][1]*H,mx,my)}
+      const l=s[s.length-1];x.lineTo(l[0]*W,l[1]*H);x.stroke();
+    }
+  }
+  x.globalAlpha=1;
+}
+function paint(){
+  const col=INK_FG[draft.ink]||'#1d1d1f';
+  for(const c of [$('#pad'),$('#mini')]){if(!c)continue;const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);
+    const W=Math.round(r.width*d),H=Math.round(r.height*d);if(c.width!==W)c.width=W;if(c.height!==H)c.height=H;drawInk(c,W,H,col)}
+}
+async function savePen(){
+  const old=cur.memoImg;
+  if(!strokes.length){if(old)return save({memoImg:null,memo:'',ink:draft.ink},'書き込みを消しました');return showView()}
+  const c=document.createElement('canvas');c.width=1000;c.height=222;drawInk(c,1000,222,INK_FG[draft.ink]||'#1d1d1f');
+  toast('保存中…');
+  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const up=await assets.upload(blob);
+    await save({memoImg:up.id,memo:'',ink:draft.ink,note:null},'書き込みました');
+    if(old){try{await assets.delete(old)}catch(e){}}}
+  catch(e){toast('保存できませんでした。もう一度お試しください。',3500)}
+}
+async function save(patch,msg){
+  const id=cur.id;
+  try{await db.collection('photos').doc(id).update(patch);Object.assign(cur,patch);toast(msg,2000);showView()}
+  catch(e){toast('保存できませんでした。もう一度お試しください。',3500)}
+}
+sheet.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+  if(a==='close')dlg.close();
+  else if(a==='view')showView();
+  else if(a==='ask')showAsk();
+  else if(a==='date')showDate();
+  else if(a==='note')showNote();
+  else if(a==='saveDate'){const v=$('#dIn').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))save({date:v},'日付を変更しました')}
+  else if(a==='saveNote'){
+    if(draft.mode==='pen')savePen();
+    else{const t=draft.memo.trim().slice(0,MAXLEN),old=cur.memoImg;await save({memo:t,ink:draft.ink,memoImg:null,note:null},t?'書き込みました':'書き込みを消しました');if(old){try{await assets.delete(old)}catch(e){}}}}
+  else if(a==='peel'){const old=cur.memoImg;await save({memo:'',memoImg:null,note:null},'書き込みを消しました');if(old){try{await assets.delete(old)}catch(e){}}}
+  else if(a==='undo'){strokes.pop();paint()}
+  else if(a==='wipe'){strokes=[];paint()}
+  else if(a==='bulkDel')bulkDelete();
+  else if(a==='dl')savePhoto(cur);
+  else if(a==='mvL')moveCur(-1);
+  else if(a==='mvR')moveCur(1);
+  else if(a==='pos')showPos();
+  else if(a==='posReset'){posDraft={x:50,y:50,z:1};applyPos()}
+  else if(a==='savePos')save({crop:{...posDraft}},'位置を保存しました');
+  else if(a==='tag')showTags(false);
+  else if(a==='addTag')addTag();
+  else if(a==='saveTags')saveTags();
+  else if(a==='del'){
+    const p=cur;
+    try{await db.collection('photos').doc(p.id).delete();dlg.close();toast('削除しました',2000);
+      for(const x of [p.asset,p.memoImg,p.thumb])if(x){try{await assets.delete(x)}catch(err){}}}
+    catch(err){toast('削除できませんでした。もう一度お試しください。',3500)}
+  }
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>setLite(false));
+$('#main').addEventListener('click',e=>{const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
+  if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
+  openPhoto(b.dataset.id)});
+
+/* ---------- select & bulk delete ---------- */
+let selMode=false;const sel=new Set();
+function selUI(){
+  for(const id of [...sel])if(!photos.some(p=>p.id===id))sel.delete(id);
+  document.body.classList.toggle('selecting',selMode);
+  $('#selBtn').textContent=selMode?'キャンセル':'選択';
+  $('#selBar').hidden=!selMode;$('#fab').hidden=selMode||!assets;
+  $('#selN').textContent=sel.size?`${sel.size}枚を選択中`:'写真を選んでください';
+  $('#selDel').disabled=!sel.size;$('#selTag').disabled=!sel.size;$('#selSave').disabled=!sel.size;
+  $('#selAll').textContent=sel.size&&sel.size===visibleIds().length?'選択を解除':'すべて選択';
+}
+const visibleIds=()=>[...document.querySelectorAll('#main .cheki[data-id]')].map(b=>b.dataset.id);
+function setSel(on){selMode=on;sel.clear();render();selUI()}
+$('#selBtn').addEventListener('click',()=>setSel(!selMode));
+$('#selAll').addEventListener('click',()=>{const ids=visibleIds();if(sel.size===ids.length)sel.clear();else ids.forEach(i=>sel.add(i));render();selUI()});
+$('#selSave').addEventListener('click',async()=>{
+  const list=[...sel].map(id=>photos.find(x=>x.id===id)).filter(Boolean);
+  if(list.length>20){toast('一度に保存できるのは20枚までです',3000);return}
+  savePhotos(list);
+});
+$('#selTag').addEventListener('click',()=>{if(!sel.size)return;cur=null;showTags(true);dlg.showModal()});
+$('#selDel').addEventListener('click',()=>{
+  if(!sel.size)return;cur=null;room(330);
+  sheet.innerHTML=`<p class="ask" style="font-size:18px;font-weight:700;margin-top:10px">${sel.size}枚の写真を削除しますか？</p><p class="ask" style="color:var(--mute)">ふたりとも見られなくなります。元に戻せません。</p>
+  <div class="row"><button class="btn" data-a="close">やめる</button><button class="btn pri" data-a="bulkDel" style="background:#c0262d;border-color:#c0262d">削除する</button></div>`;
+  dlg.showModal();
+});
+async function bulkDelete(){
+  const ids=[...sel];let ok=0;dlg.close();
+  for(const id of ids){
+    const p=photos.find(x=>x.id===id);
+    toast(`削除中… ${ok}/${ids.length}`);
+    try{await db.collection('photos').doc(id).delete();ok++;sel.delete(id);for(const a of [p&&p.asset,p&&p.memoImg,p&&p.thumb])if(a){try{await assets.delete(a)}catch(e){}}}catch(e){}
+  }
+  toast(ok===ids.length?`${ok}枚削除しました`:`${ids.length-ok}枚を削除できませんでした`,3000);
+  if(ok===ids.length)setSel(false);else selUI();
+}
+
+/* ---------- long press: grid print or the big print opens the menu ---------- */
+let lpT=null,lpFired=false,lpXY=null;
+const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:e.target.closest('#main .cheki[data-id], #sheet .ph');
+document.addEventListener('pointerdown',e=>{
+  const t=lpTarget(e);if(!t||selMode)return;
+  lpFired=false;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);
+  lpT=setTimeout(()=>{
+    if(t.dataset.id){const p=photos.find(x=>x.id===t.dataset.id);if(!p)return;cur=p}
+    if(!cur)return;
+    lpFired=true;try{navigator.vibrate?.(12)}catch(err){}
+    if(!dlg.open)setLite(true);
+    showMenu();if(!dlg.open)dlg.showModal();
+  },480);
+});
+document.addEventListener('pointermove',e=>{if(lpXY&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])>10){clearTimeout(lpT);lpXY=null}});
+for(const ev of ['pointerup','pointercancel','scroll'])document.addEventListener(ev,()=>{clearTimeout(lpT);lpXY=null},{passive:true,capture:true});
+document.addEventListener('contextmenu',e=>{if(lpTarget(e))e.preventDefault()});
+
+/* ---------- save the full-size photo (not the small copy) to the phone ---------- */
+async function savePhotos(list){
+  if(!list.length)return;
+  const wasOpen=dlg.open;
+  toast(list.length>1?`写真を用意しています… (${list.length}枚)`:'写真を用意しています…');
+  let files;
+  try{files=await downloads.prepare(list)}catch(e){toast('写真を用意できませんでした。もう一度お試しください。',3500);return}
+  toast('',0);
+  room(0);
+  sheet.innerHTML=`<div class="share"><p><b>${files.length}枚の写真の準備ができました</b></p><p style="font-size:14px;color:var(--mute)">下のボタンで開くメニューから「${files.length>1?`${files.length}枚の画像を保存`:'画像を保存'}」を選ぶと、カメラロールに入ります。</p>
+  <button class="btn pri" type="button" id="shareGo" style="width:100%">カメラロールに保存する</button><button class="btn" type="button" data-a="close" style="width:100%">やめる</button></div>`;
+  if(!wasOpen){setLite(true);dlg.showModal()}
+  $('#shareGo').addEventListener('click',async()=>{
+    try{await downloads.give(files);dlg.close();toast('保存しました',2500)}
+    catch(e){if(e&&e.name==='AbortError')return;toast('保存できませんでした。もう一度お試しください。',3500)}
+  });
+}
+const savePhoto=p=>p&&savePhotos([p]);
+
+/* ---------- small copies for the wall: older photos get one made once, in the background ---------- */
+const tried=new Set();let filling=false;
+async function backfill(){
+  if(filling||!assets||!db)return;filling=true;
+  try{
+    for(;;){
+      const p=photos.find(x=>!x.thumb&&x.asset&&!tried.has(x.id));if(!p)break;tried.add(p.id);
+      try{
+        const r=await fetch(srcOf(p));if(!r.ok)continue;
+        const small=await shrink(await r.blob(),640,.8);
+        const fresh=photos.find(x=>x.id===p.id);if(!fresh||fresh.thumb)continue;
+        const up=await assets.upload(small);
+        await db.collection('photos').doc(p.id).update({thumb:up.id});
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,150));
+    }
+  }finally{filling=false}
+}
+
+/* ---------- sign in with the shared passphrase, then connect ---------- */
+async function signedIn(){const {data}=await sb.auth.getSession();return data&&data.session}
+$('#loginF').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#loginB'),m=$('#loginMsg');b.disabled=true;m.textContent='確認しています…';
+  try{
+    const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL,password:$('#pw').value});
+    if(error){m.textContent=/invalid/i.test(error.message)?'合言葉が違います':'うまくつながりませんでした。もう一度お試しください。';return}
+    m.textContent='';$('#login').hidden=true;start();
+  }finally{b.disabled=false}
+});
+let started=false;
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&started)location.reload()});
+(async()=>{
+  await idbReady;
+  if(await signedIn())start();else{$('#login').hidden=false;$('#status').textContent=''}
+})();
+async function start(){
+  if(started)return;started=true;
+  db=sbDb;assets=sbAssets;downloads=sbDownloads;
+  try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
+  $('#fab').hidden=false;$('#selBtn').hidden=false;
+  const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
+  db.collection('photos').onSnapshot(snap=>{
+    photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0}});
+    if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
+    if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
+    render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs()}
+  },err=>{clearTimeout(timer);loaded=true;$('#status').textContent='アルバムを読み込めませんでした。電波の良い所で開き直してください。';render()});
+}
+}
+</script>
+</body>
+</html>
