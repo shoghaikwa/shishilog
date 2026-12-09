@@ -375,6 +375,7 @@ async function moveCur(d){
 const setHtml=(sel,h)=>{const el=$(sel);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
 function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want===want)return;img.dataset.want=want;const pre=new Image();pre.onload=()=>{if(img.dataset.want===want)img.src=want};pre.src=want}
 const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null)].join('|');
+let openY=null;
 function render(){
   const all=[...pending,...photos].sort(byOrder);
   $('#count').textContent=photos.length?`${photos.length}枚`:'';
@@ -397,7 +398,7 @@ function render(){
     for(const p of vis){if(p.busy)continue;const img=$('#main').querySelector(`.cheki[data-id="${CSS.escape(p.id)}"] .ph img`);if(img)swapSrc(img,thumbOf(p))}
     return;
   }
-  lastKey=key;const keepY=window.scrollY;
+  lastKey=key;const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
   const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2>${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?'disabled aria-label="アップロード中"':`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
   const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
@@ -658,7 +659,11 @@ sheet.addEventListener('click',async e=>{
   }
 });
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>setLite(false));
+/* keep the album where it was: the iPhone keyboard (writing a memo) can shift the page while the sheet is open */
+const _show=dlg.showModal.bind(dlg);
+dlg.showModal=()=>{openY=window.scrollY;_show()};
+const backTo=()=>{if(openY!=null&&Math.abs(window.scrollY-openY)>2)window.scrollTo(0,openY)};
+dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();backTo();requestAnimationFrame(backTo);setTimeout(backTo,350);setTimeout(()=>{backTo();openY=null},800)});
 $('#main').addEventListener('click',e=>{const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
   if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
   openPhoto(b.dataset.id)});
