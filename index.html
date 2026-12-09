@@ -409,7 +409,7 @@ function render(){
   if(month!=='all'&&loaded&&!keys.includes(month))month='all';
   const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
   setHtml('#tags',tl.length?[['','すべてのタグ'],...tl.map(t=>[t,'#'+t])].map(([k,l])=>`<button type="button" data-t="${esc(k)}" aria-pressed="${tagF===k}">${esc(l)}</button>`).join(''):'');
-  setHtml('#months',keys.length>1?[['all','すべて'],...keys.map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  setHtml('#months',keys.length>1?[['all','すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
   if(!all.length){lastKey='';
     $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
