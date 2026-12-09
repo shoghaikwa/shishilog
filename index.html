@@ -183,6 +183,24 @@ dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-back
 .mhead span{display:block;font-size:14px;color:var(--mute);margin-top:4px;word-break:break-all}
 .selbtn{border-color:transparent}
 header{padding-top:calc(22px + env(safe-area-inset-top))}
+.bell{margin-left:auto;position:relative;width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#262421;display:grid;place-items:center;box-shadow:0 4px 14px -6px rgb(0 0 0/.25);padding:0}
+.bell[hidden]{display:none}.bell:not([hidden])+.selbtn{margin-left:0}
+.bell b{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0353c;color:#fff;font-size:12px;line-height:22px;text-align:center;font-weight:700;border:2px solid var(--bg)}
+.bell b[hidden]{display:none}
+.act h3{margin:4px 0 2px;text-align:center;font-size:19px}
+.act .me{text-align:center;font-size:12px;color:var(--mute);margin:0 0 6px}.act .me button{background:none;border:0;color:var(--acc);font-size:12px;text-decoration:underline;padding:4px}
+.act ul{list-style:none;margin:0;padding:0;max-height:min(62dvh,560px);overflow:auto;-webkit-overflow-scrolling:touch}
+.act li{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.act li:last-child{border-bottom:0}
+.act .av{flex:none;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+.act .av.me2{background:#5b6b7a}
+.act .tx{flex:1;min-width:0;font-size:14px;line-height:1.45}.act .tx b{font-weight:700}.act .tx q{quotes:"「" "」"}
+.act .tm{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.act .tx .new{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0353c;margin-left:6px;vertical-align:middle}
+.act .th{flex:none;width:64px;height:48px;border-radius:10px;object-fit:cover;background:var(--soft)}
+.act .empty{text-align:center;color:var(--mute);padding:28px 0;font-size:14px}
+.act .opt{display:block;margin:10px auto 0;font-size:13px}
+.nameIn{display:block;width:100%;margin:10px 0 4px;font-size:17px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:28px;padding:24px}
 .login[hidden]{display:none}
 .login .logo{height:52px}
@@ -196,7 +214,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
-<header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
+<header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="bell" id="bellBtn" hidden aria-label="アクティビティ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b></button><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
 <div class="filters"><nav class="months" id="months" aria-label="月で絞り込む"></nav>
 <nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav></div>
 <p id="status">読み込み中…</p>
@@ -287,7 +305,7 @@ const chk=({error})=>{if(error)throw error};
 let reloadT=null,reloadFn=null;
 const reloadSoon=(ms=150)=>{clearTimeout(reloadT);reloadT=setTimeout(()=>reloadFn&&reloadFn(),ms)};
 const sbDb={collection:()=>({
-  add:async o=>{chk(await sb.from('photos').insert(toRow(o)));reloadSoon()},
+  add:async o=>{const r=await sb.from('photos').insert(toRow(o)).select('id');chk(r);reloadSoon();return {id:r.data&&r.data[0]?r.data[0].id:null}},
   doc:id=>({
     update:async patch=>{chk(await sb.from('photos').update(toRow(patch)).eq('id',id));reloadSoon()},
     delete:async()=>{chk(await sb.from('photos').delete().eq('id',id));reloadSoon()}
@@ -453,7 +471,7 @@ async function shrink(file,max=1800,q=.86){
 async function addFiles(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
   if(!list.length)return;
-  let done=0,failed=0;
+  let done=0,failed=0;const newIds=[];
   toast(`アップロード中… 0/${list.length}`);
   for(const f of list){
     const tmp={id:'tmp'+Math.random(),busy:true,at:Date.now(),date:today(),tilt:0,preview:URL.createObjectURL(f)};
@@ -463,12 +481,13 @@ async function addFiles(files){
       tmp.date=date;render();
       const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
       const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
-      await db.collection('photos').add({asset:up.id,url:up.url,thumb:th,date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,by:me||'',at:Date.now()});
+      const ad=await db.collection('photos').add({asset:up.id,url:up.url,thumb:th,date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,by:me||'',at:Date.now()});if(ad&&ad.id)newIds.push(ad.id);
     }catch(e){failed++;console.error(e)}
     pending=pending.filter(p=>p!==tmp);URL.revokeObjectURL(tmp.preview);done++;
     toast(`アップロード中… ${done}/${list.length}`);render();
   }
   toast(failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,3500);
+  if(newIds.length)logAct('add',newIds,'');
 }
 $('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 
@@ -477,7 +496,7 @@ const dlg=$('#dlg'),sheet=$('#sheet');
 let lite=false;
 const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
-function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(false);showView();dlg.showModal()}
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(false);showView();if(!dlg.open)dlg.showModal()}
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite){dlg.close();return}
@@ -618,7 +637,7 @@ async function savePen(){
   const c=document.createElement('canvas');c.width=1000;c.height=222;drawInk(c,1000,222,INK_FG[draft.ink]||'#1d1d1f');
   toast('保存中…');
   try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const up=await assets.upload(blob);
-    await save({memoImg:up.id,memo:'',ink:draft.ink,note:null},'書き込みました');
+    await save({memoImg:up.id,memo:'',ink:draft.ink,note:null},'書き込みました');logAct('memo',[cur.id],'');
     if(old){try{await assets.delete(old)}catch(e){}}}
   catch(e){toast('保存できませんでした。もう一度お試しください。',3500)}
 }
@@ -637,7 +656,7 @@ sheet.addEventListener('click',async e=>{
   else if(a==='saveDate'){const v=$('#dIn').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))save({date:v},'日付を変更しました')}
   else if(a==='saveNote'){
     if(draft.mode==='pen')savePen();
-    else{const t=draft.memo.trim().slice(0,MAXLEN),old=cur.memoImg;await save({memo:t,ink:draft.ink,memoImg:null,note:null},t?'書き込みました':'書き込みを消しました');if(old){try{await assets.delete(old)}catch(e){}}}}
+    else{const t=draft.memo.trim().slice(0,MAXLEN),old=cur.memoImg;const wasMemo=cur.memo;await save({memo:t,ink:draft.ink,memoImg:null,note:null},t?'書き込みました':'書き込みを消しました');if(t&&t!==wasMemo)logAct('memo',[cur.id],t);if(old){try{await assets.delete(old)}catch(e){}}}}
   else if(a==='peel'){const old=cur.memoImg;await save({memo:'',memoImg:null,note:null},'書き込みを消しました');if(old){try{await assets.delete(old)}catch(e){}}}
   else if(a==='undo'){strokes.pop();paint()}
   else if(a==='wipe'){strokes=[];paint()}
@@ -803,6 +822,66 @@ $('#loginF').addEventListener('submit',async e=>{
     m.textContent='';$('#login').hidden=true;start();
   }finally{b.disabled=false}
 });
+/* ---------- activity: who added photos / wrote on them, unread count + home-screen badge ---------- */
+let myName=localStorage.getItem('shishi-name')||'';
+let acts=[],actT=null;
+const seenAt=()=>localStorage.getItem('shishi-seen')||'';
+async function logAct(kind,ids,memo){
+  try{const {error}=await sb.from('activity').insert({actor:myName||'だれか',kind,photo_ids:ids.map(String),memo:memo||''});if(error)throw error;loadActs()}catch(e){console.error(e)}
+}
+async function loadActs(){
+  try{const {data,error}=await sb.from('activity').select('*').order('created_at',{ascending:false}).limit(100);if(error)throw error;acts=data||[]}
+  catch(e){console.error(e);return}
+  if(!seenAt()&&acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);
+  updBadge();if(dlg.open&&sheet.querySelector('.act'))showActs(true);
+}
+const unread=()=>{const s=seenAt();return acts.filter(a=>a.actor!==myName&&(!s||a.created_at>s)).length};
+function updBadge(){
+  const n=unread(),b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':n;
+  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
+}
+function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった今';if(d<3600)return `${Math.floor(d/60)}分前`;if(d<86400)return `${Math.floor(d/3600)}時間前`;if(d<604800)return `${Math.floor(d/86400)}日前`;if(d<2592000)return `${Math.floor(d/604800)}週間前`;const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}
+function actLine(a){
+  const n=(a.photo_ids||[]).length;
+  if(a.kind==='add')return `が写真を${n>1?n+'枚':''}追加しました`;
+  if(a.kind==='memo')return a.memo?`が書き込みました：<q>${esc(a.memo)}</q>`:'が手書きで書き込みました';
+  return 'が更新しました';
+}
+function showActs(keep){
+  const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
+  const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
+  sheet.innerHTML=`<div class="act"><h3>アクティビティ</h3>
+  <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button></p>
+  ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
+    return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
+    <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}<span class="tm">${ago(a.created_at)}</span></span>
+    ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}</li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
+  ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
+  <div class="row"><button class="btn" data-a="close">閉じる</button></div></div>`;
+  if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();
+}
+function askName(then){
+  sheet.innerHTML=`<div class="act"><h3>あなたの名前</h3><p class="me" style="margin-top:6px">アクティビティに「○○が写真を追加しました」と表示する名前です。<br>この iPhone だけに保存されます。</p>
+  <input class="nameIn" id="nmIn" maxlength="12" value="${esc(myName)}" placeholder="例：しょう" autocomplete="nickname">
+  <div class="row"><button class="btn pri" data-a="saveName">決定</button></div></div>`;
+  askName.then=then;if(!dlg.open)dlg.showModal();
+}
+sheet.addEventListener('click',async e=>{
+  const li=e.target.closest('.act li[data-open]');if(li&&li.dataset.open){const p=photos.find(x=>String(x.id)===li.dataset.open);if(p)openPhoto(p.id);return}
+  const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='rename')askName(()=>showActs());
+  else if(a==='saveName'){const v=$('#nmIn').value.trim().slice(0,12);if(!v){$('#nmIn').focus();return}myName=v;localStorage.setItem('shishi-name',v);const t=askName.then;askName.then=null;if(t)t();else dlg.close();updBadge()}
+  else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
+});
+$('#bellBtn').addEventListener('click',()=>{showActs();if(!dlg.open)dlg.showModal();loadActs()});
+function startActs(){
+  $('#bellBtn').hidden=false;loadActs();
+  sb.channel('activity-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
+  setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
+  if(!myName)setTimeout(()=>{if(!dlg.open)askName(null)},900);
+}
+
 let started=false;
 sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&started)location.reload()});
 (async()=>{
@@ -813,7 +892,7 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;
+  $('#fab').hidden=false;$('#selBtn').hidden=false;startActs();
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
     photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0}});
