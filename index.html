@@ -162,6 +162,9 @@ dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
 .tags{border-top-color:rgb(255 255 255/.14)}
 #tags{display:none}
 #scrub{display:none!important}
+.filters .months .rechip{border:0;background:rgb(255 255 255/.14);color:#fff;width:40px;min-height:38px;padding:0;display:grid;place-items:center;flex:none}
+.filters .months .rechip:active svg{rotate:180deg;transition:rotate .3s}
+.relink{all:unset;color:var(--acc);text-decoration:underline;cursor:pointer}
 /* stickers */
 .stk{position:absolute;translate:-50% -50%;z-index:3;pointer-events:none;line-height:0}
 .stk img{width:100%;height:auto;display:block;filter:drop-shadow(0 1.5px 1.5px rgb(0 0 0/.35))}
@@ -617,7 +620,8 @@ function render(){
   const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
   setHtml('#tags','');
   const tagChip=tl.length?`<button type="button" class="tagpick" data-tp aria-pressed="${!!tagF}" aria-label="タグで絞り込む">${tagF?`#${esc(tagF)}<span class="x">✕</span>`:'＃タグ'}</button>`:'';
-  setHtml('#months',(keys.length>1||tl.length)?tagChip+[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  const reChip='<button type="button" class="rechip" data-reload aria-label="写真を読み込み直す"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
+  setHtml('#months',reChip+tagChip+(keys.length<2?'':[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join('')));
   if(!all.length){lastKey='';
     $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
@@ -684,6 +688,9 @@ function showTagPick(){
   <div class="row">${tagF?'<button class="btn" type="button" data-pick="">絞り込みをやめる</button>':''}<button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
   if(!dlg.open){setLite(true);dlg.showModal()}
 }
+/* reload: forget the saved photo links (they may have gone stale) and start the page fresh */
+function hardReload(){try{localStorage.removeItem('shishi-urls')}catch(e){}toast('読み込み直しています…');setTimeout(()=>location.reload(),150)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-reload]'))hardReload()});
 $('#months').addEventListener('click',e=>{if(e.target.closest('[data-tp]')){showTagPick();return}const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
 
 /* ---------- EXIF date (JPEG) ---------- */
@@ -1447,7 +1454,7 @@ async function start(){
     if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
     render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs();importOld();loadWx()}
-  },err=>{clearTimeout(timer);loaded=true;$('#status').textContent='アルバムを読み込めませんでした。電波の良い所で開き直してください。';render()});
+  },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
 }
 }
 </script>
