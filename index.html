@@ -633,9 +633,14 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .lbox .boxin .lempty{color:rgb(255 220 210/.75)}
 .lbox .boxin .lgrid .cheki{box-shadow:0 2px 3px rgb(0 0 0/.35),0 14px 22px -8px rgb(0 0 0/.7)}
 /* real instax paper */
-.cheki{background:url(frame.webp) 0 0/100% 100% no-repeat}
+.cheki{background:url(frame.webp?v=2) 0 0/100% 100% no-repeat}
+/* fit the photo exactly into the template's window (card 1318x2138, window x7.2-92.7% y8.4-82.1%) */
+.top{height:13.4cqw}
+.ph{width:86.1%;margin:0 0 0 6.95%;aspect-ratio:86.1/120.1}
+.mg{margin:3.5cqw 0 5.2cqw}
+.cheki{display:flow-root}
 </style>
-<link rel="preload" href="frame.webp" as="image" type="image/webp">
+<link rel="preload" href="frame.webp?v=2" as="image" type="image/webp">
 </head>
 <body>
 <div class="sbg" data-s="spring"></div><div class="sbg" data-s="summer"></div><div class="sbg" data-s="autumn"></div><div class="sbg" data-s="winter"></div>
