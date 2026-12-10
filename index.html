@@ -202,6 +202,17 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .teaser{background:#fff7ec;border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:left;font-size:13px;color:#7a4300}
 .teaser .bar span::before{border-color:#fff7ec}
 .lempty{font-size:13px;color:var(--mute);padding:18px 0}
+.upgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px auto 0;max-width:330px}
+.upgrid.n1{grid-template-columns:1fr;max-width:200px}.upgrid.n2{grid-template-columns:1fr 1fr;max-width:280px}
+.upgrid span{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#555;display:block}
+.upgrid.n1 span{aspect-ratio:3/4}
+.upgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.upgrid b{position:absolute;inset:0;display:grid;place-items:center;background:rgb(0 0 0/.5);color:#fff;font-size:20px}
+.upgrid.sm{max-width:220px}.upgrid.sm.n1{max-width:110px}
+.choice{display:grid;gap:10px;margin:14px 0 6px}
+.choice .btn{min-height:62px;display:grid;gap:2px;place-content:center;font-size:17px;font-weight:700;width:100%}
+.choice .btn small{font-size:12px;font-weight:400;opacity:.8}
+.choice .give2{background:#fff3e3;color:#9a5200}
 .sh .lgrid .cheki,.sh .track .cheki,.sh .send .mini .cheki,.sh .flip .cheki{width:100%;box-shadow:0 4px 12px -5px rgb(0 0 0/.6)}
 .sh .flip .cheki{box-shadow:0 1px 2px rgb(0 0 0/.15),0 12px 26px -12px rgb(0 0 0/.55);rotate:var(--r,0deg)}
 .sh .lgrid .cheki{rotate:var(--r,0deg)}
@@ -370,7 +381,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
 const MAXLEN=14;
-let downloads=null,db=null,assets=null,me=null,photos=[],pending=[],loaded=false,cur=null;
+let downloads=null,db=null,assets=null,me=null,photos=[],letterPhotos=[],pending=[],loaded=false,cur=null;
 let viewMode=(()=>{try{return localStorage.getItem('shishi-view')==='cal'?'cal':'list'}catch(e){return 'list'}})();
 let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){return 'all'}})();
 let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
@@ -425,7 +436,7 @@ async function ensureUrls(paths){
   }
   if(need.length){for(const k in urlCache)if(urlCache[k][1]<Date.now())delete urlCache[k];try{localStorage.setItem('shishi-urls',JSON.stringify(urlCache))}catch(e){}}
 }
-const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at',geo:'geo'};
+const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at',geo:'geo',letterOnly:'letter_only'};
 const toRow=o=>{const r={};for(const [k,c] of Object.entries(FIELDS))if(o[k]!==undefined)r[c]=o[k];return r};
 const fromRow=r=>{const o={};for(const [k,c] of Object.entries(FIELDS))o[k]=r[c]??undefined;if(o.memoImg===undefined)o.memoImg=null;return o};
 const chk=({error})=>{if(error)throw error};
@@ -789,7 +800,21 @@ async function addFiles(files){
   toast(queued?`電波が弱いため${queued}枚を待機中です。電波が戻ったら自動で追加します。`:failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,queued?5000:3500);
   if(newIds.length)logAct('add',newIds,'');
 }
-$('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+/* ---------- ask before posting: into the album, or as a cheki for the other one ---------- */
+let upList=[],upUrls=[];
+function clearUp(){for(const u of upUrls)URL.revokeObjectURL(u);upUrls=[];upList=[]}
+function confirmUpload(files){
+  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));if(!list.length)return;
+  clearUp();upList=list;upUrls=list.slice(0,9).map(f=>URL.createObjectURL(f));room(0);
+  sheet.innerHTML=`<div class="act upc"><h3>この写真を投稿しますか？</h3>
+  <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
+  <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
+  <div class="choice"><button type="button" class="btn pri" data-up="album">アルバムに載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
+  <button type="button" class="btn give2" data-up="letter">相手に送る<small>チェキの箱に届きます。アルバムには載りません</small></button></div>
+  <div class="row"><button type="button" class="btn" data-up="cancel">やめる</button></div></div>`;
+  setLite(true);if(!dlg.open)dlg.showModal();
+}
+$('#file').addEventListener('change',e=>{confirmUpload(e.target.files);e.target.value=''});
 
 /* ---------- detail sheet ---------- */
 const dlg=$('#dlg'),sheet=$('#sheet');
@@ -1250,19 +1275,20 @@ function startMail(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadLetters()});
   setInterval(()=>{if(document.visibilityState==='visible')updMail()},60e3);
 }
-const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id));
+const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){const p=letterPhoto(l);return p?chekiHtml({...p,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0';
-function showSend(){
-  if(!myName){askName(showSend);return}
+let sendW='0',sendFiles=null;
+function showSend(files){
+  sendFiles=files||null;
+  if(!myName){askName(()=>showSend(files));return}
   sendW='0';room(0);
-  sheet.innerHTML=`<div class="act send"><h3>チェキを渡す</h3><div class="mini">${chekiHtml({...cur,src:thumbOf(cur)||srcOf(cur),eager:true},'div')}</div>
+  sheet.innerHTML=`<div class="act send"><h3>チェキを渡す</h3>${sendFiles?`<div class="upgrid sm n${Math.min(upUrls.length,3)}">${upUrls.map(u=>`<span><img src="${u}" alt=""></span>`).join('')}</div>${sendFiles.length>1?`<p class="me" style="margin:4px 0 8px">${sendFiles.length}枚を、同じひとことで1枚ずつ渡します</p>`:''}`:`<div class="mini">${chekiHtml({...cur,src:thumbOf(cur)||srcOf(cur),eager:true},'div')}</div>`}
   <textarea id="lmsg" maxlength="60" rows="3" placeholder="裏に書くひとこと（なくても大丈夫）"></textarea>
   <p class="lbl">いつ届ける？</p>
   <div class="chips" id="when"><button type="button" data-w="0" aria-pressed="true">今すぐ</button><button type="button" data-w="1" aria-pressed="false">明日</button><button type="button" data-w="7" aria-pressed="false">1週間後</button><button type="button" data-w="pick" aria-pressed="false">日付を選ぶ</button></div>
   <input type="date" id="wdate" hidden min="${ymd(new Date(Date.now()+864e5))}" value="${ymd(new Date(Date.now()+3*864e5))}">
   <p class="note">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
-  <div class="row"><button class="btn pri" type="button" data-ma="lsend">渡す</button><button class="btn" type="button" data-a="view">やめる</button></div></div>`;
+  <div class="row"><button class="btn pri" type="button" data-ma="lsend">渡す</button>${sendFiles?'<button class="btn" type="button" data-up="cancel">やめる</button>':'<button class="btn" type="button" data-a="view">やめる</button>'}</div></div>`;
   if(!dlg.open)dlg.showModal();
 }
 function showLetter(l){
@@ -1286,13 +1312,19 @@ function showBox(tab='in',keep){
   <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
 }
+dlg.addEventListener('close',()=>{if(!sendFiles)clearUp()});
+sheet.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!u)return;const k=u.dataset.up;
+  if(k==='cancel'){sendFiles=null;dlg.close();clearUp()}
+  else if(k==='album'){const l=upList;upList=[];dlg.close();clearUp();addFiles(l)}
+  else if(k==='letter'){showSend(upList)}});
 $('#mailIn').addEventListener('click',()=>{const w=waiting();if(w.length)showLetter(w[0])});
 sheet.addEventListener('click',async e=>{
   const w=e.target.closest('#when [data-w]');
   if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
-  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm('このチェキを取り消しますか？相手には届きません。'))return;try{const {error}=await sb.from('letters').delete().eq('id',cc.dataset.cancel);if(error)throw error;letters=letters.filter(x=>String(x.id)!==cc.dataset.cancel);showBox('out');toast('取り消しました',2000)}catch(err){console.error(err);toast('取り消せませんでした',3000)}return}
+  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm('このチェキを取り消しますか？相手には届きません。'))return;try{const {error}=await sb.from('letters').delete().eq('id',cc.dataset.cancel);if(error)throw error;const gone=letters.find(x=>String(x.id)===cc.dataset.cancel),lp=gone&&letterPhotos.find(p=>String(p.id)===String(gone.photo_id));if(lp){try{await db.collection('photos').doc(lp.id).delete();for(const pth of [lp.asset,lp.thumb])if(pth)await assets.delete(pth).catch(()=>{})}catch(x){}}
+      letters=letters.filter(x=>String(x.id)!==cc.dataset.cancel);showBox('out');toast('取り消しました',2000)}catch(err){console.error(err);toast('取り消せませんでした',3000)}return}
   if(e.target.closest('#flip')){$('#flip').classList.toggle('back');return}
   const a=e.target.closest('[data-ma]')?.dataset.ma;if(!a)return;
   if(a==='give')showSend();
@@ -1303,6 +1335,17 @@ sheet.addEventListener('click',async e=>{
     const days=sendW==='pick'?null:+sendW,on=sendW==='pick'?$('#wdate').value:ymd(new Date(Date.now()+days*864e5));
     if(!/^\d{4}-\d{2}-\d{2}$/.test(on||'')||dayN(on)<dayN(today())){toast('届ける日を選んでください',2500);return}
     const b=e.target.closest('[data-ma]');b.disabled=true;
+    if(sendFiles){const files=sendFiles,msg=($('#lmsg').value||'').trim().slice(0,60);let ok=0;
+      dlg.close();sendFiles=null;
+      for(const f of files){toast(`送る準備をしています… ${ok+1}/${files.length}`);
+        try{const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today()),geo=await exifGeo(f);
+          const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
+          const id=await uploadOne(blob,small,{date,memo:'',ink:'k',tags:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),letterOnly:true,...(geo?{geo}:{})});
+          if(!id)throw new Error('no id');
+          const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(id),msg,ink:'k',deliver_on:on});if(error)throw error;ok++}
+        catch(err){console.error(err)}}
+      clearUp();shutter();
+      toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:dayN(on)<=dayN(today())?`${ok}枚渡しました。相手が次に開いたときに届きます`:`${ok}枚を発送しました。${md(on)}に届きます`,4000);loadLetters();return}
     try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on});if(error)throw error;
       dlg.close();toast(dayN(on)<=dayN(today())?'渡しました。相手が次に開いたときに届きます':`発送しました。${md(on)}に届きます`,3500);loadLetters()}
     catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
@@ -1329,7 +1372,8 @@ async function start(){
   $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
-    photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
+    const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
+    photos=allP.filter(p=>!p.letterOnly);letterPhotos=allP.filter(p=>p.letterOnly);
     if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
     render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs();importOld();loadWx()}
