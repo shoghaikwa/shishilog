@@ -568,6 +568,17 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .lgrid .new{top:-9px;right:auto;left:-7px;width:38px;height:38px;border-radius:0;padding:0;font-size:0;color:transparent;background:url(new.png) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 5px rgb(0 0 0/.45));rotate:-8deg;z-index:3;animation:newpop 1.6s ease-in-out infinite}
 @keyframes newpop{0%,100%{scale:1}50%{scale:1.08}}
 @media (prefers-reduced-motion:reduce){.lgrid .new{animation:none}}
+/* in-app confirm */
+.askd{width:min(340px,calc(100vw - 40px))!important;max-width:none!important;margin:auto!important;border-radius:24px!important;background:var(--sheet);color:var(--ink);box-shadow:0 30px 70px -10px rgb(0 0 0/.7);border:1px solid rgb(255 255 255/.08)}
+.askd::backdrop{background:rgb(10 10 10/.55)}
+.askd[open]{animation:askin .18s ease-out}
+@keyframes askin{from{opacity:0;scale:.94}to{opacity:1;scale:1}}
+.askin{padding:22px 18px 16px;text-align:center}
+.askt{font-size:17px;font-weight:800;line-height:1.4}
+.askb{margin-top:8px;font-size:13px;line-height:1.6;color:var(--mute)}
+.askbtns{display:grid;gap:8px;margin-top:18px}
+.askbtns .btn{width:100%;min-height:46px;font-weight:700;margin:0}
+.askbtns .askno{background:transparent;border-color:transparent;color:var(--mute);min-height:40px}
 </style>
 </head>
 <body>
@@ -600,6 +611,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
   </form>
 </div>
 <dialog id="dlg"><div class="sh" id="sheet"></div></dialog>
+<dialog id="askd" class="askd"><div class="askin" id="askin"></div></dialog>
 
 <script src="vendor/supabase.js"></script>
 <script>
@@ -1532,7 +1544,7 @@ function askName(then){
   askName.then=then;if(!dlg.open)dlg.showModal();
 }
 sheet.addEventListener('click',async e=>{const b=e.target.closest('[data-del-all]');if(!b)return;
-  if(!confirm(`通知${acts.length}件をすべて消しますか？\nふたりの画面から消えます（写真や書き込みは消えません）。`))return;b.disabled=true;
+  if(!await ask(`通知${acts.length}件をすべて消しますか？`,'ふたりの画面から消えます（写真や書き込みは消えません）。',[{k:'y',label:'すべて消す',cls:'pri danger'}]))return;b.disabled=true;
   try{const ids=acts.map(a=>a.id);const {error}=await sb.from('activity').delete().in('id',ids);if(error)throw error;acts=[];showActs(true);updBadge();toast('通知をすべて消しました',2200)}
   catch(err){console.error(err);b.disabled=false;toast('消せませんでした。もう一度お試しください',3000)}});
 sheet.addEventListener('click',async e=>{const x=e.target.closest('[data-del-act]');if(!x)return;e.stopPropagation();const id=x.dataset.delAct,li=x.closest('li');
@@ -1594,14 +1606,25 @@ async function wipeLetter(gone){
   letters=letters.filter(x=>String(x.id)!==String(gone.id));
 }
 /* long-press a cheki in the box to take it out. Each side only clears its own list; the letter goes for good once both have, or when it was to yourself or never arrived */
+/* in-app confirm that matches the rest of the app (instead of the plain system dialog). Resolves to the chosen key, or null */
+function ask(title,body,btns){return new Promise(res=>{const d=document.getElementById('askd'),box=document.getElementById('askin');
+  box.innerHTML=`<div class="askt">${esc(title)}</div>${body?`<div class="askb">${esc(body)}</div>`:''}<div class="askbtns">${btns.map(b=>`<button type="button" class="btn ${b.cls||''}" data-k="${b.k}">${esc(b.label)}</button>`).join('')}<button type="button" class="btn askno" data-k="">やめる</button></div>`;
+  let done=false;const fin=k=>{if(done)return;done=true;d.close();res(k||null)};
+  box.onclick=e=>{const b=e.target.closest('[data-k]');if(b)fin(b.dataset.k)};
+  d.onclick=e=>{if(e.target===d)fin(null)};d.oncancel=e=>{e.preventDefault();fin(null)};
+  d.showModal()})}
 async function dropLetter(l,tab){
   const self=l.to_self,inTab=tab==='in',notYet=!inTab&&!arrived(l);
-  const msg=self?'このチェキを消しますか？\nもとに戻せません。':notYet?'この配送をキャンセルしますか？\n相手には届かず、キャンセルしたことも知らされません。':inTab?'このチェキを箱から消しますか？\n送った相手には知らされません。':'このチェキを「送った」から消しますか？\n相手の箱には残ります。';
-  if(!confirm(msg))return;
+  let k;
+  if(self)k=await ask('このチェキを消しますか？','もとに戻せません。',[{k:'all',label:'消す',cls:'pri danger'}]);
+  else if(notYet)k=await ask('この配送をキャンセルしますか？','相手には届かず、キャンセルしたことも知らされません。',[{k:'all',label:'配送をキャンセル',cls:'pri danger'}]);
+  else if(inTab)k=await ask('このチェキを消しますか？','送った相手には知らされません。',[{k:'all',label:'ふたりの箱から消す',cls:'pri danger'},{k:'me',label:'自分の箱からだけ消す'}]);
+  else k=await ask('このチェキを消しますか？','相手には知らされません。',[{k:'all',label:'相手の箱からも消す',cls:'pri danger'},{k:'me',label:'「送った」からだけ消す'}]);
+  if(!k)return;
   try{
-    if(self||notYet||(inTab?l.hide_sender:l.hide_receiver))await wipeLetter(l);
+    if(k==='all'||self||notYet||(inTab?l.hide_sender:l.hide_receiver))await wipeLetter(l);
     else{const patch=inTab?{hide_receiver:true}:{hide_sender:true};const {error}=await sb.from('letters').update(patch).eq('id',l.id);if(error)throw error;Object.assign(l,patch)}
-    updMail();showBox(tab);toast(notYet?'配送をキャンセルしました':'消しました',2200);
+    updMail();showBox(tab);toast(notYet?'配送をキャンセルしました':k==='all'&&!self?'ふたりの箱から消しました':'消しました',2200);
   }catch(err){console.error(err);toast('消せませんでした。もう一度お試しください',3000)}
 }
 (()=>{let t=null,sx=0,sy=0,fired=false;
@@ -1748,7 +1771,7 @@ sheet.addEventListener('click',async e=>{
   if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
-  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm(l0(cc).to_self?'この配送をキャンセルしますか？':'この配送をキャンセルしますか？\n相手には届かず、キャンセルしたことも知らされません。'))return;try{await wipeLetter(l0(cc));showBox('out');toast('配送をキャンセルしました',2500)}catch(err){console.error(err);toast('キャンセルできませんでした。もう一度お試しください',3000)}return}
+  const cc=e.target.closest('[data-cancel]');if(cc){if(!await ask('この配送をキャンセルしますか？',l0(cc).to_self?'':'相手には届かず、キャンセルしたことも知らされません。',[{k:'y',label:'配送をキャンセル',cls:'pri danger'}]))return;try{await wipeLetter(l0(cc));showBox('out');toast('配送をキャンセルしました',2500)}catch(err){console.error(err);toast('キャンセルできませんでした。もう一度お試しください',3000)}return}
   if(e.target.closest('#flip')){$('#flip').classList.toggle('back');return}
   const a=e.target.closest('[data-ma]')?.dataset.ma;if(!a)return;
   if(a==='give')showSend();
