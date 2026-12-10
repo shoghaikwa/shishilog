@@ -41,7 +41,10 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .cheki{all:unset;box-sizing:border-box;display:block;background:var(--card);padding:0;container-type:inline-size;rotate:var(--r,0deg);box-shadow:0 1px 1px rgb(0 0 0/.08),0 8px 18px -8px rgb(0 0 0/.4);transition:rotate .25s,translate .25s;cursor:pointer}
 .cheki,.cheki img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cheki:hover,.cheki:focus-visible{rotate:0deg;translate:0 -3px}
-.top{height:11cqw;display:block;padding:1.5cqw 8cqw 0}
+.top{height:11cqw;display:block;padding:1.5cqw 8cqw 0;position:relative}
+.wx{position:absolute;right:4.5cqw;top:1.6cqw;height:9cqw;display:flex;align-items:center;gap:1cqw;font-size:5.2cqw;line-height:1;color:#555;pointer-events:none;font-family:system-ui,sans-serif}
+.wx small{font-size:3.4cqw;letter-spacing:-.02em}
+.wall .wx small{display:none}
 .mk{display:block;width:100%;height:100%;overflow:visible}
 .ph{position:relative;width:91%;margin:0 auto;aspect-ratio:46/62;background:#f1efec;overflow:hidden;container-type:inline-size}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -144,6 +147,7 @@ dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px rgb(0 0 0/.2)}
 .chips button{border:0;background:var(--soft)}
 .chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+.chips.sugg button{background:transparent;border:1px dashed rgb(255 255 255/.35);color:var(--ink)}
 .tagline span{background:#fdf0dc;color:#7a4a05}
 .fld input[type=text],.fld input[type=date]{background:#fff;border:1px solid var(--line);border-radius:14px}
 .toast{background:#262421;color:#fff}
@@ -186,6 +190,14 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 .sbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center top/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .sbg.on{opacity:.75}
 .season .topbar{background:rgb(58 58 56/.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.scrub{position:fixed;right:0;width:34px;z-index:4;touch-action:none;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrub.show{opacity:1;pointer-events:auto}
+.scrub .knob{position:absolute;right:3px;width:8px;height:44px;border-radius:4px;background:rgb(255 255 255/.75);box-shadow:0 1px 4px rgb(0 0 0/.4);translate:0 -50%;transition:width .15s}
+.scrub.drag .knob{width:12px;background:#fff}
+.scrub .bub{position:absolute;right:26px;translate:0 -50%;white-space:nowrap;background:#fff;color:#262421;font-weight:700;font-size:15px;padding:8px 14px;border-radius:18px;box-shadow:0 6px 18px -6px rgb(0 0 0/.5);display:none}
+.scrub.drag .bub{display:block}
+.queued .ph::after{display:none}
+.queued .ph::before{content:"電波待ち";position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:2;background:rgb(0 0 0/.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:12px;white-space:nowrap}
 .jump{position:fixed;right:max(14px,4vw);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:4}
 .jump[hidden],body:has(#selBar:not([hidden])) .jump{display:none}
 .jump button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#262421;display:grid;place-items:center;padding:0;box-shadow:0 8px 20px -8px rgb(0 0 0/.45);transition:opacity .2s}
@@ -229,13 +241,14 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 </head>
 <body>
 <div class="sbg" data-s="spring"></div><div class="sbg" data-s="summer"></div><div class="sbg" data-s="autumn"></div><div class="sbg" data-s="winter"></div>
-<script>document.body.classList.add('season')</script>
+<script>document.body.classList.add('season');if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <div class="topbar" id="topbar"><header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="bell" id="bellBtn" hidden aria-label="アクティビティ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b></button><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
 <div class="filters"><nav class="months" id="months" aria-label="月で絞り込む"></nav>
 <nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav></div></div>
 <p id="status">読み込み中…</p>
 <main id="main"></main>
 
+<div class="scrub" id="scrub" aria-hidden="true"><div class="knob" id="knob"></div><div class="bub" id="bub"></div></div>
 <div class="jump" id="jump" hidden><button type="button" id="jTop" aria-label="一番上へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M12 20V9M7 13l5-5 5 5"/></svg></button><button type="button" id="jBot" aria-label="一番下へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M12 4v11M7 11l5 5 5-5"/></svg></button></div>
 <label class="fab" id="fab" for="file" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>写真を追加</label>
 <input type="file" id="file" accept="image/*" multiple>
@@ -315,14 +328,14 @@ async function ensureUrls(paths){
   }
   if(need.length){for(const k in urlCache)if(urlCache[k][1]<Date.now())delete urlCache[k];try{localStorage.setItem('shishi-urls',JSON.stringify(urlCache))}catch(e){}}
 }
-const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at'};
+const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at',geo:'geo'};
 const toRow=o=>{const r={};for(const [k,c] of Object.entries(FIELDS))if(o[k]!==undefined)r[c]=o[k];return r};
 const fromRow=r=>{const o={};for(const [k,c] of Object.entries(FIELDS))o[k]=r[c]??undefined;if(o.memoImg===undefined)o.memoImg=null;return o};
 const chk=({error})=>{if(error)throw error};
 let reloadT=null,reloadFn=null;
 const reloadSoon=(ms=150)=>{clearTimeout(reloadT);reloadT=setTimeout(()=>reloadFn&&reloadFn(),ms)};
 const sbDb={collection:()=>({
-  add:async o=>{const r=await sb.from('photos').insert(toRow(o)).select('id');chk(r);reloadSoon();return {id:r.data&&r.data[0]?r.data[0].id:null}},
+  add:async o=>{let r=await sb.from('photos').insert(toRow(o)).select('id');if(r.error&&o.geo&&/geo/.test(r.error.message||'')){const {geo,...rest}=o;r=await sb.from('photos').insert(toRow(rest)).select('id')}chk(r);reloadSoon();return {id:r.data&&r.data[0]?r.data[0].id:null}},
   doc:id=>({
     update:async patch=>{chk(await sb.from('photos').update(toRow(patch)).eq('id',id));reloadSoon()},
     delete:async()=>{chk(await sb.from('photos').delete().eq('id',id));reloadSoon()}
@@ -334,10 +347,10 @@ const sbDb={collection:()=>({
       try{
         const {data,error}=await sb.from('photos').select('*').order('date').order('at');
         if(error)throw error;
-        const rows=data||[];
+        const rows=data||[];try{localStorage.setItem('shishi-rows',JSON.stringify(rows))}catch(e){}
         await ensureUrls(rows.flatMap(r=>[r.path,r.thumb,r.memo_img]));
         next({docs:rows.map(r=>({id:r.id,data:()=>fromRow(r)})),metadata:{fromCache:false}});
-      }catch(e){console.error(e);fail&&fail(e)}
+      }catch(e){console.error(e);if(!reloadFn.cached){reloadFn.cached=true;try{const c=JSON.parse(localStorage.getItem('shishi-rows')||'null');if(c&&c.length)next({docs:c.map(r=>({id:r.id,data:()=>fromRow(r)})),metadata:{fromCache:true}})}catch(x){}}fail&&fail(e)}
       finally{busy=false;if(again){again=false;reloadSoon(50)}}
     };
     reloadFn();
@@ -381,7 +394,34 @@ function marker(text,seed,W,H,maxFs,sw,col){
   const rot=chars.map(()=>(rnd()*2.4).toFixed(1)).join(' '),dy=chars.map((c,i)=>(i?rnd()*fs*.022:0).toFixed(1)).join(' ');
   return `<svg class="mk" viewBox="0 0 ${W} ${H}" aria-label="${esc(text)}" role="img"><text x="${W/2}" y="${H/2}" dy="${dy}" rotate="${rot}" text-anchor="middle" dominant-baseline="central" font-family="zatsuA, zatsuB, Yomogi, sans-serif" font-size="${fs.toFixed(1)}" fill="${col}" stroke="${col}" stroke-width="${(fs*sw).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round" opacity=".97" transform="rotate(${(rnd()*.8).toFixed(2)} ${W/2} ${H/2})">${esc(chars.join(''))}</text></svg>`;
 }
-const topHtml=p=>`<div class="top">${marker(penDate(p.date),(p.id||'x')+'d',840,95,62,.032,'#0a0a0b')}</div>`;
+/* ---------- weather of the day (Open-Meteo, no key). Place: where the photo was taken if the phone recorded it, otherwise Tokyo ---------- */
+const HOME={lat:35.68,lon:139.69};
+function wxKey(p){const g=p.geo&&Number.isFinite(p.geo.lat)?p.geo:HOME;return `${g.lat.toFixed(1)},${g.lon.toFixed(1)}|${p.date}`}
+let wxC={};try{wxC=JSON.parse(localStorage.getItem('shishi-wx')||'{}')}catch(e){}
+const WXI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'☔':c<=77?'❄️':c<=82?'☔':c<=86?'❄️':'⛈️';
+function applyWx(root){for(const el of (root||document).querySelectorAll('.wx[data-wk]')){const w=wxC[el.dataset.wk];const h=w?`${WXI(w[0])}${Number.isFinite(w[1])?`<small>${Math.round(w[1])}°/${Math.round(w[2])}°</small>`:''}`:'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}}
+let wxBusy=false;
+async function loadWx(){
+  if(wxBusy||!navigator.onLine)return;wxBusy=true;
+  try{
+    const td=today(),need=new Map();
+    for(const p of photos){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||p.date>td)continue;const k=wxKey(p);if(wxC[k]&&(!wxC[k][3]||Date.now()-wxC[k][3]<3*3600e3))continue;const [loc]=k.split('|');if(!need.has(loc))need.set(loc,[]);need.get(loc).push(p.date)}
+    const recentFrom=new Date(Date.now()-6*864e5).toISOString().slice(0,10);
+    for(const [loc,dates] of need){
+      const [lat,lon]=loc.split(',');
+      for(const part of [dates.filter(d=>d<recentFrom),dates.filter(d=>d>=recentFrom)]){
+        if(!part.length)continue;part.sort();
+        const host=part[0]>=recentFrom?'https://api.open-meteo.com/v1/forecast':'https://archive-api.open-meteo.com/v1/archive';
+        const u=`${host}?latitude=${lat}&longitude=${lon}&start_date=${part[0]}&end_date=${part[part.length-1]}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo`;
+        try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json(),d=j.daily||{};
+          (d.time||[]).forEach((t,i)=>{if(d.weather_code[i]==null)return;wxC[`${loc}|${t}`]=[d.weather_code[i],d.temperature_2m_max[i],d.temperature_2m_min[i],t>=recentFrom?Date.now():0]})}catch(e){}
+      }
+    }
+    try{localStorage.setItem('shishi-wx',JSON.stringify(wxC))}catch(e){}
+    applyWx();
+  }finally{wxBusy=false}
+}
+const topHtml=p=>`<div class="top">${marker(penDate(p.date),(p.id||'x')+'d',840,95,62,.032,'#0a0a0b')}${p.date&&!/^e$/.test(p.id||'')?`<span class="wx" data-wk="${esc(wxKey(p))}"></span>`:''}</div>`;
 function mgHtml(p){
   const ink=INK.includes(p.ink)?p.ink:'k',memo=String(p.memo||'').slice(0,MAXLEN),n=[...memo].length;
   if(p.memoImg)return `<div class="mg"><img class="hand" src="${esc(blobUrl(p.memoImg))}" alt="${esc(memo||'手書き')}"></div>`;
@@ -392,7 +432,7 @@ const cropCss=c=>`object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y
 function chekiHtml(p,tag='button',extra=''){
   const cr=cropOf(p);
   const r=Math.max(-3,Math.min(3,+p.tilt||0));
-  return `<${tag} class="cheki${p.busy?' busy':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}</${tag}>`;
+  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}</${tag}>`;
 }
 
 let lastKey='';
@@ -416,6 +456,21 @@ const upd=()=>{if(document.body.style.position==='fixed')return;const max=docume
 jt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 jb.addEventListener('click',()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(document.getElementById('main'));setInterval(upd,1500)}
+/* year-month scrubber on the right edge: appears while scrolling, drag it to jump between months */
+{const sc=document.getElementById('scrub'),kn=document.getElementById('knob'),bub=document.getElementById('bub');let hideT=0,drag=false;
+const area=()=>{const tb=document.getElementById('topbar').getBoundingClientRect();const top=tb.bottom+10,bot=innerHeight-150;return [top,Math.max(top+80,bot)]};
+const heads=()=>[...document.querySelectorAll('#main h2[data-mk]')];
+const place=()=>{const [t,b]=area();sc.style.top=t+'px';sc.style.height=(b-t)+'px';const max=document.documentElement.scrollHeight-innerHeight;const f=max>0?scrollY/max:0;kn.style.top=(f*(b-t))+'px'};
+const show=()=>{if(heads().length<2||document.body.style.position==='fixed'||document.getElementById('jump').hidden)return;place();sc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!drag)sc.classList.remove('show')},1400)};
+addEventListener('scroll',()=>{if(!drag)show()},{passive:true});
+const go=e=>{const [t,b]=area(),hs=heads();if(!hs.length)return;const f=Math.min(1,Math.max(0,(e.clientY-t)/(b-t)));const i=Math.min(hs.length-1,Math.round(f*(hs.length-1)));const h=hs[i];
+  bub.textContent=h.firstChild.textContent;bub.style.top=(f*(b-t))+'px';kn.style.top=(f*(b-t))+'px';
+  const off=document.getElementById('topbar').getBoundingClientRect().height+4;const y=i===hs.length-1&&f>.98?document.documentElement.scrollHeight:h.getBoundingClientRect().top+scrollY-off;scrollTo(0,Math.max(0,y))};
+sc.addEventListener('pointerdown',e=>{drag=true;sc.setPointerCapture(e.pointerId);sc.classList.add('drag','show');clearTimeout(hideT);go(e)});
+sc.addEventListener('pointermove',e=>{if(drag)go(e)});
+const up=()=>{if(!drag)return;drag=false;sc.classList.remove('drag');hideT=setTimeout(()=>sc.classList.remove('show'),1200)};
+sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
+{const mo=new MutationObserver(()=>applyWx());mo.observe(document.getElementById('main'),{childList:true,subtree:true});mo.observe(document.getElementById('sheet'),{childList:true})}
 /* seasonal backdrop follows the month of the photos on screen: Apr–Jun spring, Jul–Sep summer, Oct–Nov autumn, Dec–Mar winter */
 {const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
 const setS=s=>{if(s===curS)return;curS=s;document.querySelectorAll('.sbg').forEach(e=>{const on=e.dataset.s===s;if(on&&!e.style.backgroundImage)e.style.backgroundImage=`url(bg/${s}.webp)`;e.classList.toggle('on',on)})};
@@ -448,7 +503,7 @@ function render(){
     return;
   }
   lastKey=key;const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
-  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2>${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?'disabled aria-label="アップロード中"':`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
+  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?'disabled aria-label="アップロード中"':`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
   const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
   const t=document.createElement('template');t.innerHTML=html;
@@ -488,6 +543,31 @@ async function exifDate(file){
   return null;
 }
 
+async function exifGeo(file){
+  try{
+    const buf=await file.slice(0,262144).arrayBuffer(),v=new DataView(buf);
+    if(v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o<v.byteLength-4){
+      const mk=v.getUint16(o),len=v.getUint16(o+2);
+      if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){
+        const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+        const ifd=(p)=>{const n=u16(p),out={};for(let i=0;i<n;i++){const e=p+2+i*12;out[u16(e)]={type:u16(e+2),count:u32(e+4),off:e+8}}return out};
+        const i0=ifd(u32(4));if(!i0[0x8825])return null;
+        const g=ifd(u32(i0[0x8825].off));
+        const deg=e=>{if(!e)return NaN;const p=u32(e.off),r=k=>u32(p+k*8)/(u32(p+k*8+4)||1);return r(0)+r(1)/60+r(2)/3600};
+        const ref=e=>e?String.fromCharCode(v.getUint8(e.off)):'';
+        let lat=deg(g[2]),lon=deg(g[4]);if(!Number.isFinite(lat)||!Number.isFinite(lon)||(!lat&&!lon))return null;
+        if(ref(g[1])==='S')lat=-lat;if(ref(g[3])==='W')lon=-lon;
+        return {lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100};
+      }
+      if((mk&0xFF00)!==0xFF00)break;
+      o+=2+len;
+    }
+  }catch(e){}
+  return null;
+}
+
 /* ---------- shrink before upload ---------- */
 async function shrink(file,max=1800,q=.86){
   let src;
@@ -499,25 +579,57 @@ async function shrink(file,max=1800,q=.86){
   return await new Promise(res=>c.toBlob(res,'image/jpeg',q));
 }
 
+/* ---------- photos added without signal wait on this phone, then upload by themselves ---------- */
+let qdb=null;
+const qReady=new Promise(res=>{try{const r=indexedDB.open('shishi-queue',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{autoIncrement:true});r.onsuccess=()=>{qdb=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const qTx=(mode,fn)=>new Promise((ok,ng)=>{if(!qdb)return ok(null);const t=qdb.transaction('q',mode),st=t.objectStore('q');let out=null;fn(st,v=>out=v);t.oncomplete=()=>ok(out);t.onerror=()=>ng(t.error)});
+const qPut=async it=>{await qReady;try{return await qTx('readwrite',(st,set)=>{const r=st.add(it);r.onsuccess=()=>set(r.result)})}catch(e){return null}};
+const qDel=async k=>{await qReady;try{await qTx('readwrite',st=>st.delete(k))}catch(e){}};
+const qAll=async()=>{await qReady;try{return await qTx('readonly',(st,set)=>{const out=[];const c=st.openCursor();c.onsuccess=()=>{const x=c.result;if(x){out.push([x.key,x.value]);x.continue()}else set(out)}})||[]}catch(e){return []}};
+async function loadQueue(){
+  const items=await qAll();
+  for(const p of pending.filter(p=>p.queued))URL.revokeObjectURL(p.preview);
+  pending=pending.filter(p=>!p.queued).concat(items.map(([k,it])=>({id:'q'+k,qk:k,busy:true,queued:true,date:it.meta.date,tilt:it.meta.tilt||0,at:it.meta.at,preview:URL.createObjectURL(it.small)})));
+  render();return items.length;
+}
+let flushing=false;
+async function flushQueue(){
+  if(flushing||!db||!navigator.onLine)return;flushing=true;const ids=[];
+  try{for(const [k,it] of await qAll()){
+      try{const id=await uploadOne(it.blob,it.small,it.meta);await qDel(k);if(id)ids.push(id)}catch(e){console.error(e);break}}}
+  finally{flushing=false}
+  if(ids.length){await loadQueue();toast(`待機中だった${ids.length}枚を追加しました`,3500);logAct('add',ids,'')}
+}
+addEventListener('online',()=>setTimeout(flushQueue,1500));
+setInterval(flushQueue,30e3);
+async function uploadOne(blob,small,meta){
+  const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
+  const ad=await db.collection('photos').add({...meta,asset:up.id,url:up.url,thumb:th});
+  return ad&&ad.id;
+}
 async function addFiles(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
   if(!list.length)return;
-  let done=0,failed=0;const newIds=[];
+  let done=0,failed=0,queued=0;const newIds=[];
   toast(`アップロード中… 0/${list.length}`);
   for(const f of list){
     const tmp={id:'tmp'+Math.random(),busy:true,at:Date.now(),date:today(),tilt:0,preview:URL.createObjectURL(f)};
     pending.push(tmp);render();
+    let blob=null,small=null,meta=null;
     try{
       const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today());
       tmp.date=date;render();
-      const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
-      const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
-      const ad=await db.collection('photos').add({asset:up.id,url:up.url,thumb:th,date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,by:me||'',at:Date.now()});if(ad&&ad.id)newIds.push(ad.id);
-    }catch(e){failed++;console.error(e)}
+      const geo=await exifGeo(f);
+      blob=await shrink(f,1800,.86);small=await shrink(f,640,.8);
+      meta={date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),...(geo?{geo}:{})};
+      const id=await uploadOne(blob,small,meta);if(id)newIds.push(id);
+    }catch(e){console.error(e);
+      if(blob&&small&&meta&&await qPut({blob,small,meta}))queued++;else failed++}
     pending=pending.filter(p=>p!==tmp);URL.revokeObjectURL(tmp.preview);done++;
     toast(`アップロード中… ${done}/${list.length}`);render();
   }
-  toast(failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,3500);
+  if(queued)await loadQueue();
+  toast(queued?`電波が弱いため${queued}枚を待機中です。電波が戻ったら自動で追加します。`:failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,queued?5000:3500);
   if(newIds.length)logAct('add',newIds,'');
 }
 $('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
@@ -595,10 +707,24 @@ function showTags(bulk){
   const list=[...new Set([...allTags(),...tagDraft])];
   sheet.innerHTML=`${bulk?`<p class="ask" style="font-weight:700;margin-top:6px">選んだ${sel.size}枚にタグを付ける</p>`:photoOr()}
   <div class="fld">タグ（タップで付け外し）<div class="chips" id="chips">${list.length?list.map(t=>`<button type="button" data-tag="${esc(t)}" aria-pressed="${tagDraft.has(t)}">#${esc(t)}</button>`).join(''):'<span style="font-size:14px">まだタグはありません。下で作れます。</span>'}</div></div>
+  ${(()=>{const sg=tagSuggest(bulk);return sg.length?`<div class="fld">おすすめ<div class="chips sugg" id="sugg">${sg.map(t=>`<button type="button" data-sg="${esc(t)}">＋ #${esc(t)}</button>`).join('')}</div></div>`:''})()}
   <div class="fld">新しいタグ<div class="addtag"><input type="text" id="tIn" maxlength="20" placeholder="例：沖縄旅行" enterkeyhint="done"><button class="btn" type="button" data-a="addTag">追加</button></div></div>
   <div class="row tight"><button class="btn" data-a="${bulk?'close':'view'}">やめる</button><button class="btn pri" data-a="saveTags">保存</button></div>`;
   $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-tag]');if(!b)return;const t=b.dataset.tag;tagDraft.has(t)?tagDraft.delete(t):tagDraft.add(t);b.setAttribute('aria-pressed',tagDraft.has(t))});
   $('#tIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTag()}});
+  $('#sugg')?.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(!b)return;const t=b.dataset.sg;tagDraft.add(t);const c=$('#chips');if(!c.querySelector('button'))c.innerHTML='';
+    let x=[...c.querySelectorAll('[data-tag]')].find(y=>y.dataset.tag===t);if(!x)c.insertAdjacentHTML('beforeend',`<button type="button" data-tag="${esc(t)}" aria-pressed="true">#${esc(t)}</button>`);else x.setAttribute('aria-pressed','true');
+    b.remove();if(!$('#sugg').children.length)$('#sugg').parentElement.remove()});
+}
+/* suggestions: tags on photos taken within two days of these, then the tags used most recently */
+function tagSuggest(bulk){
+  const targets=bulk?photos.filter(p=>sel.has(p.id)):[cur];if(!targets.length)return [];
+  const have=new Set(bulk?[]:cur.tags),day=d=>Date.parse(d+'T00:00:00')/864e5,ds=targets.map(p=>day(p.date)).filter(Number.isFinite);
+  const near=new Map();
+  for(const p of photos){if(targets.includes(p))continue;const d=day(p.date);if(!ds.some(x=>Math.abs(x-d)<=2))continue;for(const t of p.tags)near.set(t,(near.get(t)||0)+1)}
+  const out=[...near].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  for(const p of [...photos].sort((a,b)=>(b.at||0)-(a.at||0))){for(const t of p.tags)if(!out.includes(t))out.push(t);if(out.length>=8)break}
+  return out.filter(t=>!have.has(t)).slice(0,6);
 }
 function addTag(){
   const t=cleanTag($('#tIn').value);if(!t)return;
@@ -952,13 +1078,13 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;startActs();
+  $('#fab').hidden=false;$('#selBtn').hidden=false;startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
-    photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0}});
+    photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
     if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
-    render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs();importOld()}
+    render();if(selMode)selUI();if(!snap.metadata.fromCache){backfill();cacheThumbs();importOld();loadWx()}
   },err=>{clearTimeout(timer);loaded=true;$('#status').textContent='アルバムを読み込めませんでした。電波の良い所で開き直してください。';render()});
 }
 }
