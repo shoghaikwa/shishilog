@@ -44,6 +44,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .top{height:11cqw;display:block;padding:1.5cqw 8cqw 0;position:relative}
 .wx{position:absolute;right:4.5cqw;top:1.6cqw;height:9cqw;display:flex;align-items:center;gap:1cqw;font-size:5.2cqw;line-height:1;color:#555;pointer-events:none;font-family:system-ui,sans-serif}
 .wx small{font-size:3.4cqw;letter-spacing:-.02em}
+.wx img{width:7.2cqw;height:7.2cqw;display:block}
 .wall .wx small{display:none}
 .mk{display:block;width:100%;height:100%;overflow:visible}
 .ph{position:relative;width:91%;margin:0 auto;aspect-ratio:46/62;background:#f1efec;overflow:hidden;container-type:inline-size}
@@ -398,7 +399,9 @@ function marker(text,seed,W,H,maxFs,sw,col){
 const HOME={lat:35.68,lon:139.69};
 function wxKey(p){const g=p.geo&&Number.isFinite(p.geo.lat)?p.geo:HOME;return `${g.lat.toFixed(1)},${g.lon.toFixed(1)}|${p.date}`}
 let wxC={};try{wxC=JSON.parse(localStorage.getItem('shishi-wx')||'{}')}catch(e){}
-const WXI=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=57?'🌦️':c<=67?'☔':c<=77?'❄️':c<=82?'☔':c<=86?'❄️':'⛈️';
+const WXN={sunny:'晴れ',partly:'晴れ時々くもり',cloudy:'くもり',fog:'霧',drizzle:'小雨',rain:'雨',heavy:'大雨',sleet:'みぞれ',snow:'雪',thunder:'雷雨'};
+const wxName=c=>c===0?'sunny':c<=2?'partly':c===3?'cloudy':c<=48?'fog':c<=55?'drizzle':c<=57?'sleet':c<=63?'rain':c===65?'heavy':c<=67?'sleet':c<=77?'snow':c<=81?'rain':c===82?'heavy':c<=86?'snow':'thunder';
+const WXI=c=>{const n=wxName(c);return `<img src="wx/${n}.png" alt="${WXN[n]}" title="${WXN[n]}">`};
 function applyWx(root){for(const el of (root||document).querySelectorAll('.wx[data-wk]')){const w=wxC[el.dataset.wk];const h=w?`${WXI(w[0])}${Number.isFinite(w[1])?`<small>${Math.round(w[1])}°/${Math.round(w[2])}°</small>`:''}`:'';if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}}
 let wxBusy=false;
 async function loadWx(){

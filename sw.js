@@ -1,6 +1,6 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-v1';
-const CORE=['./','index.html','vendor/supabase.js','logo-w.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','manifest.webmanifest'];
+const C='shishi-app-v2';
+const CORE=['./','index.html','wx/sunny.png','wx/partly.png','wx/cloudy.png','wx/rain.png','vendor/supabase.js','logo-w.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
