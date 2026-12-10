@@ -810,7 +810,7 @@ function confirmUpload(files){
   <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
   <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
   <div class="choice"><button type="button" class="btn pri" data-up="album">アルバムに載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
-  <button type="button" class="btn give2" data-up="letter">相手に送る<small>チェキの箱に届きます。アルバムには載りません</small></button></div>
+  <button type="button" class="btn give2" data-up="letter">チェキとして送る<small>相手か自分のチェキの箱に届きます。アルバムには載りません</small></button></div>
   <div class="row"><button type="button" class="btn" data-up="cancel">やめる</button></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
 }
@@ -1253,7 +1253,8 @@ const opened=()=>{try{return new Set(JSON.parse(localStorage.getItem('shishi-ope
 const markOpened=id=>{const o=opened();o.add(String(id));try{localStorage.setItem('shishi-opened',JSON.stringify([...o].slice(-500)))}catch(e){}};
 const dayN=s=>Math.round(Date.parse(s+'T00:00:00')/864e5);
 const arrived=l=>dayN(l.deliver_on)<=dayN(today());
-const forMe=l=>l.sender!==myName;
+const forMe=l=>l.to_self?l.sender===myName:l.sender!==myName;
+const fromName=l=>l.to_self?'あの日の自分':l.sender;
 const md=s=>{const [y,m,d]=String(s).split('-');return `${+m}月${+d}日`};
 function trackOf(l){
   const start=Date.parse(l.created_at),end=Date.parse(l.deliver_on+'T00:00:00');const now=Date.now();
@@ -1277,36 +1278,38 @@ function startMail(){
 }
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){const p=letterPhoto(l);return p?chekiHtml({...p,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0',sendFiles=null;
+let sendW='0',sendFiles=null,sendTo='them';
 function showSend(files){
   sendFiles=files||null;
   if(!myName){askName(()=>showSend(files));return}
-  sendW='0';room(0);
+  sendW='0';sendTo='them';room(0);
   sheet.innerHTML=`<div class="act send"><h3>チェキを渡す</h3>${sendFiles?`<div class="upgrid sm n${Math.min(upUrls.length,3)}">${upUrls.map(u=>`<span><img src="${u}" alt=""></span>`).join('')}</div>${sendFiles.length>1?`<p class="me" style="margin:4px 0 8px">${sendFiles.length}枚を、同じひとことで1枚ずつ渡します</p>`:''}`:`<div class="mini">${chekiHtml({...cur,src:thumbOf(cur)||srcOf(cur),eager:true},'div')}</div>`}
   <textarea id="lmsg" maxlength="60" rows="3" placeholder="裏に書くひとこと（なくても大丈夫）"></textarea>
+  <p class="lbl">だれに届ける？</p>
+  <div class="chips" id="towho"><button type="button" data-to="them" aria-pressed="true">相手に</button><button type="button" data-to="self" aria-pressed="false">自分に</button></div>
   <p class="lbl">いつ届ける？</p>
   <div class="chips" id="when"><button type="button" data-w="0" aria-pressed="true">今すぐ</button><button type="button" data-w="1" aria-pressed="false">明日</button><button type="button" data-w="7" aria-pressed="false">1週間後</button><button type="button" data-w="pick" aria-pressed="false">日付を選ぶ</button></div>
   <input type="date" id="wdate" hidden min="${ymd(new Date(Date.now()+864e5))}" value="${ymd(new Date(Date.now()+3*864e5))}">
-  <p class="note">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
+  <p class="note" id="snote">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
   <div class="row"><button class="btn pri" type="button" data-ma="lsend">渡す</button>${sendFiles?'<button class="btn" type="button" data-up="cancel">やめる</button>':'<button class="btn" type="button" data-a="view">やめる</button>'}</div></div>`;
   if(!dlg.open)dlg.showModal();
 }
 function showLetter(l){
   markOpened(l.id);updMail();
   const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));room(150);
-  sheet.innerHTML=`<div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${l.msg?`<p style="color:${INK_FG[l.ink]||INK_FG.k}">${esc(l.msg)}</p>`:'<p class="empty">（ひとことはありません）</p>'}<div class="sig">${esc(md(l.deliver_on))}　${esc(l.sender)}より</div></div></div></div>
-  <p class="fliphint">${esc(l.sender)}から届いたチェキです。タップで裏返せます。</p>
+  sheet.innerHTML=`<div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${l.msg?`<p style="color:${INK_FG[l.ink]||INK_FG.k}">${esc(l.msg)}</p>`:'<p class="empty">（ひとことはありません）</p>'}<div class="sig">${esc(md(l.deliver_on))}　${esc(fromName(l))}より</div></div></div></div>
+  <p class="fliphint">${esc(fromName(l))}から届いたチェキです。タップで裏返せます。</p>
   <div class="row tight"><button class="btn pri" type="button" data-ma="flip">裏返す</button><button class="btn" type="button" data-ma="keep">箱にしまう</button></div>`;
   setLite(false);if(!dlg.open)dlg.showModal();
 }
 function showBox(tab='in',keep){
-  room(0);const o=opened(),mine=letters.filter(l=>!forMe(l)),got=letters.filter(l=>forMe(l)&&arrived(l)).sort((a,b)=>b.deliver_on.localeCompare(a.deliver_on)),coming=letters.filter(l=>forMe(l)&&!arrived(l)).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on));
+  room(0);const o=opened(),mine=letters.filter(l=>l.sender===myName),got=letters.filter(l=>forMe(l)&&arrived(l)).sort((a,b)=>b.deliver_on.localeCompare(a.deliver_on)),coming=letters.filter(l=>forMe(l)&&!arrived(l)).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on));
   let body='';
   if(tab==='in'){
-    body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります。<br>いちばん早いものは ${md(coming[0].deliver_on)} に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
-      (got.length?`<div class="lgrid">${got.map(l=>`<button type="button" data-open-l="${esc(String(l.id))}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(l.sender)}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
+    body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${md(coming[0].deliver_on)} に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
+      (got.length?`<div class="lgrid">${got.map(l=>`<button type="button" data-open-l="${esc(String(l.id))}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
-    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">取り消す</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
+    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">取り消す</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
   }
   sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div>${body}
   <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
@@ -1320,6 +1323,8 @@ sheet.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!u)r
 $('#mailIn').addEventListener('click',()=>{const w=waiting();if(w.length)showLetter(w[0])});
 sheet.addEventListener('click',async e=>{
   const w=e.target.closest('#when [data-w]');
+  const tw=e.target.closest('#towho [data-to]');
+  if(tw){sendTo=tw.dataset.to;for(const b of sheet.querySelectorAll('#towho [data-to]'))b.setAttribute('aria-pressed',b===tw);$('#snote').textContent=sendTo==='self'?'未来の自分へのチェキです。届く日になると、アルバムを開いたときにそっと届きます。':'相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。';return}
   if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
@@ -1342,12 +1347,12 @@ sheet.addEventListener('click',async e=>{
           const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
           const id=await uploadOne(blob,small,{date,memo:'',ink:'k',tags:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),letterOnly:true,...(geo?{geo}:{})});
           if(!id)throw new Error('no id');
-          const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(id),msg,ink:'k',deliver_on:on});if(error)throw error;ok++}
+          const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(id),msg,ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{})});if(error)throw error;ok++}
         catch(err){console.error(err)}}
       clearUp();shutter();
-      toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:dayN(on)<=dayN(today())?`${ok}枚渡しました。相手が次に開いたときに届きます`:`${ok}枚を発送しました。${md(on)}に届きます`,4000);loadLetters();return}
-    try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on});if(error)throw error;
-      dlg.close();toast(dayN(on)<=dayN(today())?'渡しました。相手が次に開いたときに届きます':`発送しました。${md(on)}に届きます`,3500);loadLetters()}
+      toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:dayN(on)<=dayN(today())?(sendTo==='self'?`${ok}枚を自分宛てに渡しました`:`${ok}枚渡しました。相手が次に開いたときに届きます`):`${ok}枚を発送しました。${md(on)}に届きます`,4000);loadLetters();return}
+    try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{})});if(error)throw error;
+      dlg.close();toast(dayN(on)<=dayN(today())?(sendTo==='self'?'自分宛てに渡しました':'渡しました。相手が次に開いたときに届きます'):`発送しました。${md(on)}に届きます`,3500);loadLetters()}
     catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
   }
 });
