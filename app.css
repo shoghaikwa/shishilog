@@ -702,3 +702,8 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .sh .vacts.draft{justify-content:stretch;width:100%}
 .sh .vacts.draft .btn{flex:1 1 0!important;max-width:none!important;width:auto!important;white-space:nowrap;min-height:54px}
 .sh .vacts.draft .btn.pri{flex:1.8 1 0!important}
+.send #lpMemo{display:grid;gap:10px}
+.send #lpMemo[hidden]{display:none}
+.send #fmIn{all:unset;box-sizing:border-box;width:100%;padding:12px 14px;border-radius:14px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.1);color:var(--ink);font-size:16px}
+.send #fmIn::placeholder{color:var(--mute)}
+.send #fInk{justify-content:center}

@@ -1115,24 +1115,27 @@ async function dropLetter(l,tab){
   sheet.addEventListener('contextmenu',e=>{if(target(e))e.preventDefault()});
 })();
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id))||trash.find(p=>String(p.id)===String(l.photo_id));
-function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0',sendFiles=null,sendTo='them',sendSlot='';
+function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
+let sendW='0',sendFiles=null,sendTo='them',sendSlot='',fMemo='',fInk='k',fImg=null;
 function showSend(files){
   sendFiles=files||null;
   if(!myName){askName(()=>showSend(files));return}
   sendW='0';sendTo='them';sendSlot='';lMode='text';lText='';lInk='k';lStrokes=[];lSide='front';room(0);
   const one=!sendFiles||sendFiles.length===1;
-  const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,src:srcOf(cur),bg:thumbOf(cur)};
+  fMemo=sendFiles?'':(cur.memoImg?'':String(cur.memo||''));fInk=sendFiles?'k':(INK.includes(cur.ink)?cur.ink:'k');fImg=sendFiles?null:(cur.memoImg||null);
+  const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,memo:fMemo,ink:fInk,memoImg:fImg,src:srcOf(cur),bg:thumbOf(cur)};
   posDraft=sendFiles?{x:50,y:50,z:1}:cropOf(cur);stDraft=sendFiles?[]:(cur.stickers||[]).map(x=>({...x}));stSel=-1;
   const ic=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const front=one?`<div class="lmedit" id="lmedit"><div class="stwrap">${chekiHtml({...base,nowx:true,crop:posDraft,stickers:[],eager:true},'div')}<div id="stLayer"></div></div></div>`
     :`<div class="upgrid sm n${Math.min(upUrls.length,3)}">${upUrls.map(u=>`<span><img src="${u}" alt=""></span>`).join('')}</div>`;
   sheet.innerHTML=`<div class="act send">
-  <div class="shead"><h3>${replyTo?'返事を送る':'チェキを送る'}</h3><p>${replyTo?`${esc(fromName(replyTo))}からのチェキに返事をします。写真はそのままでも、変えても大丈夫です`:one?'写真の位置やシール、裏のひとことを決めて送ります':`${sendFiles.length}枚を、同じひとことで1枚ずつ送ります`}</p>${replyTo?`<label class="rechg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>写真を変える<input type="file" accept="image/*" id="rfile" hidden></label>`:''}</div>
+  <div class="shead"><h3>${replyTo?'返事を送る':'チェキを送る'}</h3><p>${replyTo?`${esc(fromName(replyTo))}からのチェキに返事をします。写真はそのままでも、変えても大丈夫です`:one?'おもての書き込みや位置、シール、裏のひとことを決めて送ります':`${sendFiles.length}枚を、同じひとことで1枚ずつ送ります`}</p>${replyTo?`<label class="rechg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>写真を変える<input type="file" accept="image/*" id="rfile" hidden></label>`:''}</div>
   <div class="stage">
     <div class="sides" id="lside"><button type="button" data-ls="front" aria-pressed="true">おもて</button><button type="button" data-ls="back" aria-pressed="false">うら</button></div>
     <div class="faces" data-side="front"><div class="ffront">${front}</div><div class="fback"><div class="rearcard" id="lprev"></div></div></div>
-    ${one?`<div class="tools" id="ledit"><button type="button" data-le="pos" aria-pressed="false">${ic('<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>')}位置</button><button type="button" data-le="stk" aria-pressed="false">${ic('<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>')}シール</button></div>
+    ${one?`<div class="tools" id="ledit"><button type="button" data-le="memo" aria-pressed="false">${ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}書き込む</button><button type="button" data-le="pos" aria-pressed="false">${ic('<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>')}位置</button><button type="button" data-le="stk" aria-pressed="false">${ic('<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>')}シール</button></div>
+    <div class="lpanel" id="lpMemo" hidden><p class="sthint">写真の下の余白に書き込みます（アルバムと同じ位置）</p><input type="text" id="fmIn" maxlength="${MAXLEN}" value="${esc(fMemo)}" placeholder="例：はじめての旅行" autocomplete="off" enterkeyhint="done">
+      <div class="sw inks" id="fInk" aria-label="おもての文字の色">${INK.map(i=>`<button type="button" data-fi="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i===fInk}"><span class="pen"></span></button>`).join('')}</div></div>
     <div class="lpanel" id="lpPos" hidden><p class="sthint">写真を指で動かして、写したい部分を枠に収めます</p><label class="zoom">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>')}<input type="range" id="zIn" min="1" max="3" step="0.01" value="${posDraft.z}" aria-label="拡大">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>')}</label></div>
     <div class="lpanel" id="lpStk" hidden><div class="sttray">${STK.filter(x=>!x.hidden).map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join('')}</div>
       <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div></div>`:''}
@@ -1149,14 +1152,18 @@ function showSend(files){
 }
 let lSide='front';
 function setSide(v){lSide=v;const f=sheet.querySelector('.send .faces');if(!f)return;f.dataset.side=v;for(const b of sheet.querySelectorAll('#lside [data-ls]'))b.setAttribute('aria-pressed',b.dataset.ls===v);
-  if(v==='back'){for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',false);const pp=$('#lpPos'),ps=$('#lpStk');if(pp)pp.hidden=true;if(ps)ps.hidden=true;$('#lmedit')?.classList.remove('pos');stSel=-1;drawStk()}
+  if(v==='back'){for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',false);const pp=$('#lpPos'),ps=$('#lpStk'),pm=$('#lpMemo');if(pp)pp.hidden=true;if(ps)ps.hidden=true;if(pm)pm.hidden=true;$('#lmedit')?.classList.remove('pos');stSel=-1;drawStk()}
   const t=sheet.querySelector('#ledit');if(t)t.classList.toggle('off',v==='back')}
 function rearPrev(){const el=$('#lprev');if(!el)return;const col=INK_FG[lInk]||INK_FG.k;
   if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='<span>指で書いた文字がここに入ります</span>';return}
     el.innerHTML='<canvas class="lhand"></canvas>';const c=el.firstChild,r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,lStrokes);return}
   el.innerHTML=lText.trim()?msgLines(lText,'prev',col):'<span>ここにひとことが入ります</span>'}
 async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}return r}
-const lExtra=()=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
+/* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
+function frontMemo(){const g=sheet.querySelector('#lmedit .mg');if(!g)return;const t=document.createElement('div');t.innerHTML=mgHtml({id:'fm'+fInk+fMemo,memo:fMemo,ink:fInk,memoImg:fImg});g.replaceWith(t.firstChild)}
+sheet.addEventListener('input',e=>{if(e.target.id!=='fmIn')return;fMemo=[...e.target.value].slice(0,MAXLEN).join('');fImg=null;frontMemo()});
+sheet.addEventListener('keydown',e=>{if(e.target.id==='fmIn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+const lExtra=()=>{const fm=$('#lmedit')?{fm:fMemo.trim(),fi:fInk,...(fImg?{fimg:fImg}:{})}:{};return $('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fm},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{}};
 /* the message on the back: same marker lettering as the album margin, or a finger-drawn image */
 let lMode='text',lText='',lInk='k',lStrokes=[];
 function wrapMsg(t,max=9){const out=[];for(const para of String(t).split('\n')){let line='',u=0;for(const ch of para){const w=/[ -~]/.test(ch)?.56:1;if(u+w>max&&line){out.push(line);line='';u=0}line+=ch;u+=w}out.push(line)}while(out.length&&!out[out.length-1].trim())out.pop();return out}
@@ -1191,7 +1198,8 @@ sheet.addEventListener('click',e=>{
   if(e.target.closest('.send .fback')){setSide('front');return}
   const le=e.target.closest('#ledit [data-le]');if(le){if(lSide!=='front')setSide('front');const on=le.getAttribute('aria-pressed')!=='true',k=le.dataset.le;
     for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',on&&b===le);
-    $('#lpPos').hidden=!(on&&k==='pos');$('#lpStk').hidden=!(on&&k==='stk');$('#lmedit').classList.toggle('pos',on&&k==='pos');if(!(on&&k==='stk')){stSel=-1;drawStk()}return}
+    $('#lpPos').hidden=!(on&&k==='pos');$('#lpStk').hidden=!(on&&k==='stk');$('#lpMemo').hidden=!(on&&k==='memo');$('#lmedit').classList.toggle('pos',on&&k==='pos');if(!(on&&k==='stk')){stSel=-1;drawStk()}return}
+  const fi=e.target.closest('#fInk [data-fi]');if(fi){fInk=fi.dataset.fi;for(const b of sheet.querySelectorAll('#fInk [data-fi]'))b.setAttribute('aria-pressed',b===fi);fImg=null;frontMemo();return}
   const m=e.target.closest('#lmode [data-lm]');if(m){if(lMode!==m.dataset.lm){lMode=m.dataset.lm;lWriteUI()}return}
   const k=e.target.closest('#lInk [data-li]');if(k){lInk=k.dataset.li;for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b===k);lMode==='pen'?$('#lpad')?._paint():lWriteUI();return}
   const p=e.target.closest('[data-lp]');if(p){if(p.dataset.lp==='undo')lStrokes.pop();else lStrokes=[];$('#lpad')?._paint();return}
