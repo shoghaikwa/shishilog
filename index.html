@@ -512,6 +512,26 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .sw2::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.3);transition:translate .2s}
 .tgl[aria-pressed=true] .sw2{background:var(--acc)}.tgl[aria-pressed=true] .sw2::after{translate:18px 0}
 .acts .lclose{margin-top:14px}
+
+/* ---- calendar cards ---- */
+.calcard{background:rgb(46 46 44/.96);border:1px solid rgb(255 255 255/.07);border-radius:24px;padding:14px 12px 12px;margin:0 0 18px;box-shadow:0 16px 34px -18px rgb(0 0 0/.8)}
+.calcard h2{margin:0 4px 12px;color:var(--ink,#f3f2ef);display:flex;align-items:baseline;gap:6px;font:inherit}
+.calcard h2::after{display:none}
+.calcard h2 .cy{font-size:13px;color:rgb(255 255 255/.55);font-weight:600}
+.calcard h2 b{font-size:24px;font-weight:800;color:#f3f2ef;letter-spacing:.02em}
+.calcard h2 em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:3px 10px;align-self:center}
+.calcard .cal{background:none;box-shadow:none;padding:0;margin:0;gap:6px}
+.calcard .cal .wd{font-size:11px;color:rgb(255 255 255/.5);padding:0 0 2px}
+.calcard .cal .wd.su{color:#ff9d8a}.calcard .cal .wd.sa{color:#9cc8ff}
+.calcard .cday{background:rgb(255 255 255/.05);border-radius:12px}
+.calcard .cday .dn{left:0;right:0;top:50%;translate:0 -50%;text-align:center;font-size:13px;font-weight:600;color:rgb(255 255 255/.55)}
+.calcard .cday.blank{background:none}
+.calcard .cday.has{background:#222;box-shadow:0 6px 12px -6px rgb(0 0 0/.7)}
+.calcard .cday.has img{inset:0;width:100%;height:100%;border-radius:12px}
+.calcard .cday.has .dn{left:4px;right:auto;top:4px;translate:none;font-size:10px;font-weight:800;color:#262421;background:rgb(255 255 255/.92);border-radius:6px;padding:1px 4px;line-height:1.3;text-shadow:none}
+.calcard .cday .n{right:4px;bottom:4px;font-size:10px;line-height:16px;padding:0 6px;box-shadow:0 2px 6px rgb(0 0 0/.4)}
+.calcard .cday.today{outline:2px solid var(--acc);outline-offset:1px}
+.calcard .cday.today:not(.has) .dn{color:var(--acc);font-weight:800}
 </style>
 </head>
 <body>
@@ -825,7 +845,7 @@ function renderCal(groups,shown){
     for(let d=1;d<=days;d++){const ds=`${k}-${String(d).padStart(2,'0')}`,l=byDay.get(d),p=l&&(l.find(x=>!x.busy)||l[0]),isT=ds===td?' today':'';
       cells+=p?`<button type="button" class="cday has${isT}" ${p.busy?'disabled':`data-id="${esc(p.id)}"`} data-k="${ds}" aria-label="${m}月${d}日の写真 ${l.length}枚"><span class="dn">${d}</span><img src="${esc(p.busy?p.preview:(thumbOf(p)||srcOf(p)))}" alt="" loading="lazy" decoding="async">${l.length>1?`<span class="n">${l.length}</span>`:''}</button>`
         :`<span class="cday${isT}" data-k="${ds}"><span class="dn">${d}</span></span>`}
-    return `<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="cal">${cells}</div>`}).join('');
+    return `<section class="calcard"><h2 data-mk="${esc(k)}"><span class="cy">${y}年</span><b>${m}月</b><em>${list.length}枚</em></h2><div class="cal">${cells}</div></section>`}).join('');
   $('#main').innerHTML=html;
   if(loaded&&!knownIds)knownIds=new Set(photos.map(p=>p.id));if(knownIds)for(const p of photos)knownIds.add(p.id);
   if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
