@@ -212,6 +212,30 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 .logo,.bell,.selbtn,header{transition:height .2s,width .2s,padding .2s}
 .bell{margin-left:auto;position:relative;width:56px;height:56px;border-radius:50%;border:0;background:#fff;color:#262421;display:grid;place-items:center;box-shadow:0 4px 14px -6px rgb(0 0 0/.25);padding:0}
 .bell[hidden]{display:none}.bell:not([hidden])+.selbtn{margin-left:0}
+.calb+.bell{margin-left:0}
+header .count{display:none}
+header{gap:10px}.bell,.selbtn{width:52px;height:52px}
+.calb[aria-pressed=true]{background:var(--acc);color:#fff}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:8px}
+.cal .wd{font-size:12px;text-align:center;color:rgb(255 255 255/.7);padding:2px 0 4px;font-weight:700}
+.cal .wd.su{color:#ff9d8a}.cal .wd.sa{color:#9cc8ff}
+.cday{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:9px;background:rgb(255 255 255/.08);position:relative;overflow:hidden;display:block}
+.cday .dn{position:absolute;left:5px;top:3px;font-size:12px;font-weight:700;color:rgb(255 255 255/.75);line-height:1.2;z-index:1}
+.cday.has{background:#fff;cursor:pointer;box-shadow:0 4px 10px -6px rgb(0 0 0/.6)}
+.cday.has img{position:absolute;inset:3px 3px 9px;width:calc(100% - 6px);height:calc(100% - 12px);object-fit:cover;border-radius:2px}
+.cday.has .dn{color:#fff;text-shadow:0 0 3px rgb(0 0 0/.8),0 0 1px #000}
+.cday .n{position:absolute;right:3px;bottom:11px;background:var(--acc);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:0 5px;line-height:15px;z-index:1}
+.cday.today{outline:2px solid var(--acc);outline-offset:-2px}
+.cday.blank{background:none}
+.cday.has:active{scale:.94}
+/* the print comes out of the camera, then develops */
+@keyframes eject{0%{translate:0 -46px;scale:.86;opacity:0}55%{opacity:1}100%{translate:0 0;scale:1;opacity:1}}
+@keyframes develop{0%{filter:brightness(1.7) saturate(0) contrast(.55) blur(1.5px);opacity:.35}60%{filter:brightness(1.15) saturate(.6) contrast(.9) blur(0);opacity:1}100%{filter:none;opacity:1}}
+.cheki.eject{animation:eject .75s cubic-bezier(.2,.8,.25,1) both}
+.cheki.develop .ph img{animation:develop 3.2s ease-out both}
+@media (prefers-reduced-motion:reduce){.cheki.eject,.cheki.develop .ph img{animation:none}}
+.opt.snd{margin-top:8px}
 .bell b{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0353c;color:#fff;font-size:12px;line-height:22px;text-align:center;font-weight:700;border:2px solid var(--bg)}
 .bell b[hidden]{display:none}
 .act h3{margin:4px 0 2px;text-align:center;font-size:19px}
@@ -243,7 +267,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 <body>
 <div class="sbg" data-s="spring"></div><div class="sbg" data-s="summer"></div><div class="sbg" data-s="autumn"></div><div class="sbg" data-s="winter"></div>
 <script>document.body.classList.add('season');if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
-<div class="topbar" id="topbar"><header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="bell" id="bellBtn" hidden aria-label="アクティビティ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b></button><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
+<div class="topbar" id="topbar"><header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="bell calb" id="calBtn" hidden aria-label="カレンダー表示" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></button><button type="button" class="bell" id="bellBtn" hidden aria-label="アクティビティ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b></button><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
 <div class="filters"><nav class="months" id="months" aria-label="月で絞り込む"></nav>
 <nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav></div></div>
 <p id="status">読み込み中…</p>
@@ -276,6 +300,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
 const MAXLEN=14;
 let downloads=null,db=null,assets=null,me=null,photos=[],pending=[],loaded=false,cur=null;
+let viewMode=(()=>{try{return localStorage.getItem('shishi-view')==='cal'?'cal':'list'}catch(e){return 'list'}})();
 let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){return 'all'}})();
 let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
 const cleanTag=t=>String(t||'').replace(/^[#＃\s]+/,'').trim().slice(0,20);
@@ -478,7 +503,7 @@ sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
 {const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
 const setS=s=>{if(s===curS)return;curS=s;document.querySelectorAll('.sbg').forEach(e=>{const on=e.dataset.s===s;if(on&&!e.style.backgroundImage)e.style.backgroundImage=`url(bg/${s}.webp)`;e.classList.toggle('on',on)})};
 const pick=()=>{if(document.body.style.position==='fixed')return;const mid=innerHeight*.45;let m=0;
-  for(const c of document.querySelectorAll('#main .cheki[data-k]')){const r=c.getBoundingClientRect();if(r.bottom>mid){m=+(c.dataset.k.slice(5,7));break}}
+  for(const c of document.querySelectorAll('#main [data-k]')){const r=c.getBoundingClientRect();if(r.bottom>mid){m=+(c.dataset.k.slice(5,7));break}}
   setS(seasonOf(m||new Date().getMonth()+1))};
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pick()})},{passive:true});
 new MutationObserver(()=>pick()).observe(document.getElementById('main'),{childList:true});pick()}
@@ -490,7 +515,7 @@ function render(){
   if(month!=='all'&&loaded&&!keys.includes(month))month='all';
   const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
   setHtml('#tags',tl.length?[['','すべてのタグ'],...tl.map(t=>[t,'#'+t])].map(([k,l])=>`<button type="button" data-t="${esc(k)}" aria-pressed="${tagF===k}">${esc(l)}</button>`).join(''):'');
-  setHtml('#months',keys.length>1?[['all','すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  setHtml('#months',keys.length>1?[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
   if(!all.length){lastKey='';
     $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
@@ -500,13 +525,14 @@ function render(){
   if(!shown){lastKey='';$('#main').innerHTML=`<div class="empty"><p>この条件の写真はありません。</p></div>`;return}
   /* nothing on screen changed but lighter copies: swap those in place and leave the page alone */
   const vis=[...groups].flatMap(([k,list])=>list);
+  if(viewMode==='cal'&&!selMode){renderCal(groups,shown);return}
   const key=[tagF,month,selMode,...vis.map(p=>p.busy?'busy:'+p.id:p.id+'~'+sig(p)+'~'+(selMode&&sel.has(p.id)))].join('\n');
   if(key===lastKey&&$('#main').querySelector('.cheki')){
     for(const p of vis){if(p.busy)continue;const img=$('#main').querySelector(`.cheki[data-id="${CSS.escape(p.id)}"] .ph img`);if(img)swapSrc(img,thumbOf(p))}
     return;
   }
   lastKey=key;const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
-  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?'disabled aria-label="アップロード中"':`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
+  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
   const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
   const t=document.createElement('template');t.innerHTML=html;
@@ -516,8 +542,37 @@ function render(){
     if(img&&want)swapSrc(img,want);
     n.replaceWith(o)}}
   $('#main').replaceChildren(t.content);
+  afterCards();
   if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
 }
+/* ---------- the print comes out, then develops ---------- */
+const ejected=new Set();let knownIds=null;
+function afterCards(){
+  for(const n of document.querySelectorAll('#main .cheki[data-tmp]')){const id=n.dataset.tmp;if(!ejected.has(id)){ejected.add(id);n.classList.add('eject')}}
+  if(knownIds)for(const n of document.querySelectorAll('#main .cheki[data-id]'))if(!knownIds.has(n.dataset.id)){knownIds.add(n.dataset.id);n.classList.add('develop')}
+  if(loaded&&!knownIds)knownIds=new Set(photos.map(p=>p.id));
+  if(knownIds)for(const p of photos)knownIds.add(p.id);
+}
+/* ---------- calendar ---------- */
+function renderCal(groups,shown){
+  const key=['cal',tagF,month,...[...groups].flatMap(([k,l])=>l.map(p=>p.id+'~'+p.date+'~'+(p.thumb||p.asset||p.preview||'')))].join('\n');
+  if(key===lastKey&&$('#main').querySelector('.cal'))return;
+  lastKey=key;const keepY=window.scrollY,td=today();
+  const html=(tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>{
+    const [y,m]=k.split('-').map(Number);if(!y||!m)return '';
+    const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),byDay=new Map();
+    for(const p of list){const d=+(p.date||'').slice(8,10);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(p)}
+    let cells=['日','月','火','水','木','金','土'].map((w,i)=>`<span class="wd${i===0?' su':i===6?' sa':''}">${w}</span>`).join('')+'<span class="cday blank"></span>'.repeat(first);
+    for(let d=1;d<=days;d++){const ds=`${k}-${String(d).padStart(2,'0')}`,l=byDay.get(d),p=l&&(l.find(x=>!x.busy)||l[0]),isT=ds===td?' today':'';
+      cells+=p?`<button type="button" class="cday has${isT}" ${p.busy?'disabled':`data-id="${esc(p.id)}"`} data-k="${ds}" aria-label="${m}月${d}日の写真 ${l.length}枚"><span class="dn">${d}</span><img src="${esc(p.busy?p.preview:(thumbOf(p)||srcOf(p)))}" alt="" loading="lazy" decoding="async">${l.length>1?`<span class="n">${l.length}</span>`:''}</button>`
+        :`<span class="cday${isT}" data-k="${ds}"><span class="dn">${d}</span></span>`}
+    return `<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="cal">${cells}</div>`}).join('');
+  $('#main').innerHTML=html;
+  if(loaded&&!knownIds)knownIds=new Set(photos.map(p=>p.id));if(knownIds)for(const p of photos)knownIds.add(p.id);
+  if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
+}
+function setView(v){viewMode=v;try{localStorage.setItem('shishi-view',v)}catch(e){}$('#calBtn').setAttribute('aria-pressed',v==='cal');$('#calBtn').setAttribute('aria-label',v==='cal'?'写真の一覧に戻す':'カレンダー表示');lastKey='';render();window.scrollTo({top:0});if(typeof selUI==='function')selUI()}
+$('#calBtn').addEventListener('click',()=>{if(selMode)return;setView(viewMode==='cal'?'list':'cal')});
 $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tagF=b.dataset.t;try{localStorage.setItem('shishi-tag',tagF)}catch(err){}render();window.scrollTo({top:0})});
 $('#months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
 
@@ -610,6 +665,25 @@ async function uploadOne(blob,small,meta){
   const ad=await db.collection('photos').add({...meta,asset:up.id,url:up.url,thumb:th});
   return ad&&ad.id;
 }
+/* ---------- shutter sound (made on the fly, no file to load) ---------- */
+let actx=null;
+const soundOn=()=>{try{return localStorage.getItem('shishi-sound')!=='off'}catch(e){return true}};
+function unlockAudio(){if(!soundOn())return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+  const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0)}catch(e){}}
+function noise(t,dur,f,q,gain,type='bandpass'){
+  const n=Math.ceil(actx.sampleRate*dur),b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=actx.createBufferSource();s.buffer=b;const fl=actx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+  const g=actx.createGain();g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(actx.destination);s.start(t);s.stop(t+dur)}
+function shutter(){
+  if(!soundOn()||!actx)return;try{if(actx.state==='suspended')actx.resume();const t=actx.currentTime+.02;
+    noise(t,.05,3200,.9,.9);noise(t+.012,.03,900,1.2,.6);          /* カシャ */
+    noise(t+.09,.06,2600,.9,.7);noise(t+.1,.04,700,1.4,.45);        /* ッ */
+    const o=actx.createOscillator(),g=actx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(118,t+.24);o.frequency.linearRampToValueAtTime(132,t+.95);
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
+    g.gain.setValueAtTime(.0001,t+.22);g.gain.exponentialRampToValueAtTime(.07,t+.3);g.gain.setValueAtTime(.07,t+.85);g.gain.exponentialRampToValueAtTime(.0001,t+1);
+    o.connect(lp).connect(g).connect(actx.destination);o.start(t+.22);o.stop(t+1.02);  /* ジー（フィルムが出てくる音） */
+  }catch(e){}}
+$('#fab').addEventListener('click',unlockAudio);
 async function addFiles(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
   if(!list.length)return;
@@ -617,7 +691,7 @@ async function addFiles(files){
   toast(`アップロード中… 0/${list.length}`);
   for(const f of list){
     const tmp={id:'tmp'+Math.random(),busy:true,at:Date.now(),date:today(),tilt:0,preview:URL.createObjectURL(f)};
-    pending.push(tmp);render();
+    pending.push(tmp);render();shutter();
     let blob=null,small=null,meta=null;
     try{
       const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today());
@@ -653,7 +727,7 @@ function showView(){
   <div class="row tight" style="margin-top:-6px">${downloads?'<button class="btn" data-a="dl">保存</button>':''}${sb.length>1?'<button class="btn" data-a="order">並び替え</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
 }
 /* ---------- swipe left/right between photos in the big view (follows the album's visible order) ---------- */
-const viewIds=()=>[...document.querySelectorAll('#main .cheki[data-id]')].map(e=>e.dataset.id).filter(id=>photos.some(p=>p.id===id));
+const viewIds=()=>viewMode==='cal'&&!selMode?photos.filter(p=>(month==='all'||(p.date||'').slice(0,7)===month)&&(!tagF||(p.tags||[]).includes(tagF))).sort(byOrder).map(p=>p.id):[...document.querySelectorAll('#main .cheki[data-id]')].map(e=>e.dataset.id).filter(id=>photos.some(p=>p.id===id));
 const inView=()=>dlg.open&&!lite&&!!sheet.querySelector('[data-a=pos]');
 function stepPhoto(d,card){
   const ids=viewIds(),i=ids.indexOf(cur&&cur.id),j=i+d;
@@ -876,7 +950,7 @@ dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)docum
   const y=openY;openY=null;unlockPage();if(y==null)return;
   const back=()=>{if(!dlg.open&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
   back();requestAnimationFrame(back);setTimeout(back,350);setTimeout(back,800)});
-$('#main').addEventListener('click',e=>{const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
+$('#main').addEventListener('click',e=>{const cd=e.target.closest('.cday[data-id]');if(cd){openPhoto(cd.dataset.id);return}const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
   if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
   openPhoto(b.dataset.id)});
 
@@ -1046,6 +1120,7 @@ function showActs(keep){
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
     ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}</li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
   ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
+  <button type="button" class="btn opt snd" data-a="sound" aria-pressed="${soundOn()}">写真を追加したときのシャッター音：${soundOn()?'オン':'オフ'}</button>
   <div class="row"><button class="btn" data-a="close">閉じる</button></div></div>`;
   if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();
 }
@@ -1060,6 +1135,7 @@ sheet.addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='rename')askName(()=>showActs());
   else if(a==='saveName'){const v=$('#nmIn').value.trim().slice(0,12);if(!v){$('#nmIn').focus();return}myName=v;localStorage.setItem('shishi-name',v);const t=askName.then;askName.then=null;if(t)t();else dlg.close();updBadge()}
+  else if(a==='sound'){const on=!soundOn();try{localStorage.setItem('shishi-sound',on?'on':'off')}catch(err){}if(on){unlockAudio();shutter()}showActs(true)}
   else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
 });
 $('#bellBtn').addEventListener('click',()=>{showActs();if(!dlg.open)dlg.showModal();loadActs()});
@@ -1081,7 +1157,7 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
+  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
     photos=snap.docs.map(s=>{const v=s.data()||{};return{id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
