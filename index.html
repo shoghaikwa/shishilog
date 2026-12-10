@@ -619,6 +619,19 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .boxfab .pn[hidden]{display:none}
 .boxfab.has span{background:#e0353c}
 @media (prefers-reduced-motion:reduce){.boxfab.has img{animation:none}}
+/* post: inside of a red postbox */
+.lbox .boxin,.lbox[data-tab=out] .boxin{
+ background:
+  radial-gradient(120% 60% at 50% 0%,rgb(255 120 100/.22),transparent 60%),
+  linear-gradient(90deg,rgb(0 0 0/.28),transparent 14%,transparent 86%,rgb(0 0 0/.28)),
+  linear-gradient(#7a1813,#5c100c 55%,#470c09);
+ border:1px solid #8f1f18;
+ box-shadow:inset 0 14px 22px -10px rgb(0 0 0/.65),inset 0 -14px 22px -12px rgb(0 0 0/.55),0 10px 24px -12px rgb(0 0 0/.6)}
+.lbox[data-tab] .boxin::before,.lbox[data-tab] .boxin::after{content:none!important;display:none!important}
+.lbox[data-tab] .boxin{border-radius:22px;margin:4px 0 6px;padding:8px 6px;height:clamp(300px,calc(100dvh - 500px),460px)}
+.lbox .boxin .lgrid .from{color:rgb(255 225 215/.8)}
+.lbox .boxin .lempty{color:rgb(255 220 210/.75)}
+.lbox .boxin .lgrid .cheki{box-shadow:0 2px 3px rgb(0 0 0/.35),0 14px 22px -8px rgb(0 0 0/.7)}
 </style>
 </head>
 <body>
