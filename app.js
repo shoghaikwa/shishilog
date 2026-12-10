@@ -452,7 +452,7 @@ function confirmUpload(files){
   sheet.innerHTML=`<div class="act upc"><h3 id="upQ">この写真をアルバムに載せますか？</h3>
   <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
   <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
-  <div class="update"><span>日付</span><button type="button" class="upd${''}" data-up="dmode" aria-pressed="false">写真の日付のまま</button><input type="date" id="upDate" value="${today()}" max="${today()}" hidden></div>
+  <div class="update"><button type="button" class="upd${''}" data-up="dmode" aria-pressed="false">写真の日付のまま</button><input type="date" id="upDate" value="${today()}" max="${today()}" hidden></div>
   <div id="up1" class="upyes"><button type="button" class="btn pri" data-up="yes">はい</button><button type="button" class="btn" data-up="cancel">やめる</button></div>
   <div id="up2" hidden><div class="choice"><button type="button" class="btn pri" data-up="album">そのまま載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
   <button type="button" class="btn" data-up="albumedit">加工してから載せる<small>${list.length>1?'1枚目に':'写真に'}書き込み・シール・位置を付けられます</small></button></div>
