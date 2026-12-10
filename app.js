@@ -735,11 +735,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const _show=dlg.showModal.bind(dlg);
 const lockPage=y=>{const b=document.body.style;b.position='fixed';b.top=(-y)+'px';b.left='0';b.right='0';b.width='100%'};
 const unlockPage=()=>{const b=document.body.style;b.position=b.top=b.left=b.right=b.width=''};
-/* iOS can leave the window scrolled (or the visual viewport shifted) after the page is pinned,
-   which pushes the whole sheet up and leaves a strip at the bottom: snap it back to the top */
-const pinTop=()=>{if(!dlg.open||document.activeElement?.matches?.('input,textarea,[contenteditable]'))return;const vv=window.visualViewport;if(window.scrollY||document.documentElement.scrollTop||(vv&&vv.offsetTop>0.5))window.scrollTo(0,0)};
-dlg.showModal=()=>{openY=window.scrollY;lockPage(openY);_show();pinTop();requestAnimationFrame(pinTop);setTimeout(pinTop,120);setTimeout(pinTop,400)};
-window.visualViewport&&visualViewport.addEventListener('scroll',()=>{if(dlg.open)setTimeout(pinTop,60)});
+dlg.showModal=()=>{openY=window.scrollY;lockPage(openY);_show()};
 dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();
   const y=openY;openY=null;unlockPage();if(y==null)return;
   const back=()=>{if(!dlg.open&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
