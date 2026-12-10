@@ -37,7 +37,7 @@ h1{font:600 clamp(32px,7vw,46px)/1.05 "Klee One",serif;letter-spacing:.04em;marg
 main{max-width:1240px;margin:auto;padding:0 max(5vw,18px) 140px}
 h2{font:500 15px/1 "Zen Maru Gothic",sans-serif;color:var(--mute);margin:34px 0 18px;display:flex;align-items:center;gap:12px}
 h2::after{content:"";flex:1;height:1px;background:var(--line)}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:clamp(18px,3vw,30px) clamp(14px,2.6vw,28px)}
+.wall{content-visibility:auto;contain-intrinsic-size:auto 900px;padding:14px 12px;margin:-14px -12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,42vw),1fr));gap:clamp(18px,3vw,30px) clamp(14px,2.6vw,28px)}
 .cheki{all:unset;box-sizing:border-box;display:block;background:var(--card);padding:0;container-type:inline-size;rotate:var(--r,0deg);box-shadow:0 1px 1px rgb(0 0 0/.08),0 8px 18px -8px rgb(0 0 0/.4);transition:rotate .25s,translate .25s;cursor:pointer}
 .cheki,.cheki img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .cheki:hover,.cheki:focus-visible{rotate:0deg;translate:0 -3px}
@@ -85,7 +85,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .selbar[hidden]{display:none}.selbar span{flex:1;font-weight:700;font-size:14px}.selbar{gap:8px}.selbar .btn{padding:0 12px}
 #file,#lfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(640px,100vw);max-height:100dvh;border-radius:20px;box-shadow:0 30px 80px rgb(0 0 0/.4)}
-dialog::backdrop{background:rgb(10 10 10/.65);backdrop-filter:blur(3px)}
+dialog::backdrop{background:rgb(10 10 10/.7)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;width:100vw;max-width:100vw}}
 .sh{padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:14px;overflow:auto;max-height:100dvh}
 .sh .cheki{rotate:0deg;width:min(460px,90vw,calc((100dvh - var(--room,170px)) / 1.56));justify-self:center;--r:0deg;cursor:default;box-shadow:0 14px 30px -12px rgb(0 0 0/.45)}
@@ -140,7 +140,7 @@ h2::after{background:var(--line)}
 .selbar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:10px 12px;border-radius:26px;background:#fff;border:1px solid var(--line);box-shadow:0 12px 30px -10px rgb(0 0 0/.35)}
 dialog{background:var(--sheet);border-radius:28px}
 @media(max-width:600px){dialog{border-radius:28px 28px 0 0}}
-dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
+dialog::backdrop{background:rgb(20 19 18/.62)}
 .btn{border:0;background:var(--soft);border-radius:22px}
 .btn.pri{background:var(--acc);color:#fff}
 .btn.del{background:#fdecec;color:#c0262d}
@@ -295,7 +295,7 @@ dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-back
 header{padding-top:calc(22px + env(safe-area-inset-top))}
 .sbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center top/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .sbg.on{opacity:.75}
-.season .topbar{background:rgb(58 58 56/.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.season .topbar{background:rgb(58 58 56/.97)}
 .scrub{position:fixed;right:0;width:34px;z-index:4;touch-action:none;opacity:0;pointer-events:none;transition:opacity .3s}
 .scrub.show{opacity:1;pointer-events:auto}
 .scrub .knob{position:absolute;right:3px;width:8px;height:44px;border-radius:4px;background:rgb(255 255 255/.75);box-shadow:0 1px 4px rgb(0 0 0/.4);translate:0 -50%;transition:width .15s}
@@ -605,14 +605,14 @@ let openY=null;
 const upd=()=>{if(document.body.style.position==='fixed')return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
 jt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 jb.addEventListener('click',()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));
-addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(document.getElementById('main'));setInterval(upd,1500)}
+let jr=0;const q=()=>{if(!jr)jr=requestAnimationFrame(()=>{jr=0;upd()})};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(document.getElementById('main'));new MutationObserver(q).observe(document.getElementById('fab'),{attributes:true})}
 /* year-month scrubber on the right edge: appears while scrolling, drag it to jump between months */
 {const sc=document.getElementById('scrub'),kn=document.getElementById('knob'),bub=document.getElementById('bub');let hideT=0,drag=false;
 const area=()=>{const tb=document.getElementById('topbar').getBoundingClientRect();const top=tb.bottom+10,bot=innerHeight-150;return [top,Math.max(top+80,bot)]};
 const heads=()=>[...document.querySelectorAll('#main h2[data-mk]')];
 const place=()=>{const [t,b]=area();sc.style.top=t+'px';sc.style.height=(b-t)+'px';const max=document.documentElement.scrollHeight-innerHeight;const f=max>0?scrollY/max:0;kn.style.top=(f*(b-t))+'px'};
 const show=()=>{if(heads().length<2||document.body.style.position==='fixed'||document.getElementById('jump').hidden)return;place();sc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!drag)sc.classList.remove('show')},1400)};
-addEventListener('scroll',()=>{if(!drag)show()},{passive:true});
+
 const go=e=>{const [t,b]=area(),hs=heads();if(!hs.length)return;const f=Math.min(1,Math.max(0,(e.clientY-t)/(b-t)));const i=Math.min(hs.length-1,Math.round(f*(hs.length-1)));const h=hs[i];
   bub.textContent=h.firstChild.textContent;bub.style.top=(f*(b-t))+'px';kn.style.top=(f*(b-t))+'px';
   const off=document.getElementById('topbar').getBoundingClientRect().height+4;const y=i===hs.length-1&&f>.98?document.documentElement.scrollHeight:h.getBoundingClientRect().top+scrollY-off;scrollTo(0,Math.max(0,y))};
@@ -620,12 +620,12 @@ sc.addEventListener('pointerdown',e=>{drag=true;sc.setPointerCapture(e.pointerId
 sc.addEventListener('pointermove',e=>{if(drag)go(e)});
 const up=()=>{if(!drag)return;drag=false;sc.classList.remove('drag');hideT=setTimeout(()=>sc.classList.remove('show'),1200)};
 sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
-{const mo=new MutationObserver(()=>applyWx());mo.observe(document.getElementById('main'),{childList:true,subtree:true});mo.observe(document.getElementById('sheet'),{childList:true})}
+{let wr=0;const mo=new MutationObserver(()=>{if(!wr)wr=requestAnimationFrame(()=>{wr=0;applyWx()})});mo.observe(document.getElementById('main'),{childList:true,subtree:true});mo.observe(document.getElementById('sheet'),{childList:true})}
 /* seasonal backdrop follows the month of the photos on screen: Apr–Jun spring, Jul–Sep summer, Oct–Nov autumn, Dec–Mar winter */
 {const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
 const setS=s=>{if(s===curS)return;curS=s;document.querySelectorAll('.sbg').forEach(e=>{const on=e.dataset.s===s;if(on&&!e.style.backgroundImage)e.style.backgroundImage=`url(bg/${s}.webp)`;e.classList.toggle('on',on)})};
 const pick=()=>{if(document.body.style.position==='fixed')return;const mid=innerHeight*.45;let m=0;
-  for(const c of document.querySelectorAll('#main [data-k]')){const r=c.getBoundingClientRect();if(r.bottom>mid){m=+(c.dataset.k.slice(5,7));break}}
+  const hs=document.querySelectorAll('#main h2[data-mk]');for(const h of hs){if(h.getBoundingClientRect().top>mid&&m)break;m=+(h.dataset.mk.slice(5,7))}
   setS(seasonOf(m||new Date().getMonth()+1))};
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pick()})},{passive:true});
 new MutationObserver(()=>pick()).observe(document.getElementById('main'),{childList:true});pick()}
