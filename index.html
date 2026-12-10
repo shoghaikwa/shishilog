@@ -532,6 +532,23 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .calcard .cday .n{right:4px;bottom:4px;font-size:10px;line-height:16px;padding:0 6px;box-shadow:0 2px 6px rgb(0 0 0/.4)}
 .calcard .cday.today{outline:2px solid var(--acc);outline-offset:1px}
 .calcard .cday.today:not(.has) .dn{color:var(--acc);font-weight:800}
+
+/* ---- 送った: the post office counter ---- */
+.lbox[data-tab=out] .boxin{padding:58px 12px 18px;border-radius:16px;border:7px solid transparent;
+ border-image:repeating-linear-gradient(-45deg,#d6332b 0 12px,#fff 12px 18px,#2756b8 18px 30px,#fff 30px 36px) 7;
+ background:
+  radial-gradient(circle at 18px 18px,rgb(0 0 0/.035) 1.5px,transparent 2px) 0 0/22px 22px,
+  linear-gradient(#f7f1e5,#efe6d4);
+ box-shadow:0 12px 24px -10px rgb(0 0 0/.7)}
+.lbox[data-tab=out] .boxin::before{content:"〒  ししログ郵便局";position:absolute;left:0;right:0;top:0;height:40px;display:grid;place-items:center;background:linear-gradient(#e03a31,#c62c24);color:#fff;font-weight:800;font-size:15px;letter-spacing:.14em;white-space:pre;box-shadow:0 3px 0 #9e1f19,0 8px 14px -6px rgb(0 0 0/.4)}
+.lbox[data-tab=out] .boxin .track li{background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.12),0 8px 16px -10px rgb(60 30 10/.45);border:1px solid #eadfcc}
+.lbox[data-tab=out] .boxin .track .msg{color:#2a2622}
+.lbox[data-tab=out] .boxin .track .st{color:#7a6e60}
+.lbox[data-tab=out] .boxin .bar span{color:#9a8f82}.lbox[data-tab=out] .boxin .bar span.on{color:#c2410c}
+.lbox[data-tab=out] .boxin .bar::before,.lbox[data-tab=out] .boxin .bar span::before{background:#e4dccd}
+.lbox[data-tab=out] .boxin .bar span.on::before{background:var(--acc)}
+.lbox[data-tab=out] .boxin .track .cancel{color:#c62c24;border-color:rgb(198 44 36/.4);background:#fff5f3}
+.lbox[data-tab=out] .boxin .lempty{color:#6b5a48;text-shadow:none}
 </style>
 </head>
 <body>
@@ -1685,7 +1702,7 @@ function showBox(tab='in',keep){
     body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${whenW(coming[0])}に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
       (got.length?`<div class="lgrid">${got.map((l,i)=>`<button type="button" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${l.to_self?'自分から':esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
-    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
+    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>上の「チェキを送る」か、写真を開いて<br>「渡す」から送れます。</p>';
   }
   body=`<div class="boxin">${body}</div>`;
   sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><div class="shead"><h3>チェキの箱</h3><p>ふたりで渡しあったチェキがしまってあります</p></div>
