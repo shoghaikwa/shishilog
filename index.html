@@ -217,11 +217,12 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .boxin .lgrid{grid-template-columns:repeat(2,1fr);gap:0 18px;padding:4px 8px 18px}
 .boxin .lgrid button{rotate:var(--rot,0deg);translate:var(--dx,0) var(--dy,0);margin-bottom:-6px}
 .sh .boxin .lgrid .cheki{rotate:0deg;box-shadow:0 2px 3px rgb(0 0 0/.35),0 14px 22px -8px rgb(0 0 0/.75)}
-.boxin .lgrid .from{display:inline-block;margin:6px auto 0;padding:2px 8px;background:#f4ecd8;color:#5a4630;border-radius:2px;font-size:10.5px;box-shadow:0 2px 4px rgb(0 0 0/.4);rotate:-2deg;width:max-content;max-width:100%;position:relative;left:50%;translate:-50% 0}
+.boxin .lgrid .from{display:inline-block;margin:6px auto 0;padding:2px 8px;background:#f4ecd8;color:#5a4630;border-radius:2px;font-size:10.5px;box-shadow:0 2px 4px rgb(0 0 0/.4);rotate:-2deg;width:max-content;max-width:100%;position:relative;left:50%;translate:-50% 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
 .boxin .teaser{box-shadow:0 6px 14px -6px rgb(0 0 0/.7);rotate:-.6deg}
 .boxin .track li{background:rgb(30 18 10/.5);box-shadow:inset 0 0 0 1px rgb(255 255 255/.05)}
 .boxin .track .msg{color:#fff}
-.lbox .lhint{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
+.lbox .lhint{font-size:12px;color:var(--mute);margin:14px 0 0;text-align:center}
+.act>.row:last-child{margin-top:18px}
 .send .note{font-size:12px;color:var(--mute);margin:10px 0 0}
 .tabs{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0 12px}
 .tabs button{all:unset;flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
@@ -327,6 +328,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 .boxfab:active img{scale:.93}
 .boxfab span{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.8)}
 .boxfab[hidden],body:has(#selBar:not([hidden])) .boxfab{display:none}
+@media (max-width:360px){.boxfab{width:64px;left:4px}.boxfab img{width:56px}.boxfab span{font-size:10px}.fab{padding:0 18px 0 14px;font-size:15px;height:52px}}
 .mailin{bottom:calc(112px + env(safe-area-inset-bottom))}
 .topbar{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:10px;transition:box-shadow .2s}
 .topbar.stuck{box-shadow:0 10px 18px -14px rgb(0 0 0/.7)}
@@ -1492,7 +1494,7 @@ function showBox(tab='in',keep){
   let body='';
   if(tab==='in'){
     body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${whenW(coming[0])}に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
-      (got.length?`<div class="lgrid">${got.map((l,i)=>`<button type="button" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
+      (got.length?`<div class="lgrid">${got.map((l,i)=>`<button type="button" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${l.to_self?'自分から':esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
     body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
   }
