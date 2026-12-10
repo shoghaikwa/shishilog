@@ -1,0 +1,10 @@
+[
+ {"id":"heart","file":"heart.svg","name":"ハート"},
+ {"id":"star","file":"star.svg","name":"星"},
+ {"id":"flower","file":"flower.svg","name":"花"},
+ {"id":"sparkle","file":"sparkle.svg","name":"キラキラ"},
+ {"id":"ribbon","file":"ribbon.svg","name":"リボン"},
+ {"id":"love","file":"love.svg","name":"LOVE"},
+ {"id":"smile","file":"smile.svg","name":"にこにこ"},
+ {"id":"onsen","file":"onsen.svg","name":"温泉"}
+]

@@ -162,6 +162,34 @@ dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
 .tags{border-top-color:rgb(255 255 255/.14)}
 #tags{display:none}
 #scrub{display:none!important}
+/* stickers */
+.stk{position:absolute;translate:-50% -50%;z-index:3;pointer-events:none;line-height:0}
+.stk img{width:100%;height:auto;display:block;filter:drop-shadow(0 1.5px 1.5px rgb(0 0 0/.35))}
+.stedit{display:grid;gap:10px}
+.stwrap{position:relative;justify-self:center;touch-action:none}
+#stLayer{position:absolute;inset:0;z-index:4}
+#stLayer .stk{pointer-events:auto;cursor:grab;touch-action:none}
+#stLayer .stk.on{outline:2px dashed var(--acc);outline-offset:3px;border-radius:6px}
+.stctl{display:flex;gap:5px;justify-content:center;visibility:hidden}.stctl.show{visibility:visible}
+.stctl .btn{min-height:36px;padding:0 10px;font-size:13px;flex:1 1 auto}
+.sttray{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
+.sttray button{all:unset;flex:none;width:56px;height:56px;border-radius:14px;background:var(--soft);display:grid;place-items:center;cursor:pointer}
+.sttray img{width:44px;height:44px;object-fit:contain}
+.sthint{font-size:12px;color:var(--mute);margin:0;text-align:center}
+/* room */
+.filters .months .roomchip{border:0;background:rgb(255 255 255/.16);color:#fff;font-weight:700}
+.roomv{max-height:none}
+.wallb{position:relative;border-radius:18px;padding:14px 8px 10px;margin-bottom:16px;background:#a87a4f radial-gradient(circle at 20% 30%,rgb(255 255 255/.08) 0 2px,transparent 3px) 0 0/14px 14px,#a87a4f;background-image:radial-gradient(rgb(0 0 0/.12) 1px,transparent 1.5px),radial-gradient(rgb(255 255 255/.1) 1px,transparent 1.5px);background-size:9px 9px,13px 13px;background-position:0 0,4px 6px;background-color:#b08158 !important;box-shadow:inset 0 0 0 6px #6e4a2c,inset 0 0 18px rgb(0 0 0/.45),0 10px 24px -12px rgb(0 0 0/.7)}
+.wy{font-family:"zatsuA","zatsuB",Yomogi,sans-serif;color:#fff;font-size:20px;text-align:left;margin:0 0 6px 10px;text-shadow:0 1px 3px rgb(0 0 0/.5)}
+.line{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative;padding:12px 6px 8px}
+.line::before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:#e9dcc3;box-shadow:0 2px 2px rgb(0 0 0/.3);border-radius:2px}
+.slot{all:unset;position:relative;display:grid;justify-items:center;cursor:pointer;rotate:var(--r)}
+.slot:disabled{cursor:default;opacity:.55}
+.slot .pin{position:absolute;top:-6px;left:50%;translate:-50% 0;width:8px;height:16px;border-radius:2px;background:#e8d2a8;box-shadow:0 1px 2px rgb(0 0 0/.5);z-index:5}
+.slot .cheki{width:100%;rotate:0deg;box-shadow:0 6px 12px -6px rgb(0 0 0/.7);pointer-events:none}
+.slot .emp{width:100%;aspect-ratio:54/86;border:2px dashed rgb(255 255 255/.45);border-radius:4px;display:grid;place-items:center;color:rgb(255 255 255/.8);font-size:22px;box-sizing:border-box;margin-top:4px}
+.slot .ml{font-size:11px;color:#fff;margin-top:4px;text-shadow:0 1px 2px rgb(0 0 0/.6);font-weight:700}
+.roomp .lgrid button[aria-pressed=true] .cheki{outline:3px solid var(--acc);outline-offset:3px}
 /* ---------- cheki letters ---------- */
 .row.tight .btn.give{background:#fff3e3;color:#b35f00}
 .boxbtn{display:block;width:100%;margin:12px 0 4px;background:#fff7ec;color:#7a4300;font-weight:700}
@@ -437,7 +465,7 @@ async function ensureUrls(paths){
   }
   if(need.length){for(const k in urlCache)if(urlCache[k][1]<Date.now())delete urlCache[k];try{localStorage.setItem('shishi-urls',JSON.stringify(urlCache))}catch(e){}}
 }
-const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at',geo:'geo',letterOnly:'letter_only'};
+const FIELDS={asset:'path',thumb:'thumb',date:'date',memo:'memo',ink:'ink',memoImg:'memo_img',crop:'crop',tags:'tags',tilt:'tilt',ord:'ord',at:'at',geo:'geo',letterOnly:'letter_only',stickers:'stickers',wall:'wall'};
 const toRow=o=>{const r={};for(const [k,c] of Object.entries(FIELDS))if(o[k]!==undefined)r[c]=o[k];return r};
 const fromRow=r=>{const o={};for(const [k,c] of Object.entries(FIELDS))o[k]=r[c]??undefined;if(o.memoImg===undefined)o.memoImg=null;return o};
 const chk=({error})=>{if(error)throw error};
@@ -543,8 +571,12 @@ const cropCss=c=>`object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y
 function chekiHtml(p,tag='button',extra=''){
   const cr=cropOf(p);
   const r=Math.max(-3,Math.min(3,+p.tilt||0));
-  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}</${tag}>`;
+  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}${stkHtml(p)}</${tag}>`;
 }
+/* ---------- stickers (images listed in stickers/list.json) ---------- */
+let STK=[];const stkFile=id=>{const s=STK.find(x=>x.id===id);return s?'stickers/'+s.file:null};
+fetch('stickers/list.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{STK=Array.isArray(l)?l.filter(x=>x&&x.id&&x.file):[];lastKey='';if(typeof render==='function'&&loaded)render()}).catch(()=>{});
+function stkHtml(p){const l=p.stickers||[];if(!l.length)return '';return l.map(x=>{const f=stkFile(x.s);return f?`<span class="stk" style="left:${+x.x||50}%;top:${+x.y||50}%;width:${Math.max(8,Math.min(70,+x.w||26))}%;rotate:${+x.r||0}deg"><img src="${esc(f)}" alt="" draggable="false"></span>`:''}).join('')}
 
 let lastKey='';
 const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
@@ -560,7 +592,7 @@ async function moveCur(d){
 }
 const setHtml=(sel,h)=>{const el=$(sel);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
 function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want===want)return;img.dataset.want=want;const pre=new Image();pre.onload=()=>{if(img.dataset.want===want)img.src=want};pre.src=want}
-const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null)].join('|');
+const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null),JSON.stringify(p.stickers||[])].join('|');
 let openY=null;
 {const j=document.getElementById('jump'),jt=document.getElementById('jTop'),jb=document.getElementById('jBot');
 const upd=()=>{if(document.body.style.position==='fixed')return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
@@ -599,7 +631,8 @@ function render(){
   const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
   setHtml('#tags','');
   const tagChip=tl.length?`<button type="button" class="tagpick" data-tp aria-pressed="${!!tagF}" aria-label="タグで絞り込む">${tagF?`#${esc(tagF)}<span class="x">✕</span>`:'＃タグ'}</button>`:'';
-  setHtml('#months',(keys.length>1||tl.length)?tagChip+[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  const roomChip=photos.length?'<button type="button" class="roomchip" data-room aria-label="ふたりの部屋">部屋</button>':'';
+  setHtml('#months',(keys.length>1||tl.length||photos.length)?roomChip+tagChip+[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
   if(!all.length){lastKey='';
     $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
@@ -830,7 +863,7 @@ function showView(){
   const sb=sibsOf(cur),si=sb.findIndex(x=>x.id===cur.id);
   room(cur.tags.length?255:225);
   sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
-  <div class="row tight"><button class="btn pri" data-a="note">書き込む</button><button class="btn" data-a="pos">位置</button><button class="btn" data-a="date">日付</button><button class="btn" data-a="tag">タグ</button></div>
+  <div class="row tight"><button class="btn pri" data-a="note">書き込む</button><button class="btn" data-sk="open">シール</button><button class="btn" data-a="pos">位置</button><button class="btn" data-a="date">日付</button><button class="btn" data-a="tag">タグ</button></div>
   <div class="row tight" style="margin-top:-6px">${downloads?'<button class="btn" data-a="dl">保存</button>':''}<button class="btn give" data-ma="give">渡す</button>${sb.length>1?'<button class="btn" data-a="order">並び替え</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
 }
 /* ---------- swipe left/right between photos in the big view (follows the album's visible order) ---------- */
@@ -1101,7 +1134,7 @@ async function bulkDelete(){
 
 /* ---------- long press: grid print or the big print opens the menu ---------- */
 let lpT=null,lpFired=false,lpXY=null;
-const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:(e.target.closest('#sheet .flip, #sheet .lbox, #sheet .send')?null:e.target.closest('#main .cheki[data-id], #sheet .ph'));
+const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:(e.target.closest('#sheet .flip, #sheet .lbox, #sheet .send, #sheet .stedit, #sheet .roomv, #sheet .roomp')?null:e.target.closest('#main .cheki[data-id], #sheet .ph'));
 document.addEventListener('pointerdown',e=>{
   const t=lpTarget(e);if(!t||selMode)return;
   lpFired=false;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);
@@ -1254,16 +1287,20 @@ let letters=[],mailT=0;
 const opened=()=>{try{return new Set(JSON.parse(localStorage.getItem('shishi-opened')||'[]'))}catch(e){return new Set()}};
 const markOpened=id=>{const o=opened();o.add(String(id));try{localStorage.setItem('shishi-opened',JSON.stringify([...o].slice(-500)))}catch(e){}};
 const dayN=s=>Math.round(Date.parse(s+'T00:00:00')/864e5);
-const arrived=l=>dayN(l.deliver_on)<=dayN(today());
+const SLOT_H={morning:6,night:20},SLOT_W={morning:'朝',night:'夜'};
+const arriveAt=l=>{const d=new Date(l.deliver_on+'T00:00:00');d.setHours(SLOT_H[l.deliver_slot]||0);return +d};
+const arrived=l=>Date.now()>=arriveAt(l);
+const whenW=l=>`${dayN(l.deliver_on)===dayN(today())?'今日':md(l.deliver_on)}${SLOT_W[l.deliver_slot]?'の'+SLOT_W[l.deliver_slot]:''}`;
 const forMe=l=>l.to_self?l.sender===myName:l.sender!==myName;
 const fromName=l=>l.to_self?'あの日の自分':l.sender;
 const md=s=>{const [y,m,d]=String(s).split('-');return `${+m}月${+d}日`};
 function trackOf(l){
-  const start=Date.parse(l.created_at),end=Date.parse(l.deliver_on+'T00:00:00');const now=Date.now();
+  const start=Date.parse(l.created_at),end=arriveAt(l);const now=Date.now();
   if(arrived(l))return {p:1,i:3,text:`お届けしました（${md(l.deliver_on)}）`};
   const p=Math.max(0,Math.min(.97,(now-start)/Math.max(1,end-start))),left=dayN(l.deliver_on)-dayN(today());
   const i=now-start<36e5?0:p<.5?1:2;
-  return {p:i===0?.04:Math.max(p,i===2?.5:.2),i,text:i===0?`受付しました。まもなく発送します（到着まであと${left}日）`:i===1?`発送されました。到着まであと${left}日`:`配達中です。到着まであと${left}日`};
+  const eta=left>0?`${whenW(l)}に届きます（あと${left}日）`:`${whenW(l)}に届きます`;
+  return {p:i===0?.04:Math.max(p,i===2?.5:.2),i,text:i===0?`受付しました。まもなく発送します。${eta}`:i===1?`発送されました。${eta}`:`配達中です。${eta}`};
 }
 const barHtml=t=>`<div class="bar" style="--p:${(t.p).toFixed(2)}">${['受付','発送','配達中','お届け'].map((w,k)=>`<span class="${k<=t.i?'on':''}">${w}</span>`).join('')}</div>`;
 async function loadLetters(){
@@ -1281,11 +1318,11 @@ function startMail(){
 const l0=el=>letters.find(x=>String(x.id)===el.dataset.cancel)||{};
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){const p=letterPhoto(l);return p?chekiHtml({...p,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0',sendFiles=null,sendTo='them';
+let sendW='0',sendFiles=null,sendTo='them',sendSlot='';
 function showSend(files){
   sendFiles=files||null;
   if(!myName){askName(()=>showSend(files));return}
-  sendW='0';sendTo='them';room(0);
+  sendW='0';sendTo='them';sendSlot='';room(0);
   sheet.innerHTML=`<div class="act send"><h3>チェキを渡す</h3>${sendFiles?`<div class="upgrid sm n${Math.min(upUrls.length,3)}">${upUrls.map(u=>`<span><img src="${u}" alt=""></span>`).join('')}</div>${sendFiles.length>1?`<p class="me" style="margin:4px 0 8px">${sendFiles.length}枚を、同じひとことで1枚ずつ渡します</p>`:''}`:`<div class="mini">${chekiHtml({...cur,src:thumbOf(cur)||srcOf(cur),eager:true},'div')}</div>`}
   <textarea id="lmsg" maxlength="60" rows="3" placeholder="裏に書くひとこと（なくても大丈夫）"></textarea>
   <p class="lbl">だれに届ける？</p>
@@ -1293,6 +1330,8 @@ function showSend(files){
   <p class="lbl">いつ届ける？</p>
   <div class="chips" id="when"><button type="button" data-w="0" aria-pressed="true">今すぐ</button><button type="button" data-w="1" aria-pressed="false">明日</button><button type="button" data-w="7" aria-pressed="false">1週間後</button><button type="button" data-w="pick" aria-pressed="false">日付を選ぶ</button></div>
   <input type="date" id="wdate" hidden min="${ymd(new Date(Date.now()+864e5))}" value="${ymd(new Date(Date.now()+3*864e5))}">
+  <p class="lbl">時間帯</p>
+  <div class="chips" id="slot"><button type="button" data-sl="" aria-pressed="true">いつでも</button><button type="button" data-sl="morning" aria-pressed="false">朝（6時〜）</button><button type="button" data-sl="night" aria-pressed="false">夜（20時〜）</button></div>
   <p class="note" id="snote">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
   <div class="row"><button class="btn pri" type="button" data-ma="lsend">渡す</button>${sendFiles?'<button class="btn" type="button" data-up="cancel">やめる</button>':'<button class="btn" type="button" data-a="view">やめる</button>'}</div></div>`;
   if(!dlg.open)dlg.showModal();
@@ -1309,7 +1348,7 @@ function showBox(tab='in',keep){
   room(0);const o=opened(),mine=letters.filter(l=>l.sender===myName),got=letters.filter(l=>forMe(l)&&arrived(l)).sort((a,b)=>b.deliver_on.localeCompare(a.deliver_on)),coming=letters.filter(l=>forMe(l)&&!arrived(l)).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on));
   let body='';
   if(tab==='in'){
-    body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${md(coming[0].deliver_on)} に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
+    body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${whenW(coming[0])}に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
       (got.length?`<div class="lgrid">${got.map(l=>`<button type="button" data-open-l="${esc(String(l.id))}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
     body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
@@ -1328,6 +1367,8 @@ sheet.addEventListener('click',async e=>{
   const w=e.target.closest('#when [data-w]');
   const tw=e.target.closest('#towho [data-to]');
   if(tw){sendTo=tw.dataset.to;for(const b of sheet.querySelectorAll('#towho [data-to]'))b.setAttribute('aria-pressed',b===tw);$('#snote').textContent=sendTo==='self'?'未来の自分へのチェキです。届く日になると、アルバムを開いたときにそっと届きます。':'相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。';return}
+  const sl=e.target.closest('#slot [data-sl]');
+  if(sl){sendSlot=sl.dataset.sl;for(const b of sheet.querySelectorAll('#slot [data-sl]'))b.setAttribute('aria-pressed',b===sl);return}
   if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
@@ -1350,14 +1391,77 @@ sheet.addEventListener('click',async e=>{
           const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
           const id=await uploadOne(blob,small,{date,memo:'',ink:'k',tags:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),letterOnly:true,...(geo?{geo}:{})});
           if(!id)throw new Error('no id');
-          const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(id),msg,ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{})});if(error)throw error;ok++}
+          const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(id),msg,ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{}),...(sendSlot?{deliver_slot:sendSlot}:{})});if(error)throw error;ok++}
         catch(err){console.error(err)}}
       clearUp();shutter();
-      toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:dayN(on)<=dayN(today())?(sendTo==='self'?`${ok}枚を自分宛てに渡しました`:`${ok}枚渡しました。相手が次に開いたときに届きます`):`${ok}枚を発送しました。${md(on)}に届きます`,4000);loadLetters();return}
-    try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{})});if(error)throw error;
-      dlg.close();toast(dayN(on)<=dayN(today())?(sendTo==='self'?'自分宛てに渡しました':'渡しました。相手が次に開いたときに届きます'):`発送しました。${md(on)}に届きます`,3500);loadLetters()}
+      toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:arriveAt({deliver_on:on,deliver_slot:sendSlot})<=Date.now()?(sendTo==='self'?`${ok}枚を自分宛てに渡しました`:`${ok}枚渡しました。相手が次に開いたときに届きます`):`${ok}枚を発送しました。${whenW({deliver_on:on,deliver_slot:sendSlot})}に届きます`,4000);loadLetters();return}
+    try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on,...(sendTo==='self'?{to_self:true}:{}),...(sendSlot?{deliver_slot:sendSlot}:{})});if(error)throw error;
+      dlg.close();toast(arriveAt({deliver_on:on,deliver_slot:sendSlot})<=Date.now()?(sendTo==='self'?'自分宛てに渡しました':'渡しました。相手が次に開いたときに届きます'):`発送しました。${whenW({deliver_on:on,deliver_slot:sendSlot})}に届きます`,3500);loadLetters()}
     catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
   }
+});
+/* ---------- sticker editor ---------- */
+let stDraft=[],stSel=-1;
+function showStk(){
+  stDraft=(cur.stickers||[]).map(x=>({...x}));stSel=-1;room(318);
+  sheet.innerHTML=`<div class="stedit"><div class="stwrap">${chekiHtml({...cur,stickers:[],src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}<div id="stLayer"></div></div>
+  <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div>
+  <div class="sttray">${STK.length?STK.map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join(''):'<p class="lempty">シールがまだ登録されていません</p>'}</div>
+  <p class="sthint">シールを選ぶと真ん中に貼られます。指で動かせます（1枚に12枚まで）。</p>
+  <div class="row tight"><button class="btn pri" type="button" data-sk="save">保存</button><button class="btn" type="button" data-a="view">やめる</button></div></div>`;
+  drawStk();
+}
+function drawStk(){
+  const L=$('#stLayer');if(!L)return;
+  L.innerHTML=stDraft.map((x,i)=>{const f=stkFile(x.s);return f?`<span class="stk ed${i===stSel?' on':''}" data-i="${i}" style="left:${x.x}%;top:${x.y}%;width:${x.w}%;rotate:${x.r}deg"><img src="${esc(f)}" alt="" draggable="false"></span>`:''}).join('');
+  $('#stCtl').classList.toggle('show',stSel>=0);
+}
+let stDrag=null;
+sheet.addEventListener('pointerdown',e=>{const t=e.target.closest('#stLayer .stk');if(!t)return;e.preventDefault();stSel=+t.dataset.i;const r=$('#stLayer').getBoundingClientRect(),x=stDraft[stSel];
+  stDrag={id:e.pointerId,r,dx:e.clientX-(r.left+x.x/100*r.width),dy:e.clientY-(r.top+x.y/100*r.height),el:t};t.setPointerCapture(e.pointerId);for(const n of $('#stLayer').children)n.classList.toggle('on',n===t);$('#stCtl').classList.add('show')});
+sheet.addEventListener('pointermove',e=>{if(!stDrag||e.pointerId!==stDrag.id)return;const {r}=stDrag,x=stDraft[stSel];
+  x.x=Math.round(Math.max(0,Math.min(100,(e.clientX-stDrag.dx-r.left)/r.width*100))*10)/10;x.y=Math.round(Math.max(0,Math.min(100,(e.clientY-stDrag.dy-r.top)/r.height*100))*10)/10;
+  stDrag.el.style.left=x.x+'%';stDrag.el.style.top=x.y+'%'});
+const stUp=e=>{if(stDrag&&e.pointerId===stDrag.id)stDrag=null};sheet.addEventListener('pointerup',stUp);sheet.addEventListener('pointercancel',stUp);
+sheet.addEventListener('click',async e=>{
+  const ad=e.target.closest('[data-add]');
+  if(ad){if(stDraft.length>=12){toast('1枚に貼れるのは12枚までです',2500);return}stDraft.push({s:ad.dataset.add,x:50,y:45,w:26,r:Math.round(Math.random()*24-12)});stSel=stDraft.length-1;drawStk();return}
+  if(e.target.closest('#stLayer')&&!e.target.closest('.stk')){stSel=-1;drawStk();return}
+  const k=e.target.closest('[data-sk]')?.dataset.sk;if(!k)return;const x=stDraft[stSel];
+  if(k==='open')showStk();
+  else if(k==='small'&&x){x.w=Math.max(8,x.w-4);drawStk()}
+  else if(k==='big'&&x){x.w=Math.min(70,x.w+4);drawStk()}
+  else if(k==='rotL'&&x){x.r=(x.r||0)-12;drawStk()}
+  else if(k==='rotR'&&x){x.r=(x.r||0)+12;drawStk()}
+  else if(k==='peel'&&x){stDraft.splice(stSel,1);stSel=-1;drawStk()}
+  else if(k==='save'){await save({stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))},stDraft.length?'シールを貼りました':'シールをはがしました')}
+});
+/* ---------- ふたりの部屋: one print a month, pinned to the wall ---------- */
+function showRoom(){
+  const byM=new Map();for(const p of photos){const k=(p.date||'').slice(0,7);if(k)(byM.get(k)||byM.set(k,[]).get(k)).push(p)}
+  const years=[...new Set([...byM.keys()].map(k=>k.slice(0,4)))].sort().reverse();const nowK=today().slice(0,7);
+  room(0);
+  sheet.innerHTML=`<div class="act roomv"><h3>ふたりの部屋</h3><p class="me" style="margin:4px 0 10px">毎月1枚、お気に入りのチェキを飾れます。空いている所をタップして選んでください。</p>
+  ${years.map(y=>`<div class="wallb"><div class="wy">${y}年</div>${[0,1,2].map(row=>`<div class="line">${[1,2,3,4].map(c=>{const m=row*4+c,k=`${y}-${String(m).padStart(2,'0')}`,list=byM.get(k)||[],p=list.find(x=>x.wall);const can=list.length>0;
+      return `<button type="button" class="slot${p?' has':''}" data-slot="${k}" ${can?'':'disabled'} style="--r:${((m*37)%9-4)}deg"><i class="pin"></i>${p?chekiHtml({...p,src:thumbOf(p)||srcOf(p),eager:true},'div'):`<span class="emp">${can?'＋':''}</span>`}<span class="ml">${m}月</span></button>`}).join('')}</div>`).join('')}</div>`).join('')||'<p class="lempty">まだ写真がありません。</p>'}
+  <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
+  setLite(false);if(!dlg.open)dlg.showModal();
+}
+function showRoomPick(k){
+  const list=photos.filter(p=>(p.date||'').startsWith(k)).sort(byOrder),[y,m]=k.split('-');room(0);
+  sheet.innerHTML=`<div class="act roomp"><h3>${+y}年${+m}月に飾る1枚</h3><div class="lgrid">${list.map(p=>`<button type="button" data-hang="${esc(p.id)}" aria-pressed="${p.wall}">${p.wall?'<i class="new"></i>':''}${chekiHtml({...p,src:thumbOf(p)||srcOf(p),eager:true},'div')}</button>`).join('')}</div>
+  <div class="row">${list.some(p=>p.wall)?`<button class="btn" type="button" data-unhang="${k}">飾るのをやめる</button>`:''}<button class="btn" type="button" data-room="back">戻る</button></div></div>`;
+}
+$('#months').addEventListener('click',e=>{if(e.target.closest('[data-room]')){showRoom();e.stopPropagation()}},true);
+sheet.addEventListener('click',async e=>{
+  const sl=e.target.closest('[data-slot]');if(sl){const k=sl.dataset.slot,p=photos.find(x=>x.wall&&(x.date||'').startsWith(k));if(p&&!e.target.closest('.emp')&&sl.dataset.longpick!=='1'){showRoomPick(k);return}showRoomPick(k);return}
+  if(e.target.closest('[data-room=back]')){showRoom();return}
+  const hg=e.target.closest('[data-hang]'),un=e.target.closest('[data-unhang]');if(!hg&&!un)return;
+  const k=un?un.dataset.unhang:(photos.find(x=>x.id===hg.dataset.hang)?.date||'').slice(0,7),id=hg&&hg.dataset.hang;
+  try{for(const p of photos.filter(x=>x.wall&&(x.date||'').startsWith(k)&&x.id!==id)){await db.collection('photos').doc(p.id).update({wall:false});p.wall=false}
+    if(id){await db.collection('photos').doc(id).update({wall:true});const p=photos.find(x=>x.id===id);if(p)p.wall=true}
+    toast(id?'部屋に飾りました':'飾るのをやめました',2000);showRoom()}
+  catch(err){console.error(err);toast('保存できませんでした。もう一度お試しください',3000)}
 });
 function startActs(){
   $('#bellBtn').hidden=false;loadActs();startMail();
@@ -1380,7 +1484,7 @@ async function start(){
   $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
-    const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
+    const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null}});
     photos=allP.filter(p=>!p.letterOnly);letterPhotos=allP.filter(p=>p.letterOnly);
     if(!snap.metadata.fromCache){clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
