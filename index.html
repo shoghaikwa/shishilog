@@ -88,7 +88,7 @@ dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(640
 dialog::backdrop{background:rgb(10 10 10/.7)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;width:100vw;max-width:100vw}}
 .sh{padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:14px;overflow:auto;max-height:100dvh}
-.sh .cheki{rotate:0deg;width:min(460px,90vw,calc((100dvh - var(--room,170px)) / 1.56));justify-self:center;--r:0deg;cursor:default;box-shadow:0 14px 30px -12px rgb(0 0 0/.45)}
+.sh .cheki{rotate:0deg;width:min(460px,90vw,calc((100dvh - var(--room,170px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 14px) / 1.625));justify-self:center;--r:0deg;cursor:default;box-shadow:0 14px 30px -12px rgb(0 0 0/.45)}
 .sh .cheki:hover{translate:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:transparent;font-weight:500}
