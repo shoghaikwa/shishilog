@@ -208,6 +208,7 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .lbox .lp{scale:.95}
 .lbox .lsendbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:14px 0 4px;min-height:50px;cursor:pointer}
 .lbox .lsub{font-size:12px;color:var(--mute);margin:2px 0 12px;text-align:center}
+.lbox .lempty{text-align:center}
 .lbox .lhint{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
 .send .note{font-size:12px;color:var(--mute);margin:10px 0 0}
 .tabs{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0 12px}
@@ -1435,7 +1436,7 @@ function showBox(tab='in',keep){
   }else{
     body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
   }
-  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div><label class="btn pri lsendbtn"><input type="file" id="lfile" accept="image/*" multiple><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>チェキを送る</label><p class="lsub">iPhoneの写真から選んで、相手か自分に送れます（アルバムには載りません）</p>${body}${(tab==='in'?got.length:mine.length)?'<p class="lhint">長押しすると消せます</p>':''}
+  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div><label class="btn pri lsendbtn"><input type="file" id="lfile" accept="image/*" multiple><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>チェキを送る</label><p class="lsub">iPhoneの写真から選んで、相手か自分に送れます<br>（アルバムには載りません）</p>${body}${(tab==='in'?got.length:mine.length)?'<p class="lhint">長押しすると消せます</p>':''}
   <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
 }
