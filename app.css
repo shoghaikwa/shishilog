@@ -660,4 +660,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .upc .upd[aria-pressed=true]{background:var(--acc);color:#fff}
 .upc #upDate{font:inherit;color:var(--ink);background:var(--soft);border:0;border-radius:10px;padding:7px 10px;color-scheme:dark}
 /* the bottom sheet sits on the real bottom of the screen, even while iOS still reports a shorter viewport */
-@media(max-width:600px){#dlg{margin:auto 0 calc(100dvh - 100lvh);box-shadow:0 30px 80px rgb(0 0 0/.4),0 260px 0 0 var(--sheet)}}
+/* iOS home-screen apps leave a strip under fixed layers that only the page background paints:
+   while a sheet is open, paint it in the sheet's colour so the sheet seems to reach the bottom */
+html:has(#dlg[open]),html:has(#dlg[open]) body{background:#2e2e2c}
+@media(max-width:600px){#dlg{box-shadow:0 30px 80px rgb(0 0 0/.4),0 260px 0 0 var(--sheet)}}
