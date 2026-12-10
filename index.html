@@ -183,9 +183,8 @@ dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-back
 .mhead span{display:block;font-size:14px;color:var(--mute);margin-top:4px;word-break:break-all}
 .selbtn{border-color:transparent}
 header{padding-top:calc(22px + env(safe-area-inset-top))}
-.season::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center top;background-size:cover;background-repeat:no-repeat;opacity:.9}
-.season-spring::before{background-image:url(bg/spring.webp)}.season-summer::before{background-image:url(bg/summer.webp)}
-.season-autumn::before{background-image:url(bg/autumn.webp)}.season-winter::before{background-image:url(bg/winter.webp)}
+.sbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center top/cover no-repeat;opacity:0;transition:opacity .7s ease}
+.sbg.on{opacity:.9}
 .season .topbar{background:rgb(58 58 56/.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .jump{position:fixed;right:max(14px,4vw);bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:4}
 .jump[hidden],body:has(#selBar:not([hidden])) .jump{display:none}
@@ -229,7 +228,8 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
-<script>{const m=new Date().getMonth()+1;document.body.classList.add('season','season-'+(m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'))}</script>
+<div class="sbg" data-s="spring"></div><div class="sbg" data-s="summer"></div><div class="sbg" data-s="autumn"></div><div class="sbg" data-s="winter"></div>
+<script>document.body.classList.add('season')</script>
 <div class="topbar" id="topbar"><header><h1><img src="logo-w.png" alt="ししログ" class="logo"></h1><span class="count" id="count"></span><button type="button" class="bell" id="bellBtn" hidden aria-label="アクティビティ"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b></button><button type="button" class="selbtn" id="selBtn" hidden>選択</button></header>
 <div class="filters"><nav class="months" id="months" aria-label="月で絞り込む"></nav>
 <nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav></div></div>
@@ -416,6 +416,14 @@ const upd=()=>{if(document.body.style.position==='fixed')return;const max=docume
 jt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 jb.addEventListener('click',()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));
 addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(document.getElementById('main'));setInterval(upd,1500)}
+/* seasonal backdrop follows the month of the photos on screen: Apr–Jun spring, Jul–Sep summer, Oct–Nov autumn, Dec–Mar winter */
+{const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
+const setS=s=>{if(s===curS)return;curS=s;document.querySelectorAll('.sbg').forEach(e=>{const on=e.dataset.s===s;if(on&&!e.style.backgroundImage)e.style.backgroundImage=`url(bg/${s}.webp)`;e.classList.toggle('on',on)})};
+const pick=()=>{if(document.body.style.position==='fixed')return;const mid=innerHeight*.45;let m=0;
+  for(const c of document.querySelectorAll('#main .cheki[data-k]')){const r=c.getBoundingClientRect();if(r.bottom>mid){m=+(c.dataset.k.slice(5,7));break}}
+  setS(seasonOf(m||new Date().getMonth()+1))};
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pick()})},{passive:true});
+new MutationObserver(()=>pick()).observe(document.getElementById('main'),{childList:true});pick()}
 {const tb=document.getElementById('topbar');let st=false;const chk=()=>{if(document.body.style.position==='fixed')return;const v=window.scrollY>12;if(v!==st){st=v;tb.classList.toggle('stuck',v)}};addEventListener('scroll',chk,{passive:true});chk()}
 function render(){
   const all=[...pending,...photos].sort(byOrder);
