@@ -185,7 +185,7 @@ dialog::backdrop{background:rgb(20 19 18/.62)}
 .mailin{all:unset;position:fixed;left:max(8px,2.5vw);bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;width:76px;cursor:pointer;display:grid;justify-items:center;gap:3px;animation:mailin 1.1s cubic-bezier(.2,.8,.25,1) both}
 .mailin[hidden]{display:none}
 .mailin .env{width:72px;height:54px;background:url(envelope.png) center/contain no-repeat;filter:drop-shadow(0 6px 8px rgb(0 0 0/.55));position:relative;display:block;animation:sway 4s ease-in-out 1.2s infinite}
-.mailin .lb{font-size:11px;color:#fff;font-weight:700;text-shadow:0 1px 3px rgb(0 0 0/.7)}
+.mailin .lb{font-size:10.5px;color:#fff;font-weight:700;background:rgb(30 28 26/.82);padding:2px 7px;border-radius:9px}
 .mailin b{position:absolute;top:-8px;left:-6px;background:#e0353c;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;z-index:1}
 .mailin b[hidden]{display:none}
 body:has(#selBar:not([hidden])) .mailin{display:none}
@@ -206,6 +206,18 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .lbox .lp{scale:.95}
 .lbox .lsendbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:14px 0 4px;min-height:50px;cursor:pointer}
 .lbox .lsub{font-size:12px;color:var(--mute);margin:2px 0 12px;text-align:center}
+.guide{text-align:center}.guide h3{margin:6px 0 4px}
+.guide .gart{min-height:76px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.guide .gd{font-size:14px;line-height:1.75;color:var(--on,#e9e6df);margin:4px 0 0}
+.guide .gl{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left;margin:4px auto;width:fit-content;min-width:78%}
+.guide .gbtn{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#262421;font-size:14px;font-weight:700;box-shadow:0 4px 12px -4px rgb(0 0 0/.5)}
+.guide .gbtn.sm{width:auto;min-width:46px;padding:0 10px;border-radius:23px}
+.guide .gbtn.wide{width:auto;padding:0 22px;border-radius:24px;height:48px;color:var(--acc)}
+.guide .gcard{display:grid;place-items:end center;width:56px;height:70px;background:#fff;color:#262421;font-size:11px;padding-bottom:6px;box-sizing:border-box;rotate:-4deg;box-shadow:0 6px 14px -6px rgb(0 0 0/.6);background-image:linear-gradient(#7fa7d6,#7fa7d6);background-size:46px 48px;background-position:5px 6px;background-repeat:no-repeat}
+.guide .gcard.press{rotate:3deg;outline:3px solid var(--acc);outline-offset:3px}
+.guide .gdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.guide .gdots i{width:7px;height:7px;border-radius:50%;background:rgb(255 255 255/.25)}.guide .gdots i.on{background:var(--acc)}
+.act .me [data-guide]{margin-left:10px}
+.login .lhelp,.lhelp{font-size:12px;color:#b9b5ad!important;margin:-2px 0 4px;line-height:1.6;min-height:0;text-align:left}
 .lbox .lempty{text-align:center;color:#f1e4d2;text-shadow:0 1px 3px rgb(0 0 0/.6);padding:46px 0}
 .boxin{position:relative;margin:4px 2px 6px;border-radius:12px;padding:18px 14px 26px;min-height:240px;
  background:
@@ -326,7 +338,7 @@ header{padding-top:calc(22px + env(safe-area-inset-top))}
 .boxfab{position:fixed;left:max(8px,2.5vw);bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;width:80px;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:0;cursor:pointer;-webkit-touch-callout:none}
 .boxfab img{width:70px;height:auto;display:block;filter:drop-shadow(0 6px 8px rgb(0 0 0/.55));transition:scale .15s;pointer-events:none}
 .boxfab:active img{scale:.93}
-.boxfab span{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.8)}
+.boxfab span{font-size:10.5px;font-weight:700;color:#fff;background:rgb(30 28 26/.82);padding:2px 7px;border-radius:9px;margin-top:-4px}
 .boxfab[hidden],body:has(#selBar:not([hidden])) .boxfab{display:none}
 @media (max-width:360px){.boxfab{width:64px;left:4px}.boxfab img{width:56px}.boxfab span{font-size:10px}.fab{padding:0 18px 0 14px;font-size:15px;height:52px}}
 .mailin{bottom:calc(112px + env(safe-area-inset-bottom))}
@@ -422,6 +434,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
   <form id="loginF" autocomplete="on">
     <input type="email" name="username" autocomplete="username" value="" hidden>
     <label for="pw">ふたりの合言葉</label>
+    <p class="lhelp">ふたりで決めた合言葉を入れてください。一度入れれば、次からは自動で開きます。</p>
     <input type="password" id="pw" name="password" autocomplete="current-password" enterkeyhint="go" required>
     <button type="submit" class="btn pri" id="loginB">アルバムを開く</button>
     <p id="loginMsg" role="status"></p>
@@ -1131,7 +1144,7 @@ let selMode=false;const sel=new Set();
 function selUI(){
   for(const id of [...sel])if(!photos.some(p=>p.id===id))sel.delete(id);
   document.body.classList.toggle('selecting',selMode);
-  $('#selBtn').textContent=selMode?'キャンセル':'選択';
+  $('#selBtn').textContent=selMode?'完了':'選択';
   $('#selBar').hidden=!selMode;$('#fab').hidden=selMode||!assets;
   $('#selN').textContent=sel.size?`${sel.size}枚を選択中`:'写真を選んでください';
   $('#selDel').disabled=!sel.size;$('#selTag').disabled=!sel.size;$('#selSave').disabled=!sel.size;
@@ -1301,7 +1314,7 @@ function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
   sheet.innerHTML=`<div class="act acts"><h3>アクティビティ</h3>
-  <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button></p>
+  <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></p>
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
@@ -1329,6 +1342,25 @@ async function fillTiny(){
     try{localStorage.setItem('shishi-tiny',JSON.stringify(tinyC))}catch(e){}
   }finally{tinyBusy=false}
 }
+/* first-time guide: a few cards explaining the album, shown once per phone and again from the bell */
+const CAL_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',BELL_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+const GUIDE=[
+ {art:'<img src="logo-w.png" alt="" style="height:44px">',t:'ししログへようこそ',d:'ふたりだけのチェキアルバムです。<br>見られるのは、合言葉を知っているふたりだけ。'},
+ {art:'<span class="gbtn wide">＋ 写真を追加</span>',t:'写真を追加する',d:'画面の下の「写真を追加」から、iPhone の写真を選びます。<br>アルバムに載せるか、チェキとして相手に送るかを選べます。'},
+ {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>余白に<b>書き込む</b>・<b>シール</b>を貼る・<b>保存</b>などはここから。<br>左右にスワイプすると前後の写真に移れます。'},
+ {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'写真を長押しすると、カメラロールに保存・削除ができます。<br>まとめてするときは、右上の「選択」から。'},
+ {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
+ {art:'<img src="box.png" alt="" style="height:64px"><img src="envelope.png" alt="" style="height:40px;margin-left:6px">',t:'チェキの箱',d:'左下の木箱は、ふたりでチェキを送り合う箱です。<br>届いたときは、封筒がそっと置かれます。<br>通知も既読もないので、気が向いたときにどうぞ。'}];
+function showGuide(i){
+  i=Math.max(0,Math.min(GUIDE.length-1,i));const g=GUIDE[i],last=i===GUIDE.length-1;room(0);
+  sheet.innerHTML=`<div class="act guide"><div class="gart">${g.art}</div><h3>${g.t}</h3><p class="gd">${g.d}</p>
+  <div class="gdots">${GUIDE.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
+  <div class="row">${i?`<button class="btn" type="button" data-gi="${i-1}">戻る</button>`:'<button class="btn" type="button" data-gi="skip">スキップ</button>'}<button class="btn pri" type="button" data-gi="${last?'done':i+1}">${last?'はじめる':'次へ'}</button></div></div>`;
+  setLite(false);if(!dlg.open)dlg.showModal();
+}
+sheet.addEventListener('click',e=>{const b=e.target.closest('[data-gi],[data-guide]');if(!b)return;
+  if(b.dataset.guide!==undefined){showGuide(0);return}
+  const v=b.dataset.gi;if(v==='done'||v==='skip'){localStorage.setItem('shishi-guide','1');dlg.close();return}showGuide(+v)});
 function askName(then){
   sheet.innerHTML=`<div class="act"><h3>あなたの名前</h3><p class="me" style="margin-top:6px">アクティビティに「○○が写真を追加しました」と表示する名前です。<br>この iPhone だけに保存されます。</p>
   ${(()=>{const ns=[...new Set([...acts.map(a=>a.actor),...letters.map(l=>l.sender)].filter(Boolean))].slice(0,4);return ns.length?`<div class="chips" style="justify-content:center;margin-top:10px">${ns.map(n=>`<button type="button" data-nm="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''})()}
@@ -1349,7 +1381,7 @@ sheet.addEventListener('click',async e=>{
   const li=e.target.closest('.act li[data-open]');if(li&&li.dataset.open){const p=photos.find(x=>String(x.id)===li.dataset.open);if(p)openPhoto(p.id);return}
   const a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='rename')askName(()=>showActs());
-  else if(a==='saveName'){const v=$('#nmIn').value.trim().slice(0,12);if(!v){$('#nmIn').focus();return}myName=v;localStorage.setItem('shishi-name',v);const t=askName.then;askName.then=null;if(t)t();else dlg.close();updBadge()}
+  else if(a==='saveName'){const v=$('#nmIn').value.trim().slice(0,12);if(!v){$('#nmIn').focus();return}myName=v;localStorage.setItem('shishi-name',v);const t=askName.then;askName.then=null;if(t)t();else if(!localStorage.getItem('shishi-guide'))showGuide(0);else dlg.close();updBadge()}
   else if(a==='sound'){const on=!soundOn();try{localStorage.setItem('shishi-sound',on?'on':'off')}catch(err){}if(on){unlockAudio();shutter()}showActs(true)}
   else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
 });
@@ -1588,6 +1620,7 @@ function startActs(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
   if(!myName)setTimeout(()=>{if(!dlg.open)askName(null)},900);
+  else if(!localStorage.getItem('shishi-guide'))setTimeout(()=>{if(!dlg.open)showGuide(0)},1200);
 }
 
 let started=false;
