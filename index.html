@@ -368,6 +368,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .act .empty{text-align:center;color:var(--mute);padding:28px 0;font-size:14px}
 .act .opt{display:block;margin:10px auto 0;font-size:13px;height:auto;min-height:44px;line-height:1.3;padding:10px 18px}
 .act li .adel{flex:none;width:32px;height:32px;margin-left:-4px;border:0;border-radius:50%;background:rgb(255 255 255/.1);color:#cfcac2;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.act .delall{background:rgb(224 53 60/.16);color:#ff9a9a}
 .act li .adel:active{background:rgb(255 255 255/.25)}
 .nameIn{display:block;width:100%;margin:10px 0 4px;font-size:17px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:28px;padding:24px}
@@ -1284,11 +1285,29 @@ function showActs(keep){
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
-    ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す">×</button></li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
+    ${p?`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す">×</button></li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
+  ${acts.length>1?'<button type="button" class="btn opt delall" data-del-all>通知をすべて消す</button>':''}
   ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
   <button type="button" class="btn opt snd" data-a="sound" aria-pressed="${soundOn()}">写真を追加したときのシャッター音：${soundOn()?'オン':'オフ'}</button>
   <div class="row" style="margin-top:16px"><button class="btn" data-a="close">閉じる</button></div></div>`;
-  if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();
+  if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();fillTiny();
+}
+/* tiny previews for the activity list: drawn once from the album thumbnail, kept on the phone */
+let tinyC={};try{tinyC=JSON.parse(localStorage.getItem('shishi-tiny')||'{}')}catch(e){}
+let tinyBusy=false;
+async function fillTiny(){
+  if(tinyBusy)return;tinyBusy=true;
+  try{for(const el of [...sheet.querySelectorAll('img[data-tiny]')]){const id=el.dataset.tiny;
+    if(tinyC[id]){el.src=tinyC[id];continue}
+    const p=photos.find(x=>String(x.id)===id);if(!p)continue;const url=thumbOf(p);if(!url||url===blank)continue;
+    try{const im=new Image();im.crossOrigin='anonymous';im.src=url;await im.decode();
+      const W=128,H=96,c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);tinyC[id]=c.toDataURL('image/jpeg',.62);
+      for(const e of sheet.querySelectorAll(`img[data-tiny="${CSS.escape(id)}"]`))e.src=tinyC[id];
+      await new Promise(r=>setTimeout(r,30))}catch(e){el.src=url}}
+    const keep=new Set(photos.map(p=>String(p.id)));for(const k in tinyC)if(!keep.has(k))delete tinyC[k];
+    try{localStorage.setItem('shishi-tiny',JSON.stringify(tinyC))}catch(e){}
+  }finally{tinyBusy=false}
 }
 function askName(then){
   sheet.innerHTML=`<div class="act"><h3>あなたの名前</h3><p class="me" style="margin-top:6px">アクティビティに「○○が写真を追加しました」と表示する名前です。<br>この iPhone だけに保存されます。</p>
@@ -1297,6 +1316,10 @@ function askName(then){
   <div class="row"><button class="btn pri" data-a="saveName">決定</button></div></div>`;
   askName.then=then;if(!dlg.open)dlg.showModal();
 }
+sheet.addEventListener('click',async e=>{const b=e.target.closest('[data-del-all]');if(!b)return;
+  if(!confirm(`通知${acts.length}件をすべて消しますか？\nふたりの画面から消えます（写真や書き込みは消えません）。`))return;b.disabled=true;
+  try{const ids=acts.map(a=>a.id);const {error}=await sb.from('activity').delete().in('id',ids);if(error)throw error;acts=[];showActs(true);updBadge();toast('通知をすべて消しました',2200)}
+  catch(err){console.error(err);b.disabled=false;toast('消せませんでした。もう一度お試しください',3000)}});
 sheet.addEventListener('click',async e=>{const x=e.target.closest('[data-del-act]');if(!x)return;e.stopPropagation();const id=x.dataset.delAct,li=x.closest('li');
   try{const {error}=await sb.from('activity').delete().eq('id',id);if(error)throw error;acts=acts.filter(a=>String(a.id)!==id);li.remove();if(!acts.length)showActs(true);updBadge()}
   catch(err){console.error(err);toast('消せませんでした。もう一度お試しください',3000)}},true);
