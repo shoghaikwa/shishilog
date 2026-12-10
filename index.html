@@ -198,7 +198,7 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .bar span{display:grid;justify-items:center;gap:3px;font-size:10px;color:var(--mute);position:relative;z-index:1}
 .bar span::before{content:"";width:15px;height:15px;border-radius:50%;background:#d9d6d0;box-sizing:border-box;border:3px solid var(--card,#fff)}
 .bar span.on{color:#b35f00;font-weight:700}.bar span.on::before{background:var(--acc)}
-.track .cancel{all:unset;font-size:12px;color:#c03a2b;margin-top:6px;cursor:pointer;text-decoration:underline}
+.track .cancel{all:unset;font-size:12px;font-weight:700;color:#ff8a7a;margin-top:8px;cursor:pointer;border:1px solid rgb(255 138 122/.5);border-radius:14px;padding:4px 12px;display:inline-block}
 .teaser{background:#fff7ec;border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:left;font-size:13px;color:#7a4300}
 .teaser .bar span::before{border-color:#fff7ec}
 .lempty{font-size:13px;color:var(--mute);padding:18px 0}
@@ -810,9 +810,10 @@ function confirmUpload(files){
   <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
   <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
   <div class="choice"><button type="button" class="btn pri" data-up="album">アルバムに載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
-  <button type="button" class="btn give2" data-up="letter">チェキとして送る<small>相手か自分のチェキの箱に届きます。アルバムには載りません</small></button></div>
+  <button type="button" class="btn give2" data-up="letter">チェキとして送る<small>相手か自分のチェキの箱に届きます。<br>アルバムには載りません</small></button></div>
   <div class="row"><button type="button" class="btn" data-up="cancel">やめる</button></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
+  requestAnimationFrame(()=>{const f=document.activeElement;if(f&&sheet.contains(f))f.blur()});
 }
 $('#file').addEventListener('change',e=>{confirmUpload(e.target.files);e.target.value=''});
 
@@ -1276,6 +1277,7 @@ function startMail(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadLetters()});
   setInterval(()=>{if(document.visibilityState==='visible')updMail()},60e3);
 }
+const l0=el=>letters.find(x=>String(x.id)===el.dataset.cancel)||{};
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){const p=letterPhoto(l);return p?chekiHtml({...p,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
 let sendW='0',sendFiles=null,sendTo='them';
@@ -1309,7 +1311,7 @@ function showBox(tab='in',keep){
     body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${md(coming[0].deliver_on)} に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
       (got.length?`<div class="lgrid">${got.map(l=>`<button type="button" data-open-l="${esc(String(l.id))}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
-    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">取り消す</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
+    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
   }
   sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div>${body}
   <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
@@ -1328,8 +1330,8 @@ sheet.addEventListener('click',async e=>{
   if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
-  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm('このチェキを取り消しますか？相手には届きません。'))return;try{const {error}=await sb.from('letters').delete().eq('id',cc.dataset.cancel);if(error)throw error;const gone=letters.find(x=>String(x.id)===cc.dataset.cancel),lp=gone&&letterPhotos.find(p=>String(p.id)===String(gone.photo_id));if(lp){try{await db.collection('photos').doc(lp.id).delete();for(const pth of [lp.asset,lp.thumb])if(pth)await assets.delete(pth).catch(()=>{})}catch(x){}}
-      letters=letters.filter(x=>String(x.id)!==cc.dataset.cancel);showBox('out');toast('取り消しました',2000)}catch(err){console.error(err);toast('取り消せませんでした',3000)}return}
+  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm(l0(cc).to_self?'この配送をキャンセルしますか？':'この配送をキャンセルしますか？\n相手には届かず、キャンセルしたことも知らされません。'))return;try{const {error}=await sb.from('letters').delete().eq('id',cc.dataset.cancel);if(error)throw error;const gone=letters.find(x=>String(x.id)===cc.dataset.cancel),lp=gone&&letterPhotos.find(p=>String(p.id)===String(gone.photo_id));if(lp){try{await db.collection('photos').doc(lp.id).delete();for(const pth of [lp.asset,lp.thumb])if(pth)await assets.delete(pth).catch(()=>{})}catch(x){}}
+      letters=letters.filter(x=>String(x.id)!==cc.dataset.cancel);showBox('out');toast('配送をキャンセルしました',2500)}catch(err){console.error(err);toast('キャンセルできませんでした。もう一度お試しください',3000)}return}
   if(e.target.closest('#flip')){$('#flip').classList.toggle('back');return}
   const a=e.target.closest('[data-ma]')?.dataset.ma;if(!a)return;
   if(a==='give')showSend();
