@@ -1268,7 +1268,6 @@ function showActs(keep){
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
   sheet.innerHTML=`<div class="act acts"><h3>アクティビティ</h3>
   <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button></p>
-  <button type="button" class="btn boxbtn" data-ma="box">📮 チェキの箱（もらった・送った）</button>
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
