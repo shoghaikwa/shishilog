@@ -1268,7 +1268,11 @@ async function loadActs(){
 const unread=()=>{const s=seenAt();return acts.filter(a=>a.actor!==myName&&(!s||a.created_at>s)).length};
 function updBadge(){
   const n=unread(),b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':n;
-  try{if(navigator.setAppBadge){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}
+  /* the home-screen icon only counts what came in before the last 6:00 a.m., so news arrives once a day in the morning */
+  const cut=new Date();if(cut.getHours()<6)cut.setDate(cut.getDate()-1);cut.setHours(6,0,0,0);
+  const sn=seenAt(),bn=acts.filter(a=>a.actor!==myName&&(!sn||a.created_at>sn)&&new Date(a.created_at)<=cut).length;
+  try{if(navigator.setAppBadge){bn?navigator.setAppBadge(bn):navigator.clearAppBadge()}}catch(e){}
+  clearTimeout(updBadge.t);const nx=new Date(cut);nx.setDate(nx.getDate()+1);updBadge.t=setTimeout(updBadge,Math.min(nx-Date.now()+1000,2**31-1));
 }
 function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった今';if(d<3600)return `${Math.floor(d/60)}分前`;if(d<86400)return `${Math.floor(d/3600)}時間前`;if(d<604800)return `${Math.floor(d/86400)}日前`;if(d<2592000)return `${Math.floor(d/604800)}週間前`;const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}
 function actLine(a){
