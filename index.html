@@ -161,6 +161,66 @@ dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
 .filters .months button[aria-pressed=true]{color:var(--ink)}
 .tags{border-top-color:rgb(255 255 255/.14)}
 #tags{display:none}
+/* ---------- cheki letters ---------- */
+.row.tight .btn.give{background:#fff3e3;color:#b35f00}
+.boxbtn{display:block;width:100%;margin:12px 0 4px;background:#fff7ec;color:#7a4300;font-weight:700}
+.mailin{all:unset;position:fixed;left:max(14px,4vw);bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;width:62px;cursor:pointer;display:grid;justify-items:center;gap:3px;animation:mailin 1.1s cubic-bezier(.2,.8,.25,1) both}
+.mailin[hidden]{display:none}
+.mailin .env{width:52px;height:62px;background:#fff;rotate:-9deg;box-shadow:0 8px 16px -6px rgb(0 0 0/.6);position:relative;display:block;animation:sway 4s ease-in-out 1.2s infinite}
+.mailin .env::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:40px;background:linear-gradient(160deg,#e9e6df,#d7d3ca)}
+.mailin .env::after{content:"";position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:0 1px 3px rgb(0 0 0/.4)}
+.mailin .lb{font-size:11px;color:#fff;font-weight:700;text-shadow:0 1px 3px rgb(0 0 0/.7)}
+.mailin b{position:absolute;top:-8px;left:-6px;background:#e0353c;color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px;z-index:1}
+.mailin b[hidden]{display:none}
+body:has(#selBar:not([hidden])) .mailin{display:none}
+@keyframes mailin{from{translate:-90px 0;rotate:-30deg;opacity:0}to{translate:0 0;rotate:0deg;opacity:1}}
+@keyframes sway{0%,100%{rotate:-9deg}50%{rotate:-5deg}}
+.send .mini{width:120px;margin:6px auto 10px}
+.send textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:20px/1.4 "zatsuA","zatsuB",Yomogi,sans-serif;background:#fff;color:#141416;resize:none}
+.send .lbl{font-size:13px;color:var(--mute);margin:12px 0 6px;text-align:left}
+.send .chips{justify-content:flex-start}.send input[type=date]{margin-top:8px;width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 10px;font-size:16px}
+.send .note{font-size:12px;color:var(--mute);margin:10px 0 0}
+.tabs{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0 12px}
+.tabs button{all:unset;flex:1;text-align:center;padding:8px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--mute);cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px -3px rgb(0 0 0/.3)}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:6px 4px 10px}
+.lgrid button{all:unset;cursor:pointer;position:relative}.lgrid .cheki{pointer-events:none}
+.lgrid .new{position:absolute;top:-5px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--acc);z-index:2}
+.lgrid .from{display:block;text-align:center;font-size:11px;color:var(--mute);margin-top:4px}
+.track{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}
+.track li{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px}
+.track .cheki{pointer-events:none}
+.track .msg{font-family:"zatsuA","zatsuB",Yomogi,sans-serif;font-size:16px;color:#141416;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track .st{font-size:12px;color:var(--mute);margin-top:2px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;position:relative}
+.bar::before{content:"";position:absolute;left:12.5%;right:12.5%;top:6px;height:3px;background:#d9d6d0;border-radius:2px}
+.bar::after{content:"";position:absolute;left:12.5%;top:6px;height:3px;background:var(--acc);border-radius:2px;width:calc(75% * var(--p,0))}
+.bar span{display:grid;justify-items:center;gap:3px;font-size:10px;color:var(--mute);position:relative;z-index:1}
+.bar span::before{content:"";width:15px;height:15px;border-radius:50%;background:#d9d6d0;box-sizing:border-box;border:3px solid var(--card,#fff)}
+.bar span.on{color:#b35f00;font-weight:700}.bar span.on::before{background:var(--acc)}
+.track .cancel{all:unset;font-size:12px;color:#c03a2b;margin-top:6px;cursor:pointer;text-decoration:underline}
+.teaser{background:#fff7ec;border-radius:14px;padding:10px 12px;margin-bottom:12px;text-align:left;font-size:13px;color:#7a4300}
+.teaser .bar span::before{border-color:#fff7ec}
+.lempty{font-size:13px;color:var(--mute);padding:18px 0}
+.sh .lgrid .cheki,.sh .track .cheki,.sh .send .mini .cheki,.sh .flip .cheki{width:100%;box-shadow:0 4px 12px -5px rgb(0 0 0/.6)}
+.sh .flip .cheki{box-shadow:0 1px 2px rgb(0 0 0/.15),0 12px 26px -12px rgb(0 0 0/.55);rotate:var(--r,0deg)}
+.sh .lgrid .cheki{rotate:var(--r,0deg)}
+.tabs button[aria-pressed=true]{color:#262421}
+.track .msg{color:var(--ink)}
+.bar span::before{border:0;width:11px;height:11px;margin-top:2px}
+.act .track li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px;border-bottom:0}
+/* reading a letter: tap to turn the print over */
+.flip{perspective:1200px;width:min(72vw,300px,calc((var(--vh,100dvh) - 260px)*.72));margin:4px auto 0;cursor:pointer}
+.flip .in{display:grid;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+.flip.back .in{transform:rotateY(180deg)}
+.flip .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .face .cheki{pointer-events:none}
+.flip .rear{transform:rotateY(180deg);background:#fbfaf7;box-shadow:0 1px 2px rgb(0 0 0/.15),0 12px 26px -12px rgb(0 0 0/.55);display:flex;flex-direction:column;justify-content:center;padding:10% 9%;box-sizing:border-box;rotate:var(--r,0deg)}
+.flip .rear p{margin:0;font:clamp(20px,6.4vw,27px)/1.55 "zatsuA","zatsuB",Yomogi,sans-serif;white-space:pre-wrap;word-break:break-all;text-align:center}
+.flip .rear .sig{margin-top:auto;padding-top:14px;font-size:15px;text-align:right;color:#141416;font-family:"zatsuA","zatsuB",Yomogi,sans-serif}
+.flip .rear .empty{color:#9a968e;font-size:16px}
+.fliphint{font-size:12px;color:rgb(255 255 255/.75);text-align:center;margin:8px 0 2px}
+@media (prefers-reduced-motion:reduce){.mailin,.mailin .env{animation:none}.flip .in{transition:none}}
 .filters .months .tagpick{border:1px dashed rgb(255 255 255/.35);color:var(--on)}
 .filters .months .tagpick[aria-pressed=true]{background:var(--acc);border:0;color:#fff;box-shadow:none}
 .tagpick .x{margin-left:6px;font-size:11px;opacity:.85}
@@ -283,6 +343,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 <p id="status">読み込み中…</p>
 <main id="main"></main>
 
+<button type="button" class="mailin" id="mailIn" hidden aria-label="チェキが届いています"><span class="env"></span><b id="mailN" hidden></b><span class="lb">届いてます</span></button>
 <div class="scrub" id="scrub" aria-hidden="true"><div class="knob" id="knob"></div><div class="bub" id="bub"></div></div>
 <div class="jump" id="jump" hidden><button type="button" id="jTop" aria-label="一番上へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M12 20V9M7 13l5-5 5 5"/></svg></button><button type="button" id="jBot" aria-label="一番下へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M12 4v11M7 11l5 5 5-5"/></svg></button></div>
 <label class="fab" id="fab" for="file" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>写真を追加</label>
@@ -743,7 +804,7 @@ function showView(){
   room(cur.tags.length?255:225);
   sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
   <div class="row tight"><button class="btn pri" data-a="note">書き込む</button><button class="btn" data-a="pos">位置</button><button class="btn" data-a="date">日付</button><button class="btn" data-a="tag">タグ</button></div>
-  <div class="row tight" style="margin-top:-6px">${downloads?'<button class="btn" data-a="dl">保存</button>':''}${sb.length>1?'<button class="btn" data-a="order">並び替え</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
+  <div class="row tight" style="margin-top:-6px">${downloads?'<button class="btn" data-a="dl">保存</button>':''}<button class="btn give" data-ma="give">渡す</button>${sb.length>1?'<button class="btn" data-a="order">並び替え</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
 }
 /* ---------- swipe left/right between photos in the big view (follows the album's visible order) ---------- */
 const viewIds=()=>viewMode==='cal'&&!selMode?photos.filter(p=>(month==='all'||(p.date||'').slice(0,7)===month)&&(!tagF||(p.tags||[]).includes(tagF))).sort(byOrder).map(p=>p.id):[...document.querySelectorAll('#main .cheki[data-id]')].map(e=>e.dataset.id).filter(id=>photos.some(p=>p.id===id));
@@ -1013,7 +1074,7 @@ async function bulkDelete(){
 
 /* ---------- long press: grid print or the big print opens the menu ---------- */
 let lpT=null,lpFired=false,lpXY=null;
-const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:e.target.closest('#main .cheki[data-id], #sheet .ph');
+const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:(e.target.closest('#sheet .flip, #sheet .lbox, #sheet .send')?null:e.target.closest('#main .cheki[data-id], #sheet .ph'));
 document.addEventListener('pointerdown',e=>{
   const t=lpTarget(e);if(!t||selMode)return;
   lpFired=false;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);
@@ -1134,6 +1195,7 @@ function showActs(keep){
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
   sheet.innerHTML=`<div class="act"><h3>アクティビティ</h3>
   <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button></p>
+  <button type="button" class="btn boxbtn" data-ma="box">📮 チェキの箱（もらった・送った）</button>
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
@@ -1159,8 +1221,95 @@ sheet.addEventListener('click',async e=>{
   else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
 });
 $('#bellBtn').addEventListener('click',()=>{showActs();if(!dlg.open)dlg.showModal();loadActs()});
+/* ---------- cheki letters: put a print aside for the other one, delivered on a chosen day ----------
+   No read receipts, no notifications: the one who gets it just finds it next time they open the album. */
+let letters=[],mailT=0;
+const opened=()=>{try{return new Set(JSON.parse(localStorage.getItem('shishi-opened')||'[]'))}catch(e){return new Set()}};
+const markOpened=id=>{const o=opened();o.add(String(id));try{localStorage.setItem('shishi-opened',JSON.stringify([...o].slice(-500)))}catch(e){}};
+const dayN=s=>Math.round(Date.parse(s+'T00:00:00')/864e5);
+const arrived=l=>dayN(l.deliver_on)<=dayN(today());
+const forMe=l=>l.sender!==myName;
+const md=s=>{const [y,m,d]=String(s).split('-');return `${+m}月${+d}日`};
+function trackOf(l){
+  const start=Date.parse(l.created_at),end=Date.parse(l.deliver_on+'T00:00:00');const now=Date.now();
+  if(arrived(l))return {p:1,i:3,text:`お届けしました（${md(l.deliver_on)}）`};
+  const p=Math.max(0,Math.min(.97,(now-start)/Math.max(1,end-start))),left=dayN(l.deliver_on)-dayN(today());
+  const i=now-start<36e5?0:p<.5?1:2;
+  return {p:i===0?.04:Math.max(p,i===2?.5:.2),i,text:i===0?`受付しました。まもなく発送します（到着まであと${left}日）`:i===1?`発送されました。到着まであと${left}日`:`配達中です。到着まであと${left}日`};
+}
+const barHtml=t=>`<div class="bar" style="--p:${(t.p).toFixed(2)}">${['受付','発送','配達中','お届け'].map((w,k)=>`<span class="${k<=t.i?'on':''}">${w}</span>`).join('')}</div>`;
+async function loadLetters(){
+  try{const {data,error}=await sb.from('letters').select('*').order('created_at',{ascending:false}).limit(300);if(error)throw error;letters=data||[]}catch(e){console.error(e);return}
+  updMail();if(dlg.open&&sheet.querySelector('.lbox'))showBox(sheet.querySelector('.lbox').dataset.tab,true);
+}
+function waiting(){const o=opened();return letters.filter(l=>forMe(l)&&arrived(l)&&!o.has(String(l.id))).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on)||a.created_at.localeCompare(b.created_at))}
+function updMail(){const w=waiting();$('#mailIn').hidden=!w.length||!myName;$('#mailN').hidden=w.length<2;$('#mailN').textContent=w.length}
+function startMail(){
+  loadLetters();
+  sb.channel('letters-live').on('postgres_changes',{event:'*',schema:'public',table:'letters'},()=>{clearTimeout(mailT);mailT=setTimeout(loadLetters,500)}).subscribe();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadLetters()});
+  setInterval(()=>{if(document.visibilityState==='visible')updMail()},60e3);
+}
+const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id));
+function letterCheki(l,big){const p=letterPhoto(l);return p?chekiHtml({...p,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
+let sendW='0';
+function showSend(){
+  if(!myName){askName(showSend);return}
+  sendW='0';room(0);
+  sheet.innerHTML=`<div class="act send"><h3>チェキを渡す</h3><div class="mini">${chekiHtml({...cur,src:thumbOf(cur)||srcOf(cur),eager:true},'div')}</div>
+  <textarea id="lmsg" maxlength="60" rows="3" placeholder="裏に書くひとこと（なくても大丈夫）"></textarea>
+  <p class="lbl">いつ届ける？</p>
+  <div class="chips" id="when"><button type="button" data-w="0" aria-pressed="true">今すぐ</button><button type="button" data-w="1" aria-pressed="false">明日</button><button type="button" data-w="7" aria-pressed="false">1週間後</button><button type="button" data-w="pick" aria-pressed="false">日付を選ぶ</button></div>
+  <input type="date" id="wdate" hidden min="${ymd(new Date(Date.now()+864e5))}" value="${ymd(new Date(Date.now()+3*864e5))}">
+  <p class="note">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
+  <div class="row"><button class="btn pri" type="button" data-ma="lsend">渡す</button><button class="btn" type="button" data-a="view">やめる</button></div></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+function showLetter(l){
+  markOpened(l.id);updMail();
+  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));room(150);
+  sheet.innerHTML=`<div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${l.msg?`<p style="color:${INK_FG[l.ink]||INK_FG.k}">${esc(l.msg)}</p>`:'<p class="empty">（ひとことはありません）</p>'}<div class="sig">${esc(md(l.deliver_on))}　${esc(l.sender)}より</div></div></div></div>
+  <p class="fliphint">${esc(l.sender)}から届いたチェキです。タップで裏返せます。</p>
+  <div class="row tight"><button class="btn pri" type="button" data-ma="flip">裏返す</button><button class="btn" type="button" data-ma="keep">箱にしまう</button></div>`;
+  setLite(false);if(!dlg.open)dlg.showModal();
+}
+function showBox(tab='in',keep){
+  room(0);const o=opened(),mine=letters.filter(l=>!forMe(l)),got=letters.filter(l=>forMe(l)&&arrived(l)).sort((a,b)=>b.deliver_on.localeCompare(a.deliver_on)),coming=letters.filter(l=>forMe(l)&&!arrived(l)).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on));
+  let body='';
+  if(tab==='in'){
+    body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります。<br>いちばん早いものは ${md(coming[0].deliver_on)} に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
+      (got.length?`<div class="lgrid">${got.map(l=>`<button type="button" data-open-l="${esc(String(l.id))}">${o.has(String(l.id))?'':'<i class="new"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${esc(l.sender)}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
+  }else{
+    body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li><div>${letterCheki(l)}</div><div><div class="msg">${l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">取り消す</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
+  }
+  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div>${body}
+  <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
+  setLite(true);if(!dlg.open)dlg.showModal();
+}
+$('#mailIn').addEventListener('click',()=>{const w=waiting();if(w.length)showLetter(w[0])});
+sheet.addEventListener('click',async e=>{
+  const w=e.target.closest('#when [data-w]');
+  if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
+  const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
+  const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
+  const cc=e.target.closest('[data-cancel]');if(cc){if(!confirm('このチェキを取り消しますか？相手には届きません。'))return;try{const {error}=await sb.from('letters').delete().eq('id',cc.dataset.cancel);if(error)throw error;letters=letters.filter(x=>String(x.id)!==cc.dataset.cancel);showBox('out');toast('取り消しました',2000)}catch(err){console.error(err);toast('取り消せませんでした',3000)}return}
+  if(e.target.closest('#flip')){$('#flip').classList.toggle('back');return}
+  const a=e.target.closest('[data-ma]')?.dataset.ma;if(!a)return;
+  if(a==='give')showSend();
+  else if(a==='box')showBox('in');
+  else if(a==='flip')$('#flip').classList.toggle('back');
+  else if(a==='keep'){dlg.close();const n=waiting();if(n.length)setTimeout(()=>toast(`ほかにも${n.length}枚届いています`,2500),300)}
+  else if(a==='lsend'){
+    const days=sendW==='pick'?null:+sendW,on=sendW==='pick'?$('#wdate').value:ymd(new Date(Date.now()+days*864e5));
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(on||'')||dayN(on)<dayN(today())){toast('届ける日を選んでください',2500);return}
+    const b=e.target.closest('[data-ma]');b.disabled=true;
+    try{const {error}=await sb.from('letters').insert({sender:myName,photo_id:String(cur.id),msg:($('#lmsg').value||'').trim().slice(0,60),ink:'k',deliver_on:on});if(error)throw error;
+      dlg.close();toast(dayN(on)<=dayN(today())?'渡しました。相手が次に開いたときに届きます':`発送しました。${md(on)}に届きます`,3500);loadLetters()}
+    catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
+  }
+});
 function startActs(){
-  $('#bellBtn').hidden=false;loadActs();
+  $('#bellBtn').hidden=false;loadActs();startMail();
   sb.channel('activity-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
