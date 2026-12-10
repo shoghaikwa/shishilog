@@ -429,7 +429,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 
 /* ---- refined viewer toolbar ---- */
 .vtools{display:flex;gap:6px;justify-content:center}
-.vtools button{all:unset;flex:1 1 0;max-width:76px;min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:16px;background:rgb(255 255 255/.07);color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
+.vtools button{all:unset;flex:1 1 0;max-width:76px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:16px;background:rgb(255 255 255/.07);color:var(--ink);font-size:11.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
 .vtools button:active{background:rgb(255 255 255/.16);transform:scale(.96)}
 .vtools button svg{opacity:.92}
 .vacts{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:-4px}
@@ -670,23 +670,11 @@ html:has(#dlg[open]),html:has(#dlg[open]) body{background:#2e2e2c}
 @media(max-width:600px){
   #dlg{margin:auto 0 calc(100dvh - 100lvh);max-height:calc(100lvh - env(safe-area-inset-top) - 8px);box-shadow:0 30px 80px rgb(0 0 0/.4),0 260px 0 0 var(--sheet)}
   #dlg>.sh{max-height:calc(100lvh - env(safe-area-inset-top) - 8px);padding-bottom:max(calc(env(safe-area-inset-bottom) + 16px),calc(100lvh - 100dvh + 8px))}
-  #dlg>.sh:has(>.vtools){padding-top:12px}
 }
 
-/* ===== photo view: refined controls ===== */
-#sheet:has(>.vhead){position:relative}
-.sh .vhead{position:absolute;top:8px;left:12px;right:12px;z-index:4;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
-.sh .vhead>*{pointer-events:auto}
-.sh .vpos{background:rgb(70 70 68/.92)!important;box-shadow:0 2px 8px rgb(0 0 0/.3);display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:rgb(255 255 255/.07);color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.sh .vpos svg{opacity:.55}
-.sh .vclose{all:unset;pointer-events:auto;cursor:pointer;width:32px;height:32px;box-shadow:0 2px 8px rgb(0 0 0/.3);border-radius:50%;display:grid;place-items:center;background:rgb(70 70 68/.92);color:var(--ink);-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
-.sh .vclose:active{background:rgb(255 255 255/.2);transform:scale(.92)}
-.sh .vdock{gap:0;padding:5px;border-radius:22px;background:rgb(255 255 255/.06);box-shadow:inset 0 0 0 1px rgb(255 255 255/.06);justify-content:stretch}
-.sh .vdock button{max-width:none;min-height:50px;gap:4px;border-radius:17px;background:transparent;font-size:10.5px;font-weight:700;letter-spacing:.02em;color:rgb(255 255 255/.86)}
-.sh .vdock button svg{width:20px;height:20px}
-.sh .vdock button:active{background:rgb(255 255 255/.12);transform:scale(.95)}
-.sh .vacts{margin-top:-2px;gap:10px}
-.sh .vacts .vic.del{flex:none;width:50px;height:50px;border-radius:50%;background:rgb(229 72 60/.13);color:#ff7b70;box-shadow:inset 0 0 0 1px rgb(229 72 60/.18)}
-.sh .vacts .btn{min-height:50px;max-width:none;border-radius:999px;font-size:15.5px;letter-spacing:.04em}
-.sh .vacts .vsave{flex:1 1 0}
-.sh .vacts .vsend{flex:1.35 1 0}
+/* photo view: back to the layout of the morning of 12/11 (bottom-anchored sheet, cheki sized from the visible height) */
+@media(max-width:600px){
+  #dlg:has(>.sh>.vtools){margin:auto 0 0;max-height:calc(100dvh - env(safe-area-inset-top) - 8px)}
+  #dlg>.sh:has(>.vtools){padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - 8px)}
+}
+.sh:has(>.vtools) .cheki{width:min(460px,90vw,calc((100dvh - var(--room,170px)) / 1.622))}
