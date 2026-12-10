@@ -160,6 +160,11 @@ dialog::backdrop{background:rgb(30 28 26/.45);backdrop-filter:blur(6px)}
 .filters .months button{color:var(--on)}
 .filters .months button[aria-pressed=true]{color:var(--ink)}
 .tags{border-top-color:rgb(255 255 255/.14)}
+#tags{display:none}
+.filters .months .tagpick{border:1px dashed rgb(255 255 255/.35);color:var(--on)}
+.filters .months .tagpick[aria-pressed=true]{background:var(--acc);border:0;color:#fff;box-shadow:none}
+.tagpick .x{margin-left:6px;font-size:11px;opacity:.85}
+.tagsheet .chips{margin:14px 0 4px;justify-content:center}.tagsheet small{opacity:.6;font-size:12px;margin-left:2px}
 #status{color:var(--on)}
 h2{color:var(--acc)}
 h2::after{background:rgb(255 255 255/.18)}
@@ -231,10 +236,15 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .cday.has:active{scale:.94}
 /* the print comes out of the camera, then develops */
 @keyframes eject{0%{translate:0 -46px;scale:.86;opacity:0}55%{opacity:1}100%{translate:0 0;scale:1;opacity:1}}
-@keyframes develop{0%{filter:brightness(1.7) saturate(0) contrast(.55) blur(1.5px);opacity:.35}60%{filter:brightness(1.15) saturate(.6) contrast(.9) blur(0);opacity:1}100%{filter:none;opacity:1}}
+@keyframes develop{0%{filter:sepia(.5) saturate(.15) contrast(.45) brightness(1.25) blur(2px)}35%{filter:sepia(.45) saturate(.3) contrast(.6) brightness(1.15) blur(1px)}75%{filter:sepia(.15) saturate(.8) contrast(.9) brightness(1.04) blur(0)}100%{filter:none}}
+@keyframes devwhite{0%,10%{opacity:1}30%{opacity:.86}55%{opacity:.5}80%{opacity:.16}100%{opacity:0}}
 .cheki.eject{animation:eject .75s cubic-bezier(.2,.8,.25,1) both}
-.cheki.develop .ph img{animation:develop 3.2s ease-out both}
-@media (prefers-reduced-motion:reduce){.cheki.eject,.cheki.develop .ph img{animation:none}}
+.cheki.develop .ph img{animation:develop 14s cubic-bezier(.35,0,.4,1) both}
+.cheki.develop .ph::before{content:"";position:absolute;inset:0;z-index:1;background:#f4f3ef;pointer-events:none;animation:devwhite 14s cubic-bezier(.35,0,.4,1) both}
+/* while uploading, the print stays blank white, like a fresh instax */
+.cheki.busy:not(.queued) .ph{background:#f4f3ef}.cheki.busy:not(.queued) .ph img{opacity:0}
+.cheki.busy:not(.queued) .ph::after{opacity:.5}
+@media (prefers-reduced-motion:reduce){.cheki.eject,.cheki.develop .ph img,.cheki.develop .ph::before{animation:none}.cheki.develop .ph::before{display:none}}
 .opt.snd{margin-top:8px}
 .bell b{position:absolute;top:-2px;right:-2px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e0353c;color:#fff;font-size:12px;line-height:22px;text-align:center;font-weight:700;border:2px solid var(--bg)}
 .bell b[hidden]{display:none}
@@ -514,8 +524,9 @@ function render(){
   const keys=[...new Set(all.map(p=>(p.date||'').slice(0,7)))];
   if(month!=='all'&&loaded&&!keys.includes(month))month='all';
   const tl=allTags();if(tagF&&loaded&&!tl.includes(tagF))tagF='';
-  setHtml('#tags',tl.length?[['','すべてのタグ'],...tl.map(t=>[t,'#'+t])].map(([k,l])=>`<button type="button" data-t="${esc(k)}" aria-pressed="${tagF===k}">${esc(l)}</button>`).join(''):'');
-  setHtml('#months',keys.length>1?[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
+  setHtml('#tags','');
+  const tagChip=tl.length?`<button type="button" class="tagpick" data-tp aria-pressed="${!!tagF}" aria-label="タグで絞り込む">${tagF?`#${esc(tagF)}<span class="x">✕</span>`:'＃タグ'}</button>`:'';
+  setHtml('#months',(keys.length>1||tl.length)?tagChip+[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join(''):'');
   if(!all.length){lastKey='';
     $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
@@ -574,7 +585,15 @@ function renderCal(groups,shown){
 function setView(v){viewMode=v;try{localStorage.setItem('shishi-view',v)}catch(e){}$('#calBtn').setAttribute('aria-pressed',v==='cal');$('#calBtn').setAttribute('aria-label',v==='cal'?'写真の一覧に戻す':'カレンダー表示');lastKey='';render();window.scrollTo({top:0});if(typeof selUI==='function')selUI()}
 $('#calBtn').addEventListener('click',()=>{if(selMode)return;setView(viewMode==='cal'?'list':'cal')});
 $('#tags').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tagF=b.dataset.t;try{localStorage.setItem('shishi-tag',tagF)}catch(err){}render();window.scrollTo({top:0})});
-$('#months').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
+function setTagF(t){tagF=t;try{localStorage.setItem('shishi-tag',tagF)}catch(err){}lastKey='';render();window.scrollTo({top:0})}
+function showTagPick(){
+  const tl=allTags(),cnt=t=>photos.filter(p=>p.tags.includes(t)).length;
+  room(0);
+  sheet.innerHTML=`<div class="act tagsheet"><h3>タグで絞り込む</h3><div class="chips">${tl.map(t=>`<button type="button" data-pick="${esc(t)}" aria-pressed="${tagF===t}">#${esc(t)} <small>${cnt(t)}</small></button>`).join('')}</div>
+  <div class="row">${tagF?'<button class="btn" type="button" data-pick="">絞り込みをやめる</button>':''}<button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
+  if(!dlg.open){setLite(true);dlg.showModal()}
+}
+$('#months').addEventListener('click',e=>{if(e.target.closest('[data-tp]')){showTagPick();return}const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
 
 /* ---------- EXIF date (JPEG) ---------- */
 async function exifDate(file){
@@ -1130,6 +1149,7 @@ function askName(then){
   <div class="row"><button class="btn pri" data-a="saveName">決定</button></div></div>`;
   askName.then=then;if(!dlg.open)dlg.showModal();
 }
+sheet.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;dlg.close();setTagF(b.dataset.pick)});
 sheet.addEventListener('click',async e=>{
   const li=e.target.closest('.act li[data-open]');if(li&&li.dataset.open){const p=photos.find(x=>String(x.id)===li.dataset.open);if(p)openPhoto(p.id);return}
   const a=e.target.closest('[data-a]')?.dataset.a;
