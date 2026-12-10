@@ -681,3 +681,9 @@ html:has(#dlg[open]),html:has(#dlg[open]) body{background:#2e2e2c}
 
 html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 #dlg{overscroll-behavior:contain}
+
+.upc .upyes{display:flex;gap:10px;margin-top:16px}
+.upc .upyes .btn{flex:1;min-height:56px;font-size:1.05rem}
+.upc .upyes .btn.pri{flex:1.6}
+.upc #up2{margin-top:14px}
+.upc .upyes[hidden],.upc #up2[hidden]{display:none}

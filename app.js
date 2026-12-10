@@ -441,7 +441,7 @@ async function addFiles(files,opt={}){
   if(queued)await loadQueue();
   toast(queued?`電波が弱いため${queued}枚を待機中です。電波が戻ったら自動で追加します。`:failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,queued?5000:3500);
   if(newIds.length){logAct('add',newIds,'');focusPhoto(newIds[0]);
-    if(opt.note){const id=newIds[0],t0=Date.now();const go=()=>{const p=photos.find(x=>x.id===id);if(p){cur=p;setLite(false);showView();if(!dlg.open)dlg.showModal();showNote();return}if(Date.now()-t0<8000)setTimeout(go,250)};setTimeout(go,300)}}
+    if(opt.note||opt.edit){const id=newIds[0],t0=Date.now();const go=()=>{const p=photos.find(x=>x.id===id);if(p){cur=p;setLite(false);showView();if(!dlg.open)dlg.showModal();if(opt.note)showNote();return}if(Date.now()-t0<8000)setTimeout(go,250)};setTimeout(go,300)}}
 }
 /* ---------- ask before posting: into the album, or as a cheki for the other one ---------- */
 let upList=[],upUrls=[];
@@ -449,14 +449,14 @@ function clearUp(){for(const u of upUrls)URL.revokeObjectURL(u);upUrls=[];upList
 function confirmUpload(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));if(!list.length)return;
   clearUp();upList=list;upUrls=list.slice(0,9).map(f=>URL.createObjectURL(f));room(0);
-  sheet.innerHTML=`<div class="act upc"><h3>この写真を投稿しますか？</h3>
+  sheet.innerHTML=`<div class="act upc"><h3 id="upQ">この写真をアルバムに載せますか？</h3>
   <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
   <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
   <div class="update"><span>日付</span><button type="button" class="upd${''}" data-up="dmode" aria-pressed="false">写真の日付のまま</button><input type="date" id="upDate" value="${today()}" max="${today()}" hidden></div>
-  <div class="choice"><button type="button" class="btn pri" data-up="album">アルバムに載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
-  <button type="button" class="btn" data-up="albumnote">載せて、このまま書き込む<small>${list.length>1?'1枚目の写真の':'写真の'}余白に、すぐ書き込めます</small></button>
-  <button type="button" class="btn give2" data-up="letter">チェキとして送る<small>相手のポストにすぐ届きます。<br>アルバムには載りません</small></button></div>
-  <div class="row"><button type="button" class="btn" data-up="cancel">やめる</button></div></div>`;
+  <div id="up1" class="upyes"><button type="button" class="btn pri" data-up="yes">はい</button><button type="button" class="btn" data-up="cancel">やめる</button></div>
+  <div id="up2" hidden><div class="choice"><button type="button" class="btn pri" data-up="album">そのまま載せる<small>ふたりのアルバムに並びます${tagF?`（#${esc(tagF)} を付けます）`:''}</small></button>
+  <button type="button" class="btn" data-up="albumedit">加工してから載せる<small>${list.length>1?'1枚目に':'写真に'}書き込み・シール・位置を付けられます</small></button></div>
+  <div class="row"><button type="button" class="btn" data-up="no">戻る</button></div></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
   requestAnimationFrame(()=>{const f=document.activeElement;if(f&&sheet.contains(f))f.blur()});
 }
@@ -1196,7 +1196,8 @@ dlg.addEventListener('close',()=>{if(!sendFiles)clearUp()});
 sheet.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!u)return;const k=u.dataset.up;
   if(k==='cancel'){sendFiles=null;back()}
   else if(k==='dmode'){const on=u.getAttribute('aria-pressed')!=='true';u.setAttribute('aria-pressed',on);u.textContent=on?'日付を指定する':'写真の日付のまま';$('#upDate').hidden=!on;if(on)$('#upDate').focus()}
-  else if(k==='album'||k==='albumnote'){const d=$('#upDate'),date=d&&!d.hidden&&/^\d{4}-\d\d-\d\d$/.test(d.value)?d.value:'';const l=upList;upList=[];dlg.close();clearUp();addFiles(l,{date,note:k==='albumnote'})}
+  else if(k==='yes'||k==='no'){const y=k==='yes';$('#up1').hidden=y;$('#up2').hidden=!y;$('#upQ').textContent=y?'加工しますか？':'この写真をアルバムに載せますか？'}
+  else if(k==='album'||k==='albumnote'||k==='albumedit'){const d=$('#upDate'),date=d&&!d.hidden&&/^\d{4}-\d\d-\d\d$/.test(d.value)?d.value:'';const l=upList;upList=[];dlg.close();clearUp();addFiles(l,{date,note:k==='albumnote',edit:k==='albumedit'})}
   else if(k==='letter'){replyTo=null;showSend(upList)}});
 $('#boxBtn').addEventListener('click',()=>{if(!myName){askName(()=>showBox('in'));return}showBox('in')});
 $('#mailIn').addEventListener('click',()=>{const w=waiting();if(w.length)showLetter(w[0])});
