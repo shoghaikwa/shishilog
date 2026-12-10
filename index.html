@@ -466,6 +466,18 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .login .lhelp{text-align:center!important;margin:-4px 0 6px!important}
 .login input[type=password]{text-align:center;letter-spacing:.2em}
 .login .btn{font-weight:700;box-shadow:0 10px 22px -10px rgb(239 140 12/.8)}
+
+/* ---- long-press menu ---- */
+.sh .mhead{background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.06);border-radius:20px;padding:12px 14px}
+.sh .mhead .mini{width:72px}
+.lmenu{display:grid;background:rgb(255 255 255/.06);border:1px solid rgb(255 255 255/.06);border-radius:20px;overflow:hidden}
+.lmenu button{all:unset;display:flex;align-items:center;gap:14px;min-height:56px;padding:0 16px;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lmenu button+button{border-top:1px solid rgb(255 255 255/.07)}
+.lmenu button:active{background:rgb(255 255 255/.08)}
+.lmenu i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255/.09);flex:none}
+.lmenu .del{color:#ff8f86}.lmenu .del i{background:rgb(255 120 110/.14)}
+.btn.lclose{width:100%;min-height:50px;font-weight:700}
+.btn.pri.danger{background:#d23a3a;border-color:#d23a3a;box-shadow:0 8px 18px -8px rgb(210 58 58/.7)}
 </style>
 </head>
 <body>
@@ -1004,12 +1016,13 @@ function miniHtml(){
 function showMenu(){
   room(0);
   sheet.innerHTML=`${miniHtml()}
-  <div class="menu">${downloads?'<button class="btn" data-a="dl">カメラロールに保存</button>':''}<button class="btn del" data-a="ask">削除</button><button class="btn" data-a="close">閉じる</button></div>`;
+  <div class="lmenu">${downloads?'<button type="button" data-a="dl"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span>カメラロールに保存</span></button>':''}<button type="button" class="del" data-a="ask"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></i><span>削除</span></button></div>
+  <button type="button" class="btn lclose" data-a="close">閉じる</button>`;
 }
 function showAsk(){
   room(250);
   sheet.innerHTML=`${lite?miniHtml():photoOr()}<p class="ask">この写真をアルバムから削除しますか？<br><small style="color:var(--mute)">ふたりとも見られなくなります</small></p>
-  <div class="row"><button class="btn" data-a="view">やめる</button><button class="btn pri" data-a="del" style="background:#c0262d;border-color:#c0262d">削除する</button></div>`;
+  <div class="vacts"><button class="btn" data-a="view">やめる</button><button class="btn pri danger" data-a="del"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>削除する</button></div>`;
 }
 function showDate(){
   room(235);
