@@ -358,7 +358,7 @@ dialog.lite::backdrop{background:rgb(0 0 0/.3);backdrop-filter:none;-webkit-back
 header{padding-top:calc(22px + env(safe-area-inset-top))}
 .sbg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center top/cover no-repeat;opacity:0;transition:opacity .7s ease}
 .sbg.on{opacity:.75}
-.season .topbar{background:rgb(58 58 56/.97)}
+.season .topbar{background:#3a3a38}
 .scrub{position:fixed;right:0;width:34px;z-index:4;touch-action:none;opacity:0;pointer-events:none;transition:opacity .3s}
 .scrub.show{opacity:1;pointer-events:auto}
 .scrub .knob{position:absolute;right:3px;width:8px;height:44px;border-radius:4px;background:rgb(255 255 255/.75);box-shadow:0 1px 4px rgb(0 0 0/.4);translate:0 -50%;transition:width .15s}
@@ -597,6 +597,9 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .rechg{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;border-radius:999px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.1);font-size:13px;font-weight:700;cursor:pointer}
 @media(max-width:360px){.selbar{gap:5px;padding:9px 9px}.selbar .btn{padding:0 8px;font-size:13px}.selbar span{font-size:12px}}
 .selbar span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* keep the top edge solid so iOS does not blur or tint the header */
+html{background:#3a3a38}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#3a3a38;z-index:6;pointer-events:none}
 </style>
 </head>
 <body>
