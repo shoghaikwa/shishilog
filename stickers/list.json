@@ -1,10 +1,102 @@
 [
- {"id":"heart","file":"heart.svg","name":"ハート"},
- {"id":"star","file":"star.svg","name":"星"},
- {"id":"flower","file":"flower.svg","name":"花"},
- {"id":"sparkle","file":"sparkle.svg","name":"キラキラ"},
- {"id":"ribbon","file":"ribbon.svg","name":"リボン"},
- {"id":"love","file":"love.svg","name":"LOVE"},
- {"id":"smile","file":"smile.svg","name":"にこにこ"},
- {"id":"onsen","file":"onsen.svg","name":"温泉"}
+ {
+  "id": "heart",
+  "file": "heart.webp",
+  "name": "ハート"
+ },
+ {
+  "id": "lol",
+  "file": "lol.webp",
+  "name": "爆笑"
+ },
+ {
+  "id": "moved",
+  "file": "moved.webp",
+  "name": "うるうる"
+ },
+ {
+  "id": "wow",
+  "file": "wow.webp",
+  "name": "びっくり"
+ },
+ {
+  "id": "yum",
+  "file": "yum.webp",
+  "name": "おいしい"
+ },
+ {
+  "id": "smile",
+  "file": "smile.webp",
+  "name": "にこにこ"
+ },
+ {
+  "id": "good",
+  "file": "good.webp",
+  "name": "いいね"
+ },
+ {
+  "id": "saiko",
+  "file": "saiko.webp",
+  "name": "最高！"
+ },
+ {
+  "id": "kawaii",
+  "file": "kawaii.webp",
+  "name": "かわいい"
+ },
+ {
+  "id": "again",
+  "file": "again.webp",
+  "name": "また行こ！"
+ },
+ {
+  "id": "thanks",
+  "file": "thanks.webp",
+  "name": "ありがと"
+ },
+ {
+  "id": "love",
+  "file": "love.webp",
+  "name": "LOVE"
+ },
+ {
+  "id": "100",
+  "file": "100.webp",
+  "name": "100点"
+ },
+ {
+  "id": "crown",
+  "file": "crown.webp",
+  "name": "王冠"
+ },
+ {
+  "id": "star",
+  "file": "star.webp",
+  "name": "星"
+ },
+ {
+  "id": "sparkle",
+  "file": "sparkle.webp",
+  "name": "キラキラ"
+ },
+ {
+  "id": "lion",
+  "file": "lion.webp",
+  "name": "しし"
+ },
+ {
+  "id": "flower",
+  "file": "flower.webp",
+  "name": "お花"
+ },
+ {
+  "id": "ribbon",
+  "file": "ribbon.webp",
+  "name": "リボン"
+ },
+ {
+  "id": "onsen",
+  "file": "onsen.webp",
+  "name": "温泉"
+ }
 ]
