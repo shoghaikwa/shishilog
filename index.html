@@ -902,8 +902,20 @@ const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop
 let openY=null;
 {const j=document.getElementById('jump'),jt=document.getElementById('jTop'),jb=document.getElementById('jBot');
 const upd=()=>{if(document.body.style.position==='fixed')return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
-jt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-jb.addEventListener('click',()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'}));
+/* months render lazily (content-visibility), so the page height changes while scrolling:
+   keep re-aiming until we really reach the end, unless the user touches the screen */
+let chaseId=0;
+const chase=dir=>{const id=++chaseId,t0=performance.now();let last=-1,still=0;
+  const target=()=>dir>0?Math.max(0,document.documentElement.scrollHeight-innerHeight):0;
+  const stop=()=>{chaseId++};addEventListener('touchstart',stop,{once:true,passive:true});addEventListener('wheel',stop,{once:true,passive:true});
+  scrollTo({top:target(),behavior:'smooth'});
+  const tick=()=>{if(id!==chaseId)return;const T=target(),y=scrollY,el=performance.now()-t0;
+    if(Math.abs(y-T)<=2){if(++still>6){removeEventListener('touchstart',stop);removeEventListener('wheel',stop);return}}
+    else{still=0;if(Math.abs(y-last)<1)scrollTo({top:T,behavior:el>2500?'auto':'smooth'})}
+    last=y;if(el<4000)setTimeout(tick,120);else scrollTo({top:target(),behavior:'auto'})};
+  setTimeout(tick,200)};
+jt.addEventListener('click',()=>chase(-1));
+jb.addEventListener('click',()=>chase(1));
 let jr=0;const q=()=>{if(!jr)jr=requestAnimationFrame(()=>{jr=0;upd()})};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(document.getElementById('main'));new MutationObserver(q).observe(document.getElementById('fab'),{attributes:true})}
 /* year-month scrubber on the right edge: appears while scrolling, drag it to jump between months */
 {const sc=document.getElementById('scrub'),kn=document.getElementById('knob'),bub=document.getElementById('bub');let hideT=0,drag=false;
