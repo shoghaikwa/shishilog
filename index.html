@@ -83,7 +83,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .cheki[aria-pressed=true]{outline:4px solid var(--acc);outline-offset:3px}
 .selbar{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom));background:var(--sheet);display:flex;align-items:center;gap:12px;box-shadow:0 -8px 24px -12px rgb(0 0 0/.4);z-index:5}
 .selbar[hidden]{display:none}.selbar span{flex:1;font-weight:700;font-size:14px}.selbar{gap:8px}.selbar .btn{padding:0 12px}
-#file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#file,#lfile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(640px,100vw);max-height:100dvh;border-radius:20px;box-shadow:0 30px 80px rgb(0 0 0/.4)}
 dialog::backdrop{background:rgb(10 10 10/.65);backdrop-filter:blur(3px)}
 @media(max-width:600px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0;width:100vw;max-width:100vw}}
@@ -206,6 +206,8 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
 .lbox [data-open-l],.lbox .track li{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:scale .15s}
 .lbox img{-webkit-touch-callout:none;pointer-events:none}
 .lbox .lp{scale:.95}
+.lbox .lsendbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:14px 0 4px;min-height:50px;cursor:pointer}
+.lbox .lsub{font-size:12px;color:var(--mute);margin:2px 0 12px;text-align:center}
 .lbox .lhint{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
 .send .note{font-size:12px;color:var(--mute);margin:10px 0 0}
 .tabs{display:flex;gap:6px;background:var(--soft);border-radius:14px;padding:4px;margin:10px 0 12px}
@@ -859,8 +861,11 @@ function confirmUpload(files){
 }
 $('#file').addEventListener('change',e=>{confirmUpload(e.target.files);e.target.value=''});
 
+
 /* ---------- detail sheet ---------- */
 const dlg=$('#dlg'),sheet=$('#sheet');
+sheet.addEventListener('change',e=>{if(e.target.id!=='lfile')return;const list=[...e.target.files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));e.target.value='';if(!list.length)return;
+  clearUp();upList=list;upUrls=list.slice(0,9).map(f=>URL.createObjectURL(f));showSend(list)});
 let lite=false;
 const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
@@ -1430,7 +1435,7 @@ function showBox(tab='in',keep){
   }else{
     body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>写真を開いて「渡す」から送れます。</p>';
   }
-  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div>${body}${(tab==='in'?got.length:mine.length)?'<p class="lhint">長押しすると消せます</p>':''}
+  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><h3>チェキの箱</h3><div class="tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}">もらった</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}">送った</button></div><label class="btn pri lsendbtn"><input type="file" id="lfile" accept="image/*" multiple><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>チェキを送る</label><p class="lsub">iPhoneの写真から選んで、相手か自分に送れます（アルバムには載りません）</p>${body}${(tab==='in'?got.length:mine.length)?'<p class="lhint">長押しすると消せます</p>':''}
   <div class="row"><button class="btn" type="button" data-a="close">閉じる</button></div></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
 }
