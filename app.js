@@ -188,7 +188,7 @@ function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want==
 const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null),JSON.stringify(p.stickers||[])].join('|');
 let openY=null;
 {const j=document.getElementById('jump'),jt=document.getElementById('jTop'),jb=document.getElementById('jBot');
-const upd=()=>{if(document.body.style.position==='fixed')return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
+const upd=()=>{if(document.documentElement.classList.contains('locked'))return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
 /* months render lazily (content-visibility), so the page height changes while scrolling:
    keep re-aiming until we really reach the end, unless the user touches the screen */
 let chaseId=0;
@@ -209,7 +209,7 @@ let jr=0;const q=()=>{if(!jr)jr=requestAnimationFrame(()=>{jr=0;upd()})};addEven
 const area=()=>{const tb=document.getElementById('topbar').getBoundingClientRect();const top=tb.bottom+10,bot=innerHeight-150;return [top,Math.max(top+80,bot)]};
 const heads=()=>[...document.querySelectorAll('#main h2[data-mk]')];
 const place=()=>{const [t,b]=area();sc.style.top=t+'px';sc.style.height=(b-t)+'px';const max=document.documentElement.scrollHeight-innerHeight;const f=max>0?scrollY/max:0;kn.style.top=(f*(b-t))+'px'};
-const show=()=>{if(heads().length<2||document.body.style.position==='fixed'||document.getElementById('jump').hidden)return;place();sc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!drag)sc.classList.remove('show')},1400)};
+const show=()=>{if(heads().length<2||document.documentElement.classList.contains('locked')||document.getElementById('jump').hidden)return;place();sc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!drag)sc.classList.remove('show')},1400)};
 
 const go=e=>{const [t,b]=area(),hs=heads();if(!hs.length)return;const f=Math.min(1,Math.max(0,(e.clientY-t)/(b-t)));const i=Math.min(hs.length-1,Math.round(f*(hs.length-1)));const h=hs[i];
   bub.textContent=h.firstChild.textContent;bub.style.top=(f*(b-t))+'px';kn.style.top=(f*(b-t))+'px';
@@ -222,12 +222,12 @@ sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
 /* seasonal backdrop follows the month of the photos on screen: Apr–Jun spring, Jul–Sep summer, Oct–Nov autumn, Dec–Mar winter */
 {const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
 const setS=s=>{if(s===curS)return;curS=s;document.querySelectorAll('.sbg').forEach(e=>{const on=e.dataset.s===s;if(on&&!e.style.backgroundImage)e.style.backgroundImage=`url(bg/${s}.webp)`;e.classList.toggle('on',on)})};
-const pick=()=>{if(document.body.style.position==='fixed')return;const mid=innerHeight*.45;let m=0;
+const pick=()=>{if(document.documentElement.classList.contains('locked'))return;const mid=innerHeight*.45;let m=0;
   const hs=document.querySelectorAll('#main h2[data-mk]');for(const h of hs){if(h.getBoundingClientRect().top>mid&&m)break;m=+(h.dataset.mk.slice(5,7))}
   setS(seasonOf(m||new Date().getMonth()+1))};
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pick()})},{passive:true});
 new MutationObserver(()=>pick()).observe(document.getElementById('main'),{childList:true});pick()}
-{const tb=document.getElementById('topbar');let st=false;const chk=()=>{if(document.body.style.position==='fixed')return;const v=window.scrollY>12;if(v!==st){st=v;tb.classList.toggle('stuck',v)}};addEventListener('scroll',chk,{passive:true});chk()}
+{const tb=document.getElementById('topbar');let st=false;const chk=()=>{if(document.documentElement.classList.contains('locked'))return;const v=window.scrollY>12;if(v!==st){st=v;tb.classList.toggle('stuck',v)}};addEventListener('scroll',chk,{passive:true});chk()}
 function render(){
   const all=[...pending,...photos].sort(byOrder);
   $('#count').textContent=photos.length?`${photos.length}枚`:'';
@@ -733,8 +733,10 @@ sheet.addEventListener('click',async e=>{
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 /* keep the album where it was: the iPhone keyboard (writing a memo) can shift the page while the sheet is open */
 const _show=dlg.showModal.bind(dlg);
-const lockPage=y=>{const b=document.body.style;b.position='fixed';b.top=(-y)+'px';b.left='0';b.right='0';b.width='100%'};
-const unlockPage=()=>{const b=document.body.style;b.position=b.top=b.left=b.right=b.width=''};
+/* stop the page scrolling under a sheet without pinning the body: position:fixed on body
+   made iOS (home-screen app) shrink the visible height and leave an unpainted strip at the bottom */
+const lockPage=y=>{document.documentElement.classList.add('locked')};
+const unlockPage=()=>{document.documentElement.classList.remove('locked')};
 dlg.showModal=()=>{openY=window.scrollY;lockPage(openY);_show()};
 dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();
   const y=openY;openY=null;unlockPage();if(y==null)return;

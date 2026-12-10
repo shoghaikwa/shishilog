@@ -678,3 +678,6 @@ html:has(#dlg[open]),html:has(#dlg[open]) body{background:#2e2e2c}
   #dlg>.sh:has(>.vtools){padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - 8px)}
 }
 .sh:has(>.vtools) .cheki{width:min(460px,90vw,calc((100dvh - var(--room,170px)) / 1.622))}
+
+html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
+#dlg{overscroll-behavior:contain}
