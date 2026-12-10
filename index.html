@@ -491,6 +491,27 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .lbox .lsendbtn span{flex:1;display:grid;gap:2px}.lbox .lsendbtn b{font-size:16px}.lbox .lsendbtn small{font-size:11.5px;color:var(--mute);line-height:1.45}
 .lbox .lsendbtn .chev{flex:none;color:var(--mute)}
 .lbox .lclose{margin-top:14px}
+
+/* ---- activity ---- */
+.acts .shead{text-align:center}.acts .shead h3{margin:2px 0 0}.acts .shead p{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.acts .mecard{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:10px 12px;border-radius:20px;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.06)}
+.acts .mecard .av{width:38px;height:38px;font-size:16px}
+.acts .mecard .mn{flex:1;display:grid;line-height:1.25}.acts .mecard .mn small{font-size:11px;color:var(--mute)}.acts .mecard .mn b{font-size:15px}
+.acts .mecard button{all:unset;cursor:pointer;font-size:12px;font-weight:600;padding:7px 11px;border-radius:999px;background:rgb(255 255 255/.08);color:var(--ink);white-space:nowrap}
+.acts .lsec{display:flex;align-items:center;justify-content:space-between;margin:14px 4px 6px;min-height:26px}.acts .lsec b{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+.acts .lsec .delall{all:unset;cursor:pointer;font-size:12px;font-weight:700;color:#ff8f86;padding:4px 10px;border-radius:999px;background:rgb(255 120 110/.12)}
+.acts ul.alist,.acts .alist{background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.06);border-radius:20px;padding:0 12px;max-height:min(46dvh,460px)}
+.acts .alist li{border-bottom:1px solid rgb(255 255 255/.07);padding:11px 0}.acts .alist li:last-child{border-bottom:0}
+.acts .alist .th{width:52px;height:52px;border-radius:12px}
+.acts .alist .adel{width:28px;height:28px;background:rgb(255 255 255/.08);color:var(--mute)}
+.acts .aempty{display:grid;justify-items:center;gap:6px;padding:24px 12px;color:var(--mute)}.acts .aempty p{margin:0;text-align:center;font-size:13px;line-height:1.6}
+.acts .lmenu button{font-size:14.5px}.acts .lmenu span{flex:1}
+.acts .lmenu .chev{color:var(--mute);flex:none}
+.acts .lmenu .t2{display:grid;gap:1px;line-height:1.3}.acts .lmenu .t2 b{font-size:15px}.acts .lmenu .t2 small{font-size:11.5px;color:var(--mute);font-weight:500}
+.sw2{flex:none;width:46px;height:28px;border-radius:14px;background:rgb(255 255 255/.18);position:relative;transition:background .2s}
+.sw2::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.3);transition:translate .2s}
+.tgl[aria-pressed=true] .sw2{background:var(--acc)}.tgl[aria-pressed=true] .sw2::after{translate:18px 0}
+.acts .lclose{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1399,16 +1420,16 @@ function actLine(a){
 function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
-  sheet.innerHTML=`<div class="act acts"><h3>アクティビティ</h3>
-  <p class="me">あなた：${esc(myName||'未設定')}<button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></p>
-  ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
+  sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと</p></div>
+  <div class="mecard"><span class="av">${esc([...(myName||'?')][0])}</span><span class="mn"><small>あなた</small><b>${esc(myName||'未設定')}</b></span><button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></div>
+  <div class="lsec"><b>最近</b>${acts.length>1?'<button type="button" class="delall" data-del-all>すべて消す</button>':''}</div>
+  ${acts.length?`<ul class="alist">${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
-    ${p?`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す">×</button></li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
-  ${acts.length>1?'<button type="button" class="btn opt delall" data-del-all>通知をすべて消す</button>':''}
-  ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
-  <button type="button" class="btn opt snd" data-a="sound" aria-pressed="${soundOn()}">写真を追加したときのシャッター音：${soundOn()?'オン':'オフ'}</button>
-  <div class="row" style="margin-top:16px"><button class="btn" data-a="close">閉じる</button></div></div>`;
+    ${p?`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('')}</ul>`:'<div class="alist aempty"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><p>まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p></div>'}
+  <div class="lsec"><b>設定</b></div>
+  <div class="lmenu"><button type="button" class="tgl" data-a="sound" aria-pressed="${soundOn()}"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span class="t2"><b>シャッター音</b><small>写真を追加したときに鳴らす</small></span><em class="sw2"></em></button>${canBadge?'<button type="button" data-a="badgeOn"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="18" cy="6" r="3" fill="currentColor"/></svg></i><span class="t2"><b>アイコンに件数を表示</b><small>ホーム画面のアイコンに数字を出す</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':''}</div>
+  <button class="btn lclose" type="button" data-a="close">閉じる</button></div>`;
   if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();fillTiny();
 }
 /* tiny previews for the activity list: drawn once from the album thumbnail, kept on the phone */
