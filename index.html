@@ -262,7 +262,7 @@ body:has(#selBar:not([hidden])) .mailin{display:none}
   repeating-linear-gradient(90deg,transparent 0 3px,rgb(255 230 200/.035) 3px 4px,transparent 4px 11px,rgb(40 20 5/.07) 11px 13px,transparent 13px 26px),
   repeating-linear-gradient(90deg,#7b4b2c 0 32%,#5a3520 32% calc(32% + 2px),#82522f calc(32% + 2px) 66%,#5a3520 66% calc(66% + 2px),#784729 calc(66% + 2px) 100%);
  box-shadow:inset 0 16px 24px -8px rgb(0 0 0/.7),inset 0 -12px 20px -10px rgb(0 0 0/.55),inset 16px 0 22px -12px rgb(0 0 0/.6),inset -16px 0 22px -12px rgb(0 0 0/.6),0 0 0 7px #6b3f22,0 0 0 9px #3b2213,0 12px 24px -8px rgb(0 0 0/.7)}
-.boxin .lgrid{grid-template-columns:repeat(2,1fr);gap:0 18px;padding:16px 12px 18px}
+.boxin .lgrid{grid-template-columns:repeat(2,1fr);gap:0 18px;padding:24px 14px 18px}
 .boxin .lgrid button{rotate:var(--rot,0deg);translate:var(--dx,0) var(--dy,0);margin-bottom:-6px}
 .sh .boxin .lgrid .cheki{rotate:0deg;box-shadow:0 2px 3px rgb(0 0 0/.35),0 14px 22px -8px rgb(0 0 0/.75)}
 .boxin .lgrid .from{display:inline-block;margin:6px auto 0;padding:2px 8px;background:#f4ecd8;color:#5a4630;border-radius:2px;font-size:10.5px;box-shadow:0 2px 4px rgb(0 0 0/.4);rotate:-2deg;width:max-content;max-width:100%;position:relative;left:50%;translate:-50% 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
@@ -565,7 +565,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .acts .alist .strip em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);padding:0 4px}
 .acts .alist .pd{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
 /* new chekis in the box */
-.lgrid .new{top:-7px;right:auto;left:-8px;width:auto;height:auto;border-radius:6px;padding:3px 8px 3px 9px;font:italic 800 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:linear-gradient(#ff5148,#d8241c);box-shadow:0 4px 10px -3px rgb(0 0 0/.6),inset 0 1px 0 rgb(255 255 255/.35);rotate:-10deg;z-index:3;animation:newpop 1.6s ease-in-out infinite}
+.lgrid .new{top:-10px;right:auto;left:-10px;width:40px;height:40px;border-radius:0;padding:0;font-size:0;color:transparent;background:url(new.png) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 5px rgb(0 0 0/.45));rotate:-8deg;z-index:3;animation:newpop 1.6s ease-in-out infinite}
 @keyframes newpop{0%,100%{scale:1}50%{scale:1.08}}
 @media (prefers-reduced-motion:reduce){.lgrid .new{animation:none}}
 </style>
@@ -1720,7 +1720,7 @@ function showBox(tab='in',keep){
   let body='';
   if(tab==='in'){
     body=(coming.length?`<div class="teaser">📮 あなた宛てに配達中のチェキが ${coming.length}通 あります${coming.some(l=>l.to_self)?'（自分宛てを含む）':''}。<br>いちばん早いものは ${whenW(coming[0])}に届きます。${barHtml(trackOf(coming[0]))}</div>`:'')+
-      (got.length?`<div class="lgrid">${got.map((l,i)=>`<button type="button" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)}">${o.has(String(l.id))?'':'<i class="new">NEW</i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${l.to_self?'自分から':esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
+      (got.length?`<div class="lgrid">${got.map((l,i)=>`<button type="button" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)}">${o.has(String(l.id))?'':'<i class="new" aria-label="新着"></i>'}${letterCheki(l)}<span class="from">${esc(md(l.deliver_on))}・${l.to_self?'自分から':esc(fromName(l))}</span></button>`).join('')}</div>`:'<p class="lempty">まだ届いたチェキはありません。</p>');
   }else{
     body=mine.length?`<ul class="track">${mine.map(l=>{const t=trackOf(l);return `<li data-lid="${esc(String(l.id))}"><div>${letterCheki(l)}</div><div><div class="msg">${l.to_self?'<small style="font-size:11px;color:var(--acc);font-family:system-ui">自分宛て　</small>':''}${l.msg_img?'（手書きのひとこと）':l.msg?esc(l.msg):'（写真だけ）'}</div><div class="st">${esc(t.text)}</div>${barHtml(t)}${t.i<3?`<button type="button" class="cancel" data-cancel="${esc(String(l.id))}">配送をキャンセル</button>`:''}</div></li>`}).join('')}</ul>`:'<p class="lempty">まだ送ったチェキはありません。<br>上の「チェキを送る」か、写真を開いて<br>「渡す」から送れます。</p>';
   }
