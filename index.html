@@ -1584,7 +1584,7 @@ function showStk(){
   stDraft=(cur.stickers||[]).map(x=>({...x}));stSel=-1;room(318);
   sheet.innerHTML=`<div class="stedit"><div class="stwrap">${chekiHtml({...cur,stickers:[],src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}<div id="stLayer"></div></div>
   <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div>
-  <div class="sttray">${STK.length?STK.map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join(''):'<p class="lempty">シールがまだ登録されていません</p>'}</div>
+  <div class="sttray">${STK.length?STK.filter(x=>!x.hidden).map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join(''):'<p class="lempty">シールがまだ登録されていません</p>'}</div>
   <p class="sthint">シールを選ぶと真ん中に貼られます。指で動かせます（1枚に12枚まで）。</p>
   <div class="row tight"><button class="btn pri" type="button" data-sk="save">保存</button><button class="btn" type="button" data-a="view">やめる</button></div></div>`;
   drawStk();

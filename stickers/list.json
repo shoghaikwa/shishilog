@@ -1,102 +1,154 @@
 [
  {
+  "id": "bear",
+  "file": "bear.webp",
+  "name": "くま"
+ },
+ {
+  "id": "star",
+  "file": "star.webp",
+  "name": "ほし"
+ },
+ {
   "id": "heart",
   "file": "heart.webp",
   "name": "ハート"
  },
  {
-  "id": "lol",
-  "file": "lol.webp",
-  "name": "爆笑"
- },
- {
-  "id": "moved",
-  "file": "moved.webp",
-  "name": "うるうる"
- },
- {
-  "id": "wow",
-  "file": "wow.webp",
-  "name": "びっくり"
- },
- {
-  "id": "yum",
-  "file": "yum.webp",
-  "name": "おいしい"
- },
- {
-  "id": "smile",
-  "file": "smile.webp",
-  "name": "にこにこ"
- },
- {
-  "id": "good",
-  "file": "good.webp",
-  "name": "いいね"
- },
- {
-  "id": "saiko",
-  "file": "saiko.webp",
-  "name": "最高！"
- },
- {
-  "id": "kawaii",
-  "file": "kawaii.webp",
-  "name": "かわいい"
- },
- {
-  "id": "again",
-  "file": "again.webp",
-  "name": "また行こ！"
- },
- {
-  "id": "thanks",
-  "file": "thanks.webp",
-  "name": "ありがと"
- },
- {
-  "id": "love",
-  "file": "love.webp",
-  "name": "LOVE"
- },
- {
-  "id": "100",
-  "file": "100.webp",
-  "name": "100点"
- },
- {
-  "id": "crown",
-  "file": "crown.webp",
-  "name": "王冠"
- },
- {
-  "id": "star",
-  "file": "star.webp",
-  "name": "星"
- },
- {
-  "id": "sparkle",
-  "file": "sparkle.webp",
-  "name": "キラキラ"
- },
- {
-  "id": "lion",
-  "file": "lion.webp",
-  "name": "しし"
+  "id": "rabbit",
+  "file": "rabbit.webp",
+  "name": "うさぎ"
  },
  {
   "id": "flower",
   "file": "flower.webp",
-  "name": "お花"
+  "name": "おはな"
+ },
+ {
+  "id": "sleepy",
+  "file": "sleepy.webp",
+  "name": "すやすや"
+ },
+ {
+  "id": "cat",
+  "file": "cat.webp",
+  "name": "ねこ"
+ },
+ {
+  "id": "bang",
+  "file": "bang.webp",
+  "name": "！"
+ },
+ {
+  "id": "what",
+  "file": "what.webp",
+  "name": "？"
+ },
+ {
+  "id": "choco",
+  "file": "choco.webp",
+  "name": "チョコハート"
+ },
+ {
+  "id": "love",
+  "file": "choco.webp",
+  "name": "love",
+  "hidden": true
+ },
+ {
+  "id": "sparkle",
+  "file": "star.webp",
+  "name": "sparkle",
+  "hidden": true
+ },
+ {
+  "id": "smile",
+  "file": "bear.webp",
+  "name": "smile",
+  "hidden": true
  },
  {
   "id": "ribbon",
-  "file": "ribbon.webp",
-  "name": "リボン"
+  "file": "heart.webp",
+  "name": "ribbon",
+  "hidden": true
  },
  {
   "id": "onsen",
-  "file": "onsen.webp",
-  "name": "温泉"
+  "file": "sleepy.webp",
+  "name": "onsen",
+  "hidden": true
+ },
+ {
+  "id": "lol",
+  "file": "bear.webp",
+  "name": "lol",
+  "hidden": true
+ },
+ {
+  "id": "moved",
+  "file": "sleepy.webp",
+  "name": "moved",
+  "hidden": true
+ },
+ {
+  "id": "wow",
+  "file": "bang.webp",
+  "name": "wow",
+  "hidden": true
+ },
+ {
+  "id": "yum",
+  "file": "cat.webp",
+  "name": "yum",
+  "hidden": true
+ },
+ {
+  "id": "good",
+  "file": "bear.webp",
+  "name": "good",
+  "hidden": true
+ },
+ {
+  "id": "saiko",
+  "file": "bang.webp",
+  "name": "saiko",
+  "hidden": true
+ },
+ {
+  "id": "kawaii",
+  "file": "heart.webp",
+  "name": "kawaii",
+  "hidden": true
+ },
+ {
+  "id": "again",
+  "file": "rabbit.webp",
+  "name": "again",
+  "hidden": true
+ },
+ {
+  "id": "thanks",
+  "file": "choco.webp",
+  "name": "thanks",
+  "hidden": true
+ },
+ {
+  "id": "100",
+  "file": "bang.webp",
+  "name": "100",
+  "hidden": true
+ },
+ {
+  "id": "crown",
+  "file": "star.webp",
+  "name": "crown",
+  "hidden": true
+ },
+ {
+  "id": "lion",
+  "file": "bear.webp",
+  "name": "lion",
+  "hidden": true
  }
 ]
