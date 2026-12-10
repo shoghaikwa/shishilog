@@ -687,3 +687,18 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .upc .upyes .btn,.upc .upyes .btn.pri{flex:1 1 0;min-width:0}
 .upc #up2{margin-top:14px}
 .upc .upyes[hidden],.upc #up2[hidden]{display:none}
+.sh .vacts.draft{display:flex;gap:10px}
+.sh .vacts.draft .btn{flex:1 1 0;min-width:0}
+.sh .vacts.draft .btn.pri{flex:1.7 1 0;display:flex;flex-direction:column;justify-content:center;line-height:1.15}
+.sh .vacts.draft .btn.pri small{font-size:.72rem;opacity:.85;font-weight:500}
+/* activity: everything (close button included) fits on one screen; only the list scrolls */
+#dlg>.sh:has(>.acts){display:flex;flex-direction:column;overflow:hidden}
+.acts{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.acts>*{flex:none}
+.acts ul.alist,.acts .alist{flex:0 1 auto;min-height:130px;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.acts .lmenu button{padding-top:10px;padding-bottom:10px}
+.acts .lclose{margin-top:12px}
+#dlg>.sh:has(>.acts)::before{align-self:center}
+.sh .vacts.draft{justify-content:stretch;width:100%}
+.sh .vacts.draft .btn{flex:1 1 0!important;max-width:none!important;width:auto!important;white-space:nowrap;min-height:54px}
+.sh .vacts.draft .btn.pri{flex:1.8 1 0!important}
