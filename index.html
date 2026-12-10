@@ -366,7 +366,9 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .act .tx .new{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e0353c;margin-left:6px;vertical-align:middle}
 .act .th{flex:none;width:64px;height:48px;border-radius:10px;object-fit:cover;background:var(--soft)}
 .act .empty{text-align:center;color:var(--mute);padding:28px 0;font-size:14px}
-.act .opt{display:block;margin:10px auto 0;font-size:13px}
+.act .opt{display:block;margin:10px auto 0;font-size:13px;height:auto;min-height:44px;line-height:1.3;padding:10px 18px}
+.act li .adel{flex:none;width:32px;height:32px;margin-left:-4px;border:0;border-radius:50%;background:rgb(255 255 255/.1);color:#cfcac2;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.act li .adel:active{background:rgb(255 255 255/.25)}
 .nameIn{display:block;width:100%;margin:10px 0 4px;font-size:17px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:28px;padding:24px}
 .login[hidden]{display:none}
@@ -1282,10 +1284,10 @@ function showActs(keep){
   ${acts.length?`<ul>${acts.map(a=>{const p=photos.find(x=>String(x.id)===(a.photo_ids||[])[0]);const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}</span>
-    ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}</li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
+    ${p?`<img class="th" src="${esc(thumbOf(p)||srcOf(p))}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す">×</button></li>`}).join('')}</ul>`:'<p class="empty">まだアクティビティはありません。<br>写真を追加したり、書き込んだりすると、ここに表示されます。</p>'}
   ${canBadge?'<button type="button" class="btn opt" data-a="badgeOn">ホーム画面のアイコンに件数を表示する</button>':''}
   <button type="button" class="btn opt snd" data-a="sound" aria-pressed="${soundOn()}">写真を追加したときのシャッター音：${soundOn()?'オン':'オフ'}</button>
-  <div class="row"><button class="btn" data-a="close">閉じる</button></div></div>`;
+  <div class="row" style="margin-top:16px"><button class="btn" data-a="close">閉じる</button></div></div>`;
   if(acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();
 }
 function askName(then){
@@ -1295,6 +1297,9 @@ function askName(then){
   <div class="row"><button class="btn pri" data-a="saveName">決定</button></div></div>`;
   askName.then=then;if(!dlg.open)dlg.showModal();
 }
+sheet.addEventListener('click',async e=>{const x=e.target.closest('[data-del-act]');if(!x)return;e.stopPropagation();const id=x.dataset.delAct,li=x.closest('li');
+  try{const {error}=await sb.from('activity').delete().eq('id',id);if(error)throw error;acts=acts.filter(a=>String(a.id)!==id);li.remove();if(!acts.length)showActs(true);updBadge()}
+  catch(err){console.error(err);toast('消せませんでした。もう一度お試しください',3000)}},true);
 sheet.addEventListener('click',e=>{const n=e.target.closest('[data-nm]');if(n){$('#nmIn').value=n.dataset.nm;sheet.querySelector('[data-a=saveName]').click()}});
 sheet.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;dlg.close();setTagF(b.dataset.pick)});
 sheet.addEventListener('click',async e=>{
@@ -1532,7 +1537,7 @@ sheet.addEventListener('click',async e=>{
 });
 function startActs(){
   $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();
-  sb.channel('activity-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
+  sb.channel('activity-live').on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
   if(!myName)setTimeout(()=>{if(!dlg.open)askName(null)},900);
