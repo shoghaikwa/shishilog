@@ -1241,3 +1241,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #roomPet.bleft .roomBubble::after{left:30px;margin-left:0}
 #roomPet.bright .roomBubble{left:auto;right:2px;transform:none}
 #roomPet.bright .roomBubble::after{left:auto;right:30px;margin-left:0}
+
+/* v40: bubble tail follows the fitted position (JS sets --tail in px) */
+#room .roomBubble::after{left:var(--tail,50%);margin-left:0}
