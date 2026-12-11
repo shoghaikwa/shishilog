@@ -1272,3 +1272,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .roomWin .winSeason i:nth-child(3){left:55%;animation-delay:4s}
 .roomWin .winSeason i:nth-child(4){left:74%;animation-delay:1.2s;animation-duration:6.6s}
 .roomWin .winSeason i:nth-child(5){left:90%;animation-delay:3.1s}
+
+/* v43: build tag lives in the activity screen header */
+.verline{font-size:8px;font-weight:700;color:inherit;opacity:.45;letter-spacing:.03em}
