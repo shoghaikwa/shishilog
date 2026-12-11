@@ -897,9 +897,8 @@ header .logo{height:auto;width:min(168px,37vw)}
 @media (prefers-reduced-motion:reduce){.grow{animation:none}.gthumb .new{animation:none}}
 
 /* ---- 2026-12-11 redesign v8: words never split; labels stay on one line ---- */
-.gmeta{display:flex;flex-wrap:wrap;align-items:baseline}
+.gmeta{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}
 .gmeta span{white-space:nowrap}
-.gmeta span:not(:last-child)::after{content:"・";margin:0 5px;color:#c8a878}
 .giftrows{display:flex;flex-direction:column}
 .giftrows>.grow{flex:none}
 .giftrows>.grow:first-child{margin-top:auto}
