@@ -1298,3 +1298,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v49: the letters sheet column never trades height with the send button — only the gift list flexes */
 .lbox>*{flex:none}
+
+/* v50: letters — cards always start at the top of the gift list, and the send button frame is pinned to its natural height */
+.giftrows>.grow:first-child{margin-top:0}
+.giftrows>.grow:last-child{margin-bottom:0}
+.lbox .lsendbtn{flex:none;height:105px}
