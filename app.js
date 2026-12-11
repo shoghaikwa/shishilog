@@ -1,5 +1,6 @@
 {
 const $=s=>document.querySelector(s);
+window.__marks=[];setTimeout(()=>{try{const res=performance.getEntriesByType('resource').find(e=>e.name.includes('app.js'));const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:#111;color:#0f0;font:11px monospace;padding:6px;border-radius:8px;white-space:pre-wrap';const rm=document.querySelector('#room');d.textContent='MARKS '+window.__marks.join(',')+' | js='+(res?res.name.split('v=')[1]:'?')+' rs='+window.__rs+' err='+window.__rsErr+' roomEl='+!!rm+' hidden='+(rm?rm.hidden:'-');document.body.appendChild(d)}catch(e){}},6000);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
 const MAXLEN=14;
@@ -1464,6 +1465,7 @@ async function start(){
   },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
 }
 
+window.__marks.push('A');
 /* ---------- screen history: 閉じる / やめる always go back to the screen (and scroll spot) you came from ---------- */
 const NAV={cur:null,stack:[],raw:false};
 const VIEWK=new Set(['showView','showNote','showPos','showDate','showStk','showOrder','showAsk','showMenu']);
@@ -1500,6 +1502,7 @@ showTrash=navWrap('showTrash',showTrash);showAsk=navWrap('showAsk',showAsk);show
 showPos=navWrap('showPos',showPos);showNote=navWrap('showNote',showNote);showActs=navWrap('showActs',showActs);showGuide=navWrap('showGuide',showGuide);
 showSend=navWrap('showSend',showSend);showLetter=navWrap('showLetter',showLetter);showBox=navWrap('showBox',showBox);showStk=navWrap('showStk',showStk);
 confirmUpload=navWrap('confirmUpload',confirmUpload);askName=navWrap('askName',askName);
+window.__marks.push('B');
 /* after adding to the album: bring the new photo into view */
 let focusId=null;
 function focusPhoto(id){focusId=String(id);if(month!=='all'){month='all';lastKey=''}render();tryFocus()}
@@ -1509,6 +1512,7 @@ function tryFocus(){if(!focusId)return;const el=$('#main').querySelector(`.cheki
   el.classList.add('flash');setTimeout(()=>{const e=$('#main').querySelector(`.cheki[data-id="${CSS.escape(id)}"]`);if(e)e.classList.remove('flash')},1800)}
 render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 }
+window.__marks.push('C');
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
 const ROOM_POSES={idle:'shishi-cheki',walk:'shishi-camera',sleep:'shishi-sleep',eat:'shishi-onigiri',jump:'shishi-jump',love:'shishi-love',shy:'shishi-shy',laugh:'shishi-laugh'};
 const rp=a=>a[Math.floor(Math.random()*a.length)];
@@ -1553,5 +1557,4 @@ function roomStart(){window.__rs='called';let r=$('#room');
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};setTimeout(loop,1400);
   r.addEventListener('click',()=>{if(roomBusy||dlg.open)return;roomBusy=true;roomPose('jump');roomHearts();roomSay(rp(['えへへ','なでなで ありがとう','うれしい！']));setTimeout(()=>{roomBusy=false;roomPose('idle')},1700)})}
 
-/* temporary boot probe (removed after diagnosis) */
-setTimeout(()=>{try{const res=performance.getEntriesByType('resource').find(e=>e.name.includes('app.js'));const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:#111;color:#0f0;font:11px monospace;padding:6px;border-radius:8px;white-space:pre-wrap';const rm=$('#room');d.textContent='PROBE js='+(res?res.name.split('v=')[1]:'?')+' rs='+window.__rs+' err='+window.__rsErr+' roomEl='+!!rm+' hidden='+(rm?rm.hidden:'-');document.body.appendChild(d)}catch(e){}},4000);
+window.__marks.push('E');
