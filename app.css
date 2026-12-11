@@ -898,7 +898,8 @@ header .logo{height:auto;width:min(168px,37vw)}
 
 /* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
 #dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
-.lbox{display:flex;flex-direction:column;height:100%;min-height:0;gap:12px}
+#dlg>.sh:has(>.lbox){display:flex;flex-direction:column}
+.lbox{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:12px}
 .lbox>*{flex:none}
 .lbox .btabs{margin:0}
 .lbox .lhint{margin:0}
