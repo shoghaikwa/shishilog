@@ -979,7 +979,7 @@ async function loadActs(){
   catch(e){console.error(e);return}
   if(!seenAt()&&acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);
   updBadge();if(dlg.open&&sheet.querySelector('.acts'))showActs(true);
-  loadRx();
+  loadRx();try{roomActs()}catch(e){}
 }
 const unread=()=>{const s=seenAt();return acts.filter(a=>a.kind!=='reaction'&&a.actor!==myName&&(!s||a.created_at>s)).length};
 function updBadge(){
@@ -1428,7 +1428,7 @@ sheet.addEventListener('click',async e=>{
   else if(k==='save'){await save({stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))},stDraft.length?'シールを貼りました':'シールをはがしました')}
 });
 function startActs(){
-  $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();
+  $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();try{roomStart()}catch(e){console.error(e)}
   sb.channel('activity-live').on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
