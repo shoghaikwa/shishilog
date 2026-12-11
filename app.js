@@ -973,12 +973,12 @@ async function loadActs(){
   updBadge();if(dlg.open&&sheet.querySelector('.acts'))showActs(true);
   loadRx();
 }
-const unread=()=>{const s=seenAt();return acts.filter(a=>a.actor!==myName&&(!s||a.created_at>s)).length};
+const unread=()=>{const s=seenAt();return acts.filter(a=>a.kind!=='reaction'&&a.actor!==myName&&(!s||a.created_at>s)).length};
 function updBadge(){
   const n=unread(),b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':n;
   /* the home-screen icon only counts what came in before the last 6:00 a.m., so news arrives once a day in the morning */
   const cut=new Date();if(cut.getHours()<6)cut.setDate(cut.getDate()-1);cut.setHours(6,0,0,0);
-  const sn=seenAt(),bn=acts.filter(a=>a.actor!==myName&&(!sn||a.created_at>sn)&&new Date(a.created_at)<=cut).length;
+  const sn=seenAt(),bn=acts.filter(a=>a.kind!=='reaction'&&a.actor!==myName&&(!sn||a.created_at>sn)&&new Date(a.created_at)<=cut).length;
   try{if(navigator.setAppBadge){bn?navigator.setAppBadge(bn):navigator.clearAppBadge()}}catch(e){}
   clearTimeout(updBadge.t);const nx=new Date(cut);nx.setDate(nx.getDate()+1);updBadge.t=setTimeout(updBadge,Math.min(nx-Date.now()+1000,2**31-1));
 }
@@ -1029,11 +1029,12 @@ function actLine(a){
 }
 function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
+  const list=acts.filter(a=>a.kind!=='reaction'); /* reactions never notify: not in the feed, not in the badge */
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
   sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと</p></div>
   <div class="mecard"><span class="av">${esc([...(myName||'?')][0])}</span><span class="mn"><small>あなた</small><b>${esc(myName||'未設定')}</b></span><button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></div>
-  <div class="lsec"><b>最近</b>${acts.length>1?'<button type="button" class="delall" data-del-all>すべて消す</button>':''}</div>
-  ${acts.length?`<ul class="alist">${acts.map(a=>{const ps=(a.photo_ids||[]).map(id=>photos.find(x=>String(x.id)===String(id))).filter(Boolean),p=ps[0];const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);const multi=ps.length>1;
+  <div class="lsec"><b>最近</b>${list.length>1?'<button type="button" class="delall" data-del-all>すべて消す</button>':''}</div>
+  ${list.length?`<ul class="alist">${list.map(a=>{const ps=(a.photo_ids||[]).map(id=>photos.find(x=>String(x.id)===String(id))).filter(Boolean),p=ps[0];const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);const multi=ps.length>1;
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}${multi?`<span class="strip">${ps.slice(0,5).map(q=>`<img data-op="${esc(String(q.id))}" data-tiny="${esc(String(q.id))}" src="${tinyC[q.id]||blank}" alt="${esc(md(q.date))}の写真">`).join('')}${ps.length>5?`<em>+${ps.length-5}</em>`:''}</span>`:p&&a.kind==='add'?`<small class="pd">${esc(md(p.date))}の写真</small>`:''}</span>
     ${p&&!multi?(a.kind==='reaction'?`<img class="th rxth" src="stickers/${esc(a.memo)}.webp" alt="">`:`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`):''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('')}</ul>`:'<div class="alist aempty"><img src="mascot.webp" alt="" style="height:92px;width:auto"><svg viewBox="0 0 24 24" width="28" height="28" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><p>まだアクティビティはありません。<br>写真の追加や書き込みが、ここに表示されます。</p></div>'}
