@@ -1077,3 +1077,10 @@ button.rxchip{font:inherit;cursor:pointer}
 
 /* ---- 2026-12-11 v31: viewer — pull the strip 12px closer to the tool row from above; the tools are anchored from the sheet bottom and do not move ---- */
 #dlg>.sh:has(>.vtools) .vtools{margin-top:-12px}
+
+/* ---- 2026-12-11 v32: album viewer — tap the cheki to see the back of the film (view only) ---- */
+.vback{position:absolute;inset:0;z-index:7;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;border-radius:inherit;overflow:hidden;pointer-events:none}
+.vback img{width:100%;height:100%;object-fit:cover;display:block}
+#dlg>.sh:has(>.vtools)>.cheki>*{transition:opacity .3s ease}
+#dlg>.sh:has(>.vtools)>.cheki.flipped>:not(.vback){opacity:0}
+#dlg>.sh:has(>.vtools)>.cheki.flipped .vback{opacity:1;visibility:visible}
