@@ -1084,3 +1084,7 @@ button.rxchip{font:inherit;cursor:pointer}
 #dlg>.sh:has(>.vtools)>.cheki>*{transition:opacity .3s ease}
 #dlg>.sh:has(>.vtools)>.cheki.flipped>:not(.vback){opacity:0}
 #dlg>.sh:has(>.vtools)>.cheki.flipped .vback{opacity:1;visibility:visible}
+
+/* ---- 2026-12-11 v33: guide text — lines share one left edge, the block itself stays centred ---- */
+.guide .gd{text-align:left;width:fit-content;max-width:min(29em,100%);margin-inline:auto}
+.guide .gl{width:100%;max-width:none;min-width:0}
