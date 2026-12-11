@@ -1292,3 +1292,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #dlg>.sh:has(>.vtools)>.cheki.turning{transform-style:preserve-3d;will-change:transform}
 #dlg>.sh:has(>.vtools)>.cheki.turning>:not(.vback){opacity:1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #dlg>.sh:has(>.vtools)>.cheki.turning .vback{visibility:visible;transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+/* v48: a zoomed viewer cheki floats above the sheet tools */
+#dlg>.sh:has(>.vtools)>.cheki.zoomed{z-index:40}

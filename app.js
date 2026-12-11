@@ -1,6 +1,6 @@
 {
-const BUILD='202612111815';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='3.9';
+const BUILD='202612111819';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='4.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -548,7 +548,7 @@ function stepPhoto(d,card){
   return true;
 }
 {let sx=0,sy=0,card=null,dir=0;
-sheet.addEventListener('touchstart',e=>{card=null;if(!inView()||e.touches.length!==1)return;const c=e.target.closest('#sheet > .cheki');if(!c)return;card=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dir=0;c.style.transition='none'},{passive:true});
+sheet.addEventListener('touchstart',e=>{card=null;if(!inView()||e.touches.length!==1)return;const c=e.target.closest('#sheet > .cheki');if(!c||(c.dataset.zs&&+c.dataset.zs>1.02))return;card=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dir=0;c.style.transition='none'},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(!card)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
   if(!dir){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;dir=Math.abs(dx)>Math.abs(dy)*1.2?1:-1}
   if(dir!==1){card=null;return}
@@ -560,8 +560,20 @@ sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',e=>{
 {let tx=0,ty=0,tMoved=false;
 sheet.addEventListener('touchstart',e=>{if(!inView())return;if(!e.target.closest('#sheet > .cheki'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;tMoved=false},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-tx)>10||Math.abs(e.touches[0].clientY-ty)>10)tMoved=true},{passive:true});
-function flipViewer(c){if(c.dataset.turning)return;c.dataset.turning='1';c.classList.add('turning');const toBack=!c.classList.contains('flipped');c.classList.toggle('flipped',toBack);const a=c.animate([{transform:'rotateY('+(toBack?0:180)+'deg)'},{transform:'rotateY('+(toBack?180:0)+'deg)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});a.onfinish=()=>{a.cancel();c.classList.remove('turning');delete c.dataset.turning}}
-sheet.addEventListener('click',e=>{if(!inView()||tMoved)return;const c=e.target.closest('#sheet > .cheki');if(!c||!c.querySelector('.vback'))return;flipViewer(c)});
+function applyZoom(c){const s=+(c.dataset.zs||1),x=+(c.dataset.zx||0),y=+(c.dataset.zy||0),f=c.classList.contains('flipped');c.style.transform=(s>1.001||x||y)?'translate('+x+'px,'+y+'px) scale('+s+')'+(f?' rotateY(180deg)':''):(f?'rotateY(180deg)':'');c.classList.toggle('zoomed',s>1.02)}
+function resetZoom(c){if(!c.dataset.zs)return;c.style.transition='transform .25s';c.dataset.zs='1';c.dataset.zx='0';c.dataset.zy='0';applyZoom(c);setTimeout(()=>{c.style.transition=''},280)}
+let zg=null;
+sheet.addEventListener('gesturestart',e=>{if(inView())e.preventDefault()});
+sheet.addEventListener('touchstart',e=>{if(!inView())return;const c=e.target.closest('#sheet > .cheki');if(!c||!c.querySelector('.vback'))return;
+  if(e.touches.length===2){const t0=e.touches[0],t1=e.touches[1],r=c.getBoundingClientRect(),s0=+(c.dataset.zs||1),x0=+(c.dataset.zx||0),y0=+(c.dataset.zy||0);zg={c,d0:Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY)||1,s0,x0,y0,mx0:(t0.clientX+t1.clientX)/2,my0:(t0.clientY+t1.clientY)/2,cx:r.left+r.width/2-x0,cy:r.top+r.height/2-y0};tMoved=true}
+  else if(e.touches.length===1&&+(c.dataset.zs||1)>1.02)zg={c,pan:true,lx:e.touches[0].clientX,ly:e.touches[0].clientY}},{passive:true});
+sheet.addEventListener('touchmove',e=>{if(!zg)return;const c=zg.c;
+  if(zg.pan){const t=e.touches[0];if(!t)return;const dx=t.clientX-zg.lx,dy=t.clientY-zg.ly;zg.lx=t.clientX;zg.ly=t.clientY;const s=+(c.dataset.zs||1),mx=(s-1)*c.offsetWidth/2+50,my=(s-1)*c.offsetHeight/2+50;c.dataset.zx=Math.max(-mx,Math.min(mx,+(c.dataset.zx||0)+dx));c.dataset.zy=Math.max(-my,Math.min(my,+(c.dataset.zy||0)+dy));applyZoom(c);e.preventDefault();return}
+  if(e.touches.length!==2)return;const t0=e.touches[0],t1=e.touches[1],d=Math.hypot(t1.clientX-t0.clientX,t1.clientY-t0.clientY),mx=(t0.clientX+t1.clientX)/2,my=(t0.clientY+t1.clientY)/2,s=Math.max(1,Math.min(3.2,zg.s0*d/zg.d0)),px=(zg.mx0-zg.cx-zg.x0)/zg.s0,py=(zg.my0-zg.cy-zg.y0)/zg.s0,mxx=(s-1)*c.offsetWidth/2+50,myy=(s-1)*c.offsetHeight/2+50;c.dataset.zs=s;c.dataset.zx=Math.max(-mxx,Math.min(mxx,mx-zg.cx-px*s));c.dataset.zy=Math.max(-myy,Math.min(myy,my-zg.cy-py*s));applyZoom(c);e.preventDefault()},{passive:false});
+const zend=()=>{if(!zg)return;const c=zg.c;zg=null;if(+(c.dataset.zs||1)<=1.05)resetZoom(c)};
+sheet.addEventListener('touchend',zend);sheet.addEventListener('touchcancel',zend);
+function flipViewer(c){if(c.dataset.turning)return;c.dataset.turning='1';c.classList.add('turning');const toBack=!c.classList.contains('flipped');c.classList.toggle('flipped',toBack);const a=c.animate([{transform:'rotateY('+(toBack?0:180)+'deg)'},{transform:'rotateY('+(toBack?180:0)+'deg)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});a.onfinish=()=>{a.cancel();c.classList.remove('turning');applyZoom(c);delete c.dataset.turning}}
+sheet.addEventListener('click',e=>{if(!inView()||tMoved)return;const c=e.target.closest('#sheet > .cheki');if(!c||!c.querySelector('.vback'))return;if(+(c.dataset.zs||1)>1.02){resetZoom(c);return}flipViewer(c)});
 }
 document.addEventListener('keydown',e=>{if(!inView()||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowRight')stepPhoto(1);else if(e.key==='ArrowLeft')stepPhoto(-1)});
 }
