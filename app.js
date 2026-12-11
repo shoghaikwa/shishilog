@@ -1,6 +1,6 @@
 {
-const BUILD='202612112150';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.3';
+const BUILD='202612112152';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='5.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -30,7 +30,7 @@ const idbReady=new Promise(res=>{
   try{const r=indexedDB.open('shishi-thumbs',1);
     r.onupgradeneeded=()=>r.result.createObjectStore('t');
     r.onerror=()=>res();
-    r.onsuccess=()=>{idb=r.result;try{const q=idb.transaction('t').objectStore('t').openCursor();
+    r.onsuccess=()=>{idb=r.result;res();try{const q=idb.transaction('t').objectStore('t').openCursor();
       q.onsuccess=()=>{const c=q.result;if(c){if(c.value instanceof Blob)local.set(c.key,URL.createObjectURL(c.value));c.continue()}else res()};q.onerror=()=>res()}catch(e){res()}};
   }catch(e){res()}
   setTimeout(res,1500);
@@ -83,7 +83,7 @@ const sbDb={collection:()=>({
       try{
         const {data,error}=await sb.from('photos').select('*').order('date').order('at');
         if(error)throw error;
-        const rows=data||[];try{localStorage.setItem('shishi-rows',JSON.stringify(rows))}catch(e){}
+        const rows=data||[];const rjs=JSON.stringify(rows);if(rjs!==reloadFn._rjs){reloadFn._rjs=rjs;try{localStorage.setItem('shishi-rows',rjs)}catch(e){}}
         await ensureUrls(rows.flatMap(r=>[r.path,r.thumb,r.memo_img]));
         next({docs:rows.map(r=>({id:r.id,data:()=>fromRow(r)})),metadata:{fromCache:false}});
       }catch(e){console.error(e);if(!reloadFn.cached){reloadFn.cached=true;try{const c=JSON.parse(localStorage.getItem('shishi-rows')||'null');if(c&&c.length)next({docs:c.map(r=>({id:r.id,data:()=>fromRow(r)})),metadata:{fromCache:true}})}catch(x){}}fail&&fail(e)}
@@ -423,7 +423,7 @@ async function flushQueue(){
   if(ids.length){await loadQueue();toast(`待機中だった${ids.length}枚を追加しました`,3500);logAct('add',ids,'')}
 }
 addEventListener('online',()=>setTimeout(flushQueue,1500));
-setInterval(flushQueue,30e3);
+setInterval(()=>{if(!document.hidden)flushQueue()},30e3);
 async function uploadOne(blob,small,meta){
   const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
   const ad=await db.collection('photos').add({...meta,asset:up.id,url:up.url,thumb:th});
@@ -1015,12 +1015,13 @@ function updBadge(){
 /* ---------- reactions: a Shishimaru stamp pressed on a photo, no editing, no words needed ---------- */
 const RX=[['rx-love','すき'],['rx-good','いいね'],['rx-laugh','わらった'],['rx-melo','メロメロ'],['rx-wow','すごい'],['rx-thanks','ありがとう'],['rx-waku','わくわく'],['rx-otsu','おつかれさま']];
 const rxLabel=id=>(RX.find(r=>r[0]===id)||[])[1]||'リアクション';
-let reacts=[],rxOpen=false,rxTarget=null;
+let reacts=[],rxOpen=false,rxTarget=null,rxMap=new Map();
+const buildRxMap=()=>{rxMap=new Map();for(const r of reacts){for(const pid of (r.photo_ids||[]).map(String)){let a=rxMap.get(pid);if(!a){a=[];rxMap.set(pid,a)}if(!a.some(x=>x.actor===r.actor))a.push(r)}}};
 async function loadRx(){
-  try{const {data,error}=await sb.from('activity').select('*').eq('kind','reaction').order('created_at',{ascending:false}).limit(300);if(error)throw error;reacts=data||[]}catch(e){console.error(e);return}
+  try{const {data,error}=await sb.from('activity').select('*').eq('kind','reaction').order('created_at',{ascending:false}).limit(3000);if(error)throw error;reacts=data||[];buildRxMap()}catch(e){console.error(e);return}
   patchRxBadges();if(dlg.open&&cur&&sheet.querySelector('#rxbar'))renderRxBar();
 }
-const rxFor=id=>{const m=new Map();for(const r of reacts){if((r.photo_ids||[]).map(String).includes(String(id))&&!m.has(r.actor))m.set(r.actor,r)}return[...m.values()]};
+const rxFor=id=>rxMap.get(String(id))||[];
 const rxBadge=p=>{const rs=rxFor(p.id);return rs.length?`<span class="rxbd">${rs.slice(0,2).map(r=>`<img src="stickers/${esc(r.memo)}.webp" alt="">`).join('')}</span>`:''};
 function patchRxBadges(){for(const el of document.querySelectorAll('#main .cheki[data-id]')){const b=el.querySelector('.rxbd'),rs=rxFor(el.dataset.id);
   if(!rs.length){if(b)b.remove();continue}
@@ -1041,7 +1042,7 @@ async function toggleRx(stamp){
       const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(rxTarget)],memo:stamp}).select();if(error)throw error;
       if(data&&data[0])reacts.unshift(data[0]);
     }
-    rxOpen=false;renderRxBar();patchRxBadges();loadActs();
+    buildRxMap();rxOpen=false;renderRxBar();patchRxBadges();loadActs();
   }catch(e){console.error(e);toast('リアクションできませんでした',2600)}
 }
 sheet.addEventListener('click',e=>{
@@ -1090,7 +1091,7 @@ function showActs(keep){
   if(acts.length&&!keep)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();fillTiny();
 }
 /* tiny previews for the activity list: drawn once from the album thumbnail, kept on the phone */
-let tinyC={};try{tinyC=JSON.parse(localStorage.getItem('shishi-tiny')||'{}')}catch(e){}
+let tinyC={};try{localStorage.removeItem('shishi-tiny')}catch(e){}
 let tinyBusy=false;
 async function fillTiny(){
   if(tinyBusy)return;tinyBusy=true;
@@ -1103,7 +1104,7 @@ async function fillTiny(){
       for(const e of sheet.querySelectorAll(`img[data-tiny="${CSS.escape(id)}"]`))e.src=tinyC[id];
       await new Promise(r=>setTimeout(r,30))}catch(e){el.src=url}}
     const keep=new Set(photos.map(p=>String(p.id)));for(const k in tinyC)if(!keep.has(k))delete tinyC[k];
-    try{localStorage.setItem('shishi-tiny',JSON.stringify(tinyC))}catch(e){}
+    
   }finally{tinyBusy=false}
 }
 /* first-time guide: a few cards explaining the album, shown once per phone and again from the bell */
@@ -1579,7 +1580,7 @@ function roomWall(){roomDecor();const w=$('#roomWall');if(!w)return;const tds=ph
 let roomLast='';
 const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ'],phone:['お電話 ありがとうございます','はい、しし丸郵便局です'],till:['お会計 します','レジ 打ちます'],stack:['小包 積みます','たかく 積めた！'],salute:['敬礼！','本日も 安全に 配達'],yawn:['ふあぁ…','ねむい…'],stretch:['のび〜','朝の 体操中'],eat:['いただきます','おにぎり おいしい','ごはんの 時間'],bento:['お昼ごはん中','お弁当 おいしい','いただきます']};
 function roomPick(pool){let tot=0;pool.forEach(x=>tot+=x[1]);let k='',tries=0;do{let v=Math.random()*tot;k=pool[0][0];for(const x of pool){if((v-=x[1])<=0){k=x[0];break}}}while(k===roomLast&&++tries<3);roomLast=k;return k}
-function roomAct(){roomSky();roomWall();if(roomBusy||document.hidden||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5;
+function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5;
   const act=(k,ms)=>{roomPose(k);const L=ROOM_LINES[k];if(L)roomSay(rp(L),ms)};
   const goC=(dur,pose)=>{roomGo(12+(Math.random()+Math.random())/2*62,dur,pose)};
   if(night){const k=roomPick([['sleep',46],['tea',10],['write',9],['sort',7],['walk',7],['idle',9],['yawn',6],['phone',2]]);
@@ -1616,7 +1617,7 @@ function roomStart(){let r=$('#room');
   if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸郵便局');r.innerHTML='<div class="roomWin"><i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><i class="winRain"></i><span class="winSeason"><i></i><i></i><i></i><i></i><i></i></span></div><div class="roomWall" id="roomWall"></div><div id="roomDecor"></div><div class="roomCounter"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/pm-idle.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   try{roomSky();roomWall();roomWeather()}catch(e){}
-  Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});
+  const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
   const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};setTimeout(loop,1400);
