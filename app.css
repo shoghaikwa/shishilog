@@ -1170,3 +1170,19 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .rd.snowman{right:86px;bottom:22px;width:30px;height:42px}
 #room .rd.snowman::before{content:'';position:absolute;left:50%;bottom:0;width:30px;height:25px;margin-left:-15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.15)}
 #room .rd.snowman::after{content:'';position:absolute;left:50%;bottom:21px;width:20px;height:19px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.15)}
+
+/* v37: snow only when it is really snowing — white ground and falling snow */
+#room.snowing .roomGround{background:linear-gradient(180deg,#ffffff,#d9e9f4)}
+#room .rd.snowfall{inset:0;z-index:2}
+#room .rd.snowfall i{position:absolute;top:-6px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.95;animation:roomfall 5.5s linear infinite}
+#room .rd.snowfall i:nth-child(1){left:8%;animation-delay:0s}
+#room .rd.snowfall i:nth-child(2){left:19%;animation-delay:1.6s;animation-duration:6.4s}
+#room .rd.snowfall i:nth-child(3){left:31%;animation-delay:3.1s}
+#room .rd.snowfall i:nth-child(4){left:43%;animation-delay:.8s;animation-duration:6.1s}
+#room .rd.snowfall i:nth-child(5){left:54%;animation-delay:2.4s}
+#room .rd.snowfall i:nth-child(6){left:63%;animation-delay:4.2s;animation-duration:5.2s}
+#room .rd.snowfall i:nth-child(7){left:72%;animation-delay:1.1s}
+#room .rd.snowfall i:nth-child(8){left:81%;animation-delay:3.7s;animation-duration:6.3s}
+#room .rd.snowfall i:nth-child(9){left:89%;animation-delay:.4s}
+#room .rd.snowfall i:nth-child(10){left:96%;animation-delay:2.9s;animation-duration:5.8s}
+@keyframes roomfall{to{transform:translateY(172px)}}

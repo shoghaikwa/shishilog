@@ -1519,9 +1519,12 @@ function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++)
 function roomSky(){const h=new Date().getHours(),r=$('#room');if(!r||h===roomSkyH)return;roomSkyH=h;r.classList.toggle('evening',h>=16&&h<19);r.classList.toggle('night',h>=19||h<5)}
 const ROOM_ITEMS=[[10,'お花畑','flowers'],[25,'木','tree'],[40,'ベンチ','bench'],[55,'ランプ','lamp'],[70,'柵','fence'],[85,'きのこ','mushroom'],[100,'ピクニックシート','blanket'],[120,'テント','tent'],[150,'望遠鏡','telescope'],[200,'池','pond'],[250,'鳥の巣箱','birdhouse']];
 let roomDecorKey='';
-function roomDecor(){const w=$('#roomDecor');if(!w)return;const n=photos.length,winter=new Date().getMonth()===11||new Date().getMonth()===0;const key=n+'|'+(winter?'w':'');if(key===roomDecorKey)return;roomDecorKey=key;
+let roomSnow=false;
+function roomWeather(){try{const c=JSON.parse(localStorage.getItem('shishi-room-wx')||'null');if(c&&Date.now()-c.t<6*36e5){roomSnow=c.s;roomDecorKey='';roomDecor();return}}catch(e){}
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.668&longitude=139.543&current=weather_code&daily=weather_code&timezone=Asia%2FTokyo&forecast_days=1').then(r=>r.json()).then(j=>{const snow=x=>[71,73,75,77,85,86].includes(x);const s=snow(j&&j.current&&j.current.weather_code)||((j&&j.daily&&j.daily.weather_code)||[]).some(snow);roomSnow=s;try{localStorage.setItem('shishi-room-wx',JSON.stringify({t:Date.now(),s}))}catch(e){}roomDecorKey='';roomDecor()}).catch(()=>{})}
+function roomDecor(){const w=$('#roomDecor');if(!w)return;const n=photos.length;const key=n+'|'+(roomSnow?'s':'');if(key===roomDecorKey)return;roomDecorKey=key;const room=$('#room');if(room)room.classList.toggle('snowing',roomSnow);
   const unlocked=ROOM_ITEMS.filter(x=>n>=x[0]);
-  w.innerHTML=unlocked.map(x=>`<div class="rd ${x[2]}">${x[2]==='flowers'?'<i></i><i></i><i></i><i></i><i></i><i></i><i></i>':''}</div>`).join('')+(winter?'<div class="rd snowman"></div>':'');
+  w.innerHTML=unlocked.map(x=>`<div class="rd ${x[2]}">${x[2]==='flowers'?'<i></i><i></i><i></i><i></i><i></i><i></i><i></i>':''}</div>`).join('')+(roomSnow?'<div class="rd snowman"></div><div class="rd snowfall"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>':'');
   try{const seen=+(localStorage.getItem('shishi-room-decor')||0);const prev=ROOM_ITEMS.filter(x=>seen>=x[0]).length;
     if(seen&&unlocked.length>prev){const newest=unlocked[unlocked.length-1];setTimeout(()=>{if(!dlg.open){roomHearts();roomSay('あたらしい '+newest[1]+' が できた！',3600)}},1400)}
     if(n>seen)localStorage.setItem('shishi-room-decor',String(n))}catch(e){}}
@@ -1564,7 +1567,7 @@ function roomActs(){if(!roomStarted||!roomSeen)return;const fresh=acts.filter(a=
 function roomStart(){let r=$('#room');
   if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸の部屋');r.innerHTML='<i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><div class="roomWall" id="roomWall"></div><div id="roomDecor"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/shishi-cheki.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
   if(roomStarted)return;roomStarted=true;r.hidden=false;
-  try{roomSky();roomWall();}catch(e){}
+  try{roomSky();roomWall();roomWeather()}catch(e){}
   Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});
   const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
