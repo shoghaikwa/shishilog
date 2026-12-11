@@ -1235,3 +1235,9 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .rd.cert::after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#d8402e}
 #room .rd.snowfall{top:15px;left:17px;right:auto;width:94px;height:64px;overflow:hidden;border-radius:4px;z-index:1}
 #room .rd.snowfall i{animation-duration:4.5s}
+
+/* v39: the speech bubble never leaves the room — it shifts inward near the edges */
+#roomPet.bleft .roomBubble{left:2px;transform:none}
+#roomPet.bleft .roomBubble::after{left:30px;margin-left:0}
+#roomPet.bright .roomBubble{left:auto;right:2px;transform:none}
+#roomPet.bright .roomBubble::after{left:auto;right:30px;margin-left:0}
