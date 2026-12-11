@@ -759,3 +759,43 @@ button,.cheki,.fab,.selbtn{touch-action:manipulation}
 .memrow .cheki{flex:none;width:118px}
 .sh::before{content:"";justify-self:center;width:44px;height:4px;border-radius:2px;background:rgb(30 30 30/.18)}
 @media (prefers-reduced-motion:reduce){.loadface{animation:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- 2026-12-11 design refresh: Japanese typography & finish ---- */
+body{line-height:1.62;letter-spacing:.01em}
+p,.gd,.ask,.hint,.note,.me,.lsub,.lempty,.shead p,.track .st,.act .tx,.lhint,.sthint,.fliphint,.teaser,.login label{text-wrap:pretty;line-break:strict}
+h1,h2,h3,.gd,.ask{text-wrap:balance}
+::selection{background:rgb(239 140 12/.4)}
+.sh::before{background:rgb(255 255 255/.3)}
+.guide .gd{max-width:29em;margin-inline:auto;font-size:14.5px;line-height:1.8}
+.guide .gart{height:96px;min-height:96px;margin-top:2px}
+.guide h3{font-size:20px;letter-spacing:.04em;margin-top:2px}
+.act h3{letter-spacing:.03em}
+.btn{font-weight:600;letter-spacing:.02em}
+.sh{gap:16px;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.topbar{background:rgb(58 58 56/.86);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.wall .cheki{box-shadow:0 1px 2px rgb(0 0 0/.2),0 16px 30px -16px rgb(0 0 0/.6),0 0 0 1px rgb(0 0 0/.05)}
+.login .lhelp{color:#ddd8cd!important}
+.fld{gap:7px}
+input,textarea{letter-spacing:.01em}
+.qrow{margin-top:10px}
+.memh{margin-top:26px}
+/* audit fixes: chip unity, contrast, scroll hint, guide finish */
+.filters .months button{background:rgb(255 255 255/.07)}
+.filters .months button[aria-pressed=true]{background:#fff}
+.filters .months .rechip{background:rgb(255 255 255/.16)}
+.filters .months .tagpick{border-color:rgb(255 255 255/.5);color:#fff;background:rgb(255 255 255/.07)}
+.filters .months{scroll-padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,#000 93%,transparent 100%)}
+.qrow input::placeholder{color:rgb(255 255 255/.72)}
+.vtools button{font-size:12px;min-height:60px;border-radius:18px}
+.vic.del{color:#ffa198;background:rgb(255 120 110/.18)}
+.calcard .cday .dn{color:rgb(255 255 255/.78)}
+.acts .mecard button{font-size:12.5px;padding:8px 13px}
+.lbox .btabs button:not([aria-pressed=true]) em{background:rgb(255 255 255/.22);color:#fff}
+.lbox .lsendbtn small{color:rgb(255 255 255/.74)}
+.guide .gdots{gap:7px;margin-top:16px}
+.guide .gdots i{width:8px;height:8px;background:rgb(255 255 255/.35)}
+.guide .gdots i.on{background:var(--acc)}
+.guide .row .btn{flex:1 1 0;max-width:168px}
+.guide .gl{width:100%;max-width:302px;gap:10px}
+.guide .gl svg{flex:none}
+.shead p,.lbox .shead p,.acts .shead p{color:rgb(255 255 255/.72)}
