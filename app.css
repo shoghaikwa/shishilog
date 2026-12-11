@@ -919,6 +919,7 @@ header .logo{height:auto;width:min(168px,37vw)}
 .guide .gl{width:fit-content;max-width:min(302px,100%);margin-inline:auto}
 .guide .gface{height:40px}
 .acts .lmenu{margin-bottom:12px}
+.lbox .lsendbtn .lstamp{width:48px;height:auto;flex:none;rotate:-4deg;filter:drop-shadow(0 3px 5px rgb(90 60 10/.35))}
 
 /* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
 #dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
