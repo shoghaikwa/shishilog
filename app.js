@@ -525,7 +525,7 @@ function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(fals
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
-  rxOpen=false;
+  rxOpen=false;rxTarget=String(cur.id);
   const sb=sibsOf(cur),si=sb.findIndex(x=>x.id===cur.id);
   room(cur.tags.length?402:372);
   sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
@@ -985,7 +985,7 @@ function updBadge(){
 /* ---------- reactions: a Shishimaru stamp pressed on a photo, no editing, no words needed ---------- */
 const RX=[['rx-love','すき'],['rx-good','いいね'],['rx-laugh','わらった'],['rx-melo','メロメロ'],['rx-wow','すごい'],['rx-thanks','ありがとう'],['rx-waku','わくわく'],['rx-otsu','おつかれさま']];
 const rxLabel=id=>(RX.find(r=>r[0]===id)||[])[1]||'リアクション';
-let reacts=[],rxOpen=false;
+let reacts=[],rxOpen=false,rxTarget=null;
 async function loadRx(){
   try{const {data,error}=await sb.from('activity').select('*').eq('kind','reaction').order('created_at',{ascending:false}).limit(300);if(error)throw error;reacts=data||[]}catch(e){console.error(e);return}
   patchRxBadges();if(dlg.open&&cur&&sheet.querySelector('#rxbar'))renderRxBar();
@@ -997,18 +997,18 @@ function patchRxBadges(){for(const el of document.querySelectorAll('#main .cheki
   const html=rs.slice(0,2).map(r=>`<img src="stickers/${esc(r.memo)}.webp" alt="">`).join('');
   if(b)b.innerHTML=html;else{const s=document.createElement('span');s.className='rxbd';s.innerHTML=html;el.appendChild(s)}}}
 function rxBarHtml(){
-  const rs=rxFor(cur.id),mine=rs.find(r=>r.actor===myName),other=rs.find(r=>r.actor!==myName);
+  const rs=rxFor(rxTarget),mine=rs.find(r=>r.actor===myName),other=rs.find(r=>r.actor!==myName);
   if(rxOpen)return `<div class="rxstrip"><button type="button" class="rxclose" data-rxclose aria-label="閉じる"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt="">${other&&other.memo===id?`<i class="rxwho">${esc(other.actor.slice(0,1))}</i>`:''}<span>${esc(label)}</span></button>`).join('')}</div>`;
   return `<div class="rxrow">${rs.map(r=>r.actor===myName?`<button type="button" class="rxchip me" data-rxp="${esc(r.memo)}" aria-label="自分のリアクションを消す"><img src="stickers/${esc(r.memo)}.webp" alt="">あなた</button>`:`<span class="rxchip"><img src="stickers/${esc(r.memo)}.webp" alt="">${esc(r.actor)}</span>`).join('')}<button type="button" class="rxadd" data-rxadd aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="${mine?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.8 4.6a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1z"/></svg>リアクションをする！</button></div>`;
 }
 function renderRxBar(){const b=sheet.querySelector('#rxbar');if(b)b.innerHTML=rxBarHtml()}
 async function toggleRx(stamp){
   if(!myName){askName(()=>showView());return}
-  const mine=rxFor(cur.id).find(r=>r.actor===myName);
+  const mine=rxFor(rxTarget).find(r=>r.actor===myName);
   try{
     if(mine){const {error}=await sb.from('activity').delete().eq('id',mine.id);if(error)throw error;reacts=reacts.filter(r=>String(r.id)!==String(mine.id))}
     if(!mine||mine.memo!==stamp){
-      const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(cur.id)],memo:stamp}).select();if(error)throw error;
+      const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(rxTarget)],memo:stamp}).select();if(error)throw error;
       if(data&&data[0])reacts.unshift(data[0]);
     }
     rxOpen=false;renderRxBar();patchRxBadges();loadActs();
@@ -1286,9 +1286,10 @@ sheet.addEventListener('click',e=>{
 });
 function showLetter(l){
   markOpened(l.id);updMail();
-  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));room(150);
+  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));rxOpen=false;rxTarget=String(l.photo_id);room(228);
   sheet.innerHTML=`<div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${rearMsg(l)}</div></div></div>
   <p class="fliphint">${l.sender===myName&&!l.to_self?`${esc(md(String(l.created_at||l.deliver_on).slice(0,10)))}に送ったチェキです。`:`${esc(fromName(l))}から届いたチェキです。`}タップで裏返せます。</p>
+  ${p?`<div class="rxbar" id="rxbar">${rxBarHtml()}</div>`:''}
   <div class="row tight"><button class="btn pri" type="button" data-ma="flip">裏返す</button><button class="btn" type="button" data-ma="keep">閉じる</button></div>
   ${l.to_self||l.sender===myName?'':`<button type="button" class="replyb" data-ma="reply" data-rl="${esc(String(l.id))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>返事を送る</button>`}`;
   setLite(false);if(!dlg.open)dlg.showModal();
