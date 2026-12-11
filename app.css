@@ -987,3 +987,9 @@ header .logo{height:auto;width:min(168px,37vw)}
 .rxbd img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 3px rgb(0 0 0/.45))}
 .rxbd img+img{margin-left:-12px}
 .alist .th.rxth{object-fit:contain;background:rgb(255 255 255/.07);padding:3px;box-sizing:border-box}
+
+/* ---- 2026-12-11 v14: reaction tray compacts so the viewer stays on one screen ---- */
+.rxbar{margin-top:6px}
+.rxtray{gap:5px;padding:8px}
+.rxtray button{width:62px;padding:5px 2px}
+.rxtray button img{width:40px;height:40px}
