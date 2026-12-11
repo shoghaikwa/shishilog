@@ -847,9 +847,10 @@ input,textarea{letter-spacing:.01em}
 header{flex-wrap:nowrap}
 header>*{flex:none}
 h1{min-width:0}
-.logo{height:auto;width:min(168px,37vw)}
+header .logo{height:auto;width:min(168px,37vw)}
 .hmascot{height:32px}
-.topbar.stuck .logo{height:auto;width:min(140px,32vw)}
+.topbar.stuck header .logo{height:auto;width:min(140px,32vw)}
+.login .logo{width:auto}
 @media(max-width:400px){.bell,.selbtn{width:48px;height:48px}.hmascot{height:29px}}
 
 /* ---- 2026-12-11 redesign v4: the post box is a gift box ---- */
