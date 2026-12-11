@@ -1324,3 +1324,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .lnot-bell em{top:-2px;right:-4px}
 .lnot-btn{margin-top:24px;width:100%;height:52px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lnot-btn:active{filter:brightness(1.07)}
+
+/* v53: temporary scroll-probe readout in the activity sheet */
+.dbgline{font-size:10px;color:var(--mute);word-break:break-all;text-align:center;margin:6px 0 0;line-height:1.5}
