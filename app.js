@@ -166,7 +166,7 @@ const cropCss=c=>`object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y
 function chekiHtml(p,tag='button',extra=''){
   const cr=cropOf(p);
   const r=Math.max(-3,Math.min(3,+p.tilt||0));
-  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="${esc((p.date||'').replace(/-/g,'.')+'の写真'+(p.memo?'「'+String(p.memo).slice(0,40)+'」':''))}" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}${stkHtml(p)}</${tag}>`;
+  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="${esc((p.date||'').replace(/-/g,'.')+'の写真'+(p.memo?'「'+String(p.memo).slice(0,40)+'」':''))}" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}${stkHtml(p)}${rxBadge(p)}</${tag}>`;
 }
 /* ---------- stickers (images listed in stickers/list.json) ---------- */
 let STK=[];const stkFile=id=>{const s=STK.find(x=>x.id===id);return s?'stickers/'+s.file:null};
@@ -525,9 +525,11 @@ function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(fals
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
+  rxOpen=false;
   const sb=sibsOf(cur),si=sb.findIndex(x=>x.id===cur.id);
-  room(cur.tags.length?262:232);
+  room(cur.tags.length?310:280);
   sheet.innerHTML=`${chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
+  ${isDraft(cur)?'':`<div class="rxbar" id="rxbar">${rxBarHtml()}</div>`}
   <div class="vtools">${[['note','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>','書き込む','a'],['open','<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>','シール','sk'],['pos','<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>','位置','a'],['date','<rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>','日付','a'],['tag','<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>','タグ','a'],...(sb.length>1&&!isDraft(cur)?[['order','<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>','並び替え','a']]:[])].map(([k,d,l,t])=>`<button type="button" data-${t}="${k}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span>${l}</span></button>`).join('')}</div>
   ${isDraft(cur)?`<div class="vacts draft"><button type="button" class="btn" data-a="dropdraft">やめる</button><button type="button" class="btn pri" data-a="pubdraft">アルバムに載せる${drafts.length>1?`<small>あと${drafts.length-1}枚</small>`:''}</button></div>`:`<div class="vacts"><button type="button" class="vic del" data-a="ask" aria-label="削除"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>${downloads?'<button type="button" class="btn" data-a="dl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>保存</button>':''}<button type="button" class="btn pri" data-ma="give"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>送る</button><button type="button" class="vic" data-a="close" aria-label="閉じる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}`;
 }
@@ -969,6 +971,7 @@ async function loadActs(){
   catch(e){console.error(e);return}
   if(!seenAt()&&acts.length)localStorage.setItem('shishi-seen',acts[0].created_at);
   updBadge();if(dlg.open&&sheet.querySelector('.acts'))showActs(true);
+  loadRx();
 }
 const unread=()=>{const s=seenAt();return acts.filter(a=>a.actor!==myName&&(!s||a.created_at>s)).length};
 function updBadge(){
@@ -979,11 +982,49 @@ function updBadge(){
   try{if(navigator.setAppBadge){bn?navigator.setAppBadge(bn):navigator.clearAppBadge()}}catch(e){}
   clearTimeout(updBadge.t);const nx=new Date(cut);nx.setDate(nx.getDate()+1);updBadge.t=setTimeout(updBadge,Math.min(nx-Date.now()+1000,2**31-1));
 }
+/* ---------- reactions: a Shishimaru stamp pressed on a photo, no editing, no words needed ---------- */
+const RX=[['rx-love','すき'],['rx-good','いいね'],['rx-laugh','わらった'],['rx-melo','メロメロ'],['rx-wow','すごい'],['rx-thanks','ありがとう'],['rx-waku','わくわく'],['rx-otsu','おつかれさま']];
+const rxLabel=id=>(RX.find(r=>r[0]===id)||[])[1]||'リアクション';
+let reacts=[],rxOpen=false;
+async function loadRx(){
+  try{const {data,error}=await sb.from('activity').select('*').eq('kind','reaction').order('created_at',{ascending:false}).limit(300);if(error)throw error;reacts=data||[]}catch(e){console.error(e);return}
+  patchRxBadges();if(dlg.open&&cur&&sheet.querySelector('#rxbar'))renderRxBar();
+}
+const rxFor=id=>{const m=new Map();for(const r of reacts){if((r.photo_ids||[]).map(String).includes(String(id))&&!m.has(r.actor))m.set(r.actor,r)}return[...m.values()]};
+const rxBadge=p=>{const rs=rxFor(p.id);return rs.length?`<span class="rxbd">${rs.slice(0,2).map(r=>`<img src="stickers/${esc(r.memo)}.webp" alt="">`).join('')}</span>`:''};
+function patchRxBadges(){for(const el of document.querySelectorAll('#main .cheki[data-id]')){const b=el.querySelector('.rxbd'),rs=rxFor(el.dataset.id);
+  if(!rs.length){if(b)b.remove();continue}
+  const html=rs.slice(0,2).map(r=>`<img src="stickers/${esc(r.memo)}.webp" alt="">`).join('');
+  if(b)b.innerHTML=html;else{const s=document.createElement('span');s.className='rxbd';s.innerHTML=html;el.appendChild(s)}}}
+function rxBarHtml(){
+  const rs=rxFor(cur.id),mine=rs.find(r=>r.actor===myName);
+  return `<div class="rxrow">${rs.map(r=>`<span class="rxchip${r.actor===myName?' me':''}"><img src="stickers/${esc(r.memo)}.webp" alt="">${esc(r.actor===myName?'あなた':r.actor)}</span>`).join('')}
+  <button type="button" class="rxadd" data-rxadd aria-expanded="${rxOpen}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${mine?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.8 4.6a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1z"/></svg>リアクション</button></div>
+  ${rxOpen?`<div class="rxtray">${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt=""><span>${esc(label)}</span></button>`).join('')}</div><p class="rxhint">同じものをもう一度押すと外れます</p>`:''}`;
+}
+function renderRxBar(){const b=sheet.querySelector('#rxbar');if(b)b.innerHTML=rxBarHtml()}
+async function toggleRx(stamp){
+  if(!myName){askName(()=>showView());return}
+  const mine=rxFor(cur.id).find(r=>r.actor===myName);
+  try{
+    if(mine){const {error}=await sb.from('activity').delete().eq('id',mine.id);if(error)throw error;reacts=reacts.filter(r=>String(r.id)!==String(mine.id))}
+    if(!mine||mine.memo!==stamp){
+      const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(cur.id)],memo:stamp}).select();if(error)throw error;
+      if(data&&data[0])reacts.unshift(data[0]);
+    }
+    renderRxBar();patchRxBadges();loadActs();
+  }catch(e){console.error(e);toast('リアクションできませんでした',2600)}
+}
+sheet.addEventListener('click',e=>{
+  if(e.target.closest('[data-rxadd]')){rxOpen=!rxOpen;renderRxBar();return}
+  const b=e.target.closest('[data-rxp]');if(b)toggleRx(b.dataset.rxp);
+});
 function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった今';if(d<3600)return `${Math.floor(d/60)}分前`;if(d<86400)return `${Math.floor(d/3600)}時間前`;if(d<604800)return `${Math.floor(d/86400)}日前`;if(d<2592000)return `${Math.floor(d/604800)}週間前`;const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}
 function actLine(a){
   const n=(a.photo_ids||[]).length;
   if(a.kind==='add')return `が写真を${n>1?n+'枚':''}追加しました`;
   if(a.kind==='memo')return a.memo?`が書き込みました：<q>${esc(a.memo)}</q>`:'が手書きで書き込みました';
+  if(a.kind==='reaction')return `が「${esc(rxLabel(a.memo))}」とリアクションしました`;
   return 'が更新しました';
 }
 function showActs(keep){
@@ -995,7 +1036,7 @@ function showActs(keep){
   ${acts.length?`<ul class="alist">${acts.map(a=>{const ps=(a.photo_ids||[]).map(id=>photos.find(x=>String(x.id)===String(id))).filter(Boolean),p=ps[0];const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);const multi=ps.length>1;
     return `<li data-open="${p?esc(p.id):''}"><span class="av${mine?' me2':''}">${esc([...(a.actor||'?')][0])}</span>
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}${multi?`<span class="strip">${ps.slice(0,5).map(q=>`<img data-op="${esc(String(q.id))}" data-tiny="${esc(String(q.id))}" src="${tinyC[q.id]||blank}" alt="${esc(md(q.date))}の写真">`).join('')}${ps.length>5?`<em>+${ps.length-5}</em>`:''}</span>`:p&&a.kind==='add'?`<small class="pd">${esc(md(p.date))}の写真</small>`:''}</span>
-    ${p&&!multi?`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`:''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('')}</ul>`:'<div class="alist aempty"><img src="mascot.webp" alt="" style="height:92px;width:auto"><svg viewBox="0 0 24 24" width="28" height="28" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><p>まだアクティビティはありません。<br>写真の追加や書き込みが、ここに表示されます。</p></div>'}
+    ${p&&!multi?(a.kind==='reaction'?`<img class="th rxth" src="stickers/${esc(a.memo)}.webp" alt="">`:`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`):''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('')}</ul>`:'<div class="alist aempty"><img src="mascot.webp" alt="" style="height:92px;width:auto"><svg viewBox="0 0 24 24" width="28" height="28" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><p>まだアクティビティはありません。<br>写真の追加や書き込みが、ここに表示されます。</p></div>'}
   <div class="lsec"><b>設定</b></div>
   <div class="lmenu"><button type="button" class="tgl" data-a="sound" aria-pressed="${soundOn()}"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span class="t2"><b>シャッター音</b><small>写真を追加したときに鳴らす</small></span><em class="sw2"></em></button>${canBadge?'<button type="button" data-a="badgeOn"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="18" cy="6" r="3" fill="currentColor"/></svg></i><span class="t2"><b>アイコンに件数を表示</b><small>ホーム画面のアイコンに数字を出す</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':''}<button type="button" data-a="trash"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></i><span class="t2"><b>最近削除した項目</b><small>${trash.length?`${trash.length}枚・30日間は元に戻せます`:'削除した写真は30日間ここに残ります'}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <button class="btn lclose" type="button" data-a="close">閉じる</button></div>`;
@@ -1045,11 +1086,12 @@ function askName(then){
   askName.then=then;if(!dlg.open)dlg.showModal();
 }
 sheet.addEventListener('click',async e=>{const b=e.target.closest('[data-del-all]');if(!b)return;
-  if(!await ask(`通知${acts.length}件をすべて消しますか？`,'ふたりの画面から消えます（写真や書き込みは消えません）。',[{k:'y',label:'すべて消す',cls:'pri danger'}]))return;b.disabled=true;
-  try{const ids=acts.map(a=>a.id);const {error}=await sb.from('activity').delete().in('id',ids);if(error)throw error;acts=[];showActs(true);updBadge();toast('通知をすべて消しました',2200)}
+  const del=acts.filter(a=>a.kind!=='reaction');
+  if(!await ask(`通知${del.length}件をすべて消しますか？`,'ふたりの画面から消えます（写真や書き込みは消えません）。',[{k:'y',label:'すべて消す',cls:'pri danger'}]))return;b.disabled=true;
+  try{const ids=del.map(a=>a.id);const {error}=await sb.from('activity').delete().in('id',ids);if(error)throw error;acts=acts.filter(a=>a.kind==='reaction');showActs(true);updBadge();toast('通知をすべて消しました',2200)}
   catch(err){console.error(err);b.disabled=false;toast('消せませんでした。もう一度お試しください',3000)}});
 sheet.addEventListener('click',async e=>{const x=e.target.closest('[data-del-act]');if(!x)return;e.stopPropagation();const id=x.dataset.delAct,li=x.closest('li');
-  try{const {error}=await sb.from('activity').delete().eq('id',id);if(error)throw error;acts=acts.filter(a=>String(a.id)!==id);li.remove();if(!acts.length)showActs(true);updBadge()}
+  try{const {error}=await sb.from('activity').delete().eq('id',id);if(error)throw error;acts=acts.filter(a=>String(a.id)!==id);li.remove();if(!acts.length)showActs(true);updBadge();loadRx()}
   catch(err){console.error(err);toast('消せませんでした。もう一度お試しください',3000)}},true);
 sheet.addEventListener('click',e=>{const n=e.target.closest('[data-nm]');if(n){$('#nmIn').value=n.dataset.nm;sheet.querySelector('[data-a=saveName]').click()}});
 sheet.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;dlg.close();setTagF(b.dataset.pick)});
