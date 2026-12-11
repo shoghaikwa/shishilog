@@ -439,7 +439,7 @@ header{gap:10px}.bell,.selbtn{width:52px;height:52px}
 .vic.del{color:#ff8f86;background:rgb(255 120 110/.12)}
 .vic:active{transform:scale(.94)}
 /* sheet grabber */
-@media(max-width:600px){.sh::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgb(255 255 255/.2);justify-self:center;margin:-10px 0 -6px}}
+@media(max-width:600px){.sh::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgb(255 255 255/.2);margin:-10px auto -6px;align-self:center}}
 /* ---- login ---- */
 .login{background:radial-gradient(90% 60% at 50% 30%,rgb(239 140 12/.14),transparent 70%),var(--bg)}
 .login form{background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.07);border-radius:26px;padding:22px 20px 18px;box-shadow:0 20px 50px -20px rgb(0 0 0/.6)}
