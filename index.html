@@ -16,13 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=202612110024">
+<link rel="stylesheet" href="app.css?v=202612110948">
 <link rel="preload" href="frame.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="logo-w.png" as="image">
-<style>#splash{position:fixed;inset:0;z-index:2147483647;background:#3a3a38;display:grid;place-items:center;transition:opacity .25s ease}#splash img{width:min(64vw,300px);height:auto;transform:translateY(-2vh)}#splash.out{opacity:0;pointer-events:none}</style>
+<style>#splash{position:fixed;inset:0;z-index:2147483647;background:#3a3a38;display:grid;place-items:center;transition:opacity .25s ease}#splash img{width:min(64vw,300px);height:auto;transform:translateY(-2vh)}
+#splash .sm{width:104px;height:auto;transform:none;margin-bottom:10px}#splash.out{opacity:0;pointer-events:none}</style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="logo-w.png" alt=""></div>
+<div id="splash" aria-hidden="true"><div style="display:grid;justify-items:center"><img class="sm" src="mascot.webp" alt=""><img src="logo-w.png" alt=""></div></div>
 <script>setTimeout(function(){var s=document.getElementById('splash');if(!s)return;s.classList.add('out');setTimeout(function(){s.remove()},300)},1500)</script>
 <div class="sbg" data-s="spring"></div><div class="sbg" data-s="summer"></div><div class="sbg" data-s="autumn"></div><div class="sbg" data-s="winter"></div>
 <script>document.body.classList.add('season');if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
@@ -42,6 +43,7 @@
 <div class="selbar" id="selBar" hidden><span id="selN">写真を選んでください</span><button type="button" class="btn" id="selAll">すべて選択</button><button type="button" class="btn" id="selDate" disabled>日付</button><button type="button" class="btn" id="selTag" disabled>タグ</button><button type="button" class="btn" id="selSave" disabled hidden>保存</button><button type="button" class="btn del" id="selDel" disabled>削除</button></div>
 
 <div class="login" id="login" hidden>
+  <img src="mascot.webp" alt="" style="height:118px;width:auto">
   <img src="logo-w.png" alt="ししログ" class="logo">
   <form id="loginF" autocomplete="on">
     <input type="email" name="username" autocomplete="username" value="" hidden>
@@ -56,6 +58,6 @@
 <dialog id="askd" class="askd"><div class="askin" id="askin"></div></dialog>
 
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=202612110024"></script>
+<script src="app.js?v=202612110948"></script>
 </body>
 </html>

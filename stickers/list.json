@@ -150,5 +150,85 @@
   "file": "bear.webp",
   "name": "lion",
   "hidden": true
+ },
+ {
+  "id": "shishi-cheki",
+  "file": "shishi-cheki.webp",
+  "name": "チェキしし"
+ },
+ {
+  "id": "shishi-heart",
+  "file": "shishi-heart.webp",
+  "name": "ハートしし"
+ },
+ {
+  "id": "shishi-sleep",
+  "file": "shishi-sleep.webp",
+  "name": "おやすみしし"
+ },
+ {
+  "id": "shishi-wow",
+  "file": "shishi-wow.webp",
+  "name": "びっくりしし"
+ },
+ {
+  "id": "shishi-laugh",
+  "file": "shishi-laugh.webp",
+  "name": "大笑いしし"
+ },
+ {
+  "id": "shishi-shy",
+  "file": "shishi-shy.webp",
+  "name": "てれてれしし"
+ },
+ {
+  "id": "shishi-angry",
+  "file": "shishi-angry.webp",
+  "name": "ぷんぷんしし"
+ },
+ {
+  "id": "shishi-good",
+  "file": "shishi-good.webp",
+  "name": "グッドしし"
+ },
+ {
+  "id": "shishi-letter",
+  "file": "shishi-letter.webp",
+  "name": "おてがみしし"
+ },
+ {
+  "id": "shishi-camera",
+  "file": "shishi-camera.webp",
+  "name": "カメラしし"
+ },
+ {
+  "id": "shishi-rain",
+  "file": "shishi-rain.webp",
+  "name": "雨の日しし"
+ },
+ {
+  "id": "shishi-cake",
+  "file": "shishi-cake.webp",
+  "name": "お祝いしし"
+ },
+ {
+  "id": "shishi-jump",
+  "file": "shishi-jump.webp",
+  "name": "やったーしし"
+ },
+ {
+  "id": "shishi-onigiri",
+  "file": "shishi-onigiri.webp",
+  "name": "もぐもぐしし"
+ },
+ {
+  "id": "shishi-love",
+  "file": "shishi-love.webp",
+  "name": "大好きしし"
+ },
+ {
+  "id": "shishi-please",
+  "file": "shishi-please.webp",
+  "name": "お願いしし"
  }
 ]

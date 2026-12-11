@@ -239,7 +239,7 @@ function render(){
   const reChip='<button type="button" class="rechip" data-reload aria-label="写真を読み込み直す"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
   setHtml('#months',reChip+tagChip+(keys.length<2?'':[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join('')));
   if(!all.length){lastKey='';
-    $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
+    $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><img src="mascot-face.webp" alt="" style="height:84px;width:auto"><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
   }
   const groups=new Map();
@@ -996,7 +996,7 @@ async function fillTiny(){
 /* first-time guide: a few cards explaining the album, shown once per phone and again from the bell */
 const CAL_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>',BELL_I='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
 const GUIDE=[
- {art:'<img src="logo-w.png" alt="" style="height:44px">',t:'ししログへようこそ',d:'ふたりだけのチェキアルバムです。<br>見られるのは、合言葉を知っているふたりだけ。'},
+ {art:'<img src="mascot.webp" alt="" style="height:84px;width:auto">',t:'ししログへようこそ',d:'ふたりだけのチェキアルバムです。<br>見られるのは、合言葉を知っているふたりだけ。'},
  {art:'<span class="gbtn wide">＋ 写真を追加</span>',t:'写真を追加する',d:'画面の下の「写真を追加」から、iPhone の写真を選びます。<br>アルバムに載せるか、チェキとして相手に送るかを選べます。'},
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>余白に<b>書き込む</b>・<b>シール</b>を貼る・<b>保存</b>などはここから。<br>左右にスワイプすると前後の写真に移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'写真を長押しすると、カメラロールに保存・削除ができます。<br>まとめてするときは、右上の「選択」から。'},
