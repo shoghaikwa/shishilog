@@ -961,7 +961,7 @@ header .logo{height:auto;width:min(168px,37vw)}
 .guide .row{flex:none;margin-top:14px;justify-content:center}
 
 /* ---- 2026-12-11 v11: unopened letters hide their photo behind a ? ---- */
-.gthumb .gmask{display:block;width:100%;aspect-ratio:100/130;background:#fdfcf9;border-radius:2px;box-shadow:0 3px 8px -3px rgb(90 60 10/.5);padding:4px 4px 9px;box-sizing:border-box;line-height:normal}
+.gthumb .gmask{display:block;width:100%;aspect-ratio:100/146;background:#fdfcf9;border-radius:2px;box-shadow:0 3px 8px -3px rgb(90 60 10/.5);padding:4px 4px 14px;box-sizing:border-box;line-height:normal}
 .gthumb .gq{display:grid;place-items:center;height:100%;background:repeating-linear-gradient(45deg,#f6e7c8 0 8px,#f3e0ba 8px 16px);border-radius:1px;font:700 25px "Zen Maru Gothic",sans-serif;color:#a4762a}
 
 /* ---- 2026-12-11 v12: smoother album scrolling, photo quality untouched ---- */
