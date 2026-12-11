@@ -1,6 +1,6 @@
 {
-const BUILD='202612111909';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='4.8';
+const BUILD='202612111910';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='4.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -527,12 +527,14 @@ const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
 let retAnchor=null;
 dlg.addEventListener('beforetoggle',e=>{if(e.newState==='open'&&!retAnchor)retAnchor={y:window.scrollY}});
-dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const fix=()=>{let done=false;const id=cur&&cur.id,el=id?document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]'):null;
+dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const q=i=>document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(i)):String(i))+'"]');const id0=cur&&cur.id,el0=id0?q(id0):null;const D={v:VTAG,openY:openY,raY:ra.y,raTop:ra.top,raDoc:ra.doc,cur:String(id0),raId:ra.id,y0:window.scrollY,elTop0:el0?Math.round(el0.getBoundingClientRect().top):null,doc0:el0?Math.round(el0.getBoundingClientRect().top+window.scrollY):null};
+  const fix=()=>{let done=false;const id=cur&&cur.id,el=id?q(id):null;
   if(el&&ra.id&&String(id)===String(ra.id)&&ra.top!=null){window.scrollBy(0,el.getBoundingClientRect().top-ra.top);done=true}
   else if(el){el.scrollIntoView({block:'center'});done=true}
   if(!done&&ra.y!=null)window.scrollTo(0,ra.y)};
-  requestAnimationFrame(()=>requestAnimationFrame(fix));setTimeout(fix,280)});
-function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
+  requestAnimationFrame(()=>requestAnimationFrame(fix));setTimeout(fix,280);
+  setTimeout(()=>{const elF=id0?q(id0):null;D.yF=window.scrollY;D.elTopF=elF?Math.round(elF.getBoundingClientRect().top):null;try{localStorage.setItem('shishi-dbg',Object.entries(D).map(([k,v])=>k+'='+v).join(' '))}catch(e){}},1000)});
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null,doc:gel?gel.getBoundingClientRect().top+window.scrollY:null}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
@@ -1077,7 +1079,7 @@ function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
   const list=acts.filter(a=>a.kind!=='reaction'); /* reactions never notify: not in the feed, not in the badge */
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
-  sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと <span class="verline">ver.${VTAG}</span></p></div>
+  sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと <span class="verline">ver.${VTAG}</span></p></div>${(()=>{try{const d=localStorage.getItem('shishi-dbg');return d?`<p class="dbgline">${esc(d)}</p>`:''}catch(e){return ''}})()}
   <div class="mecard"><span class="av">${esc([...(myName||'?')][0])}</span><span class="mn"><small>あなた</small><b>${esc(myName||'未設定')}</b></span><button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></div>
   <div class="lsec"><b>最近</b>${list.length>1?'<button type="button" class="delall" data-del-all>すべて消す</button>':''}</div>
   ${list.length?`<ul class="alist">${list.map(a=>{const ps=(a.photo_ids||[]).map(id=>photos.find(x=>String(x.id)===String(id))).filter(Boolean),p=ps[0];const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);const multi=ps.length>1;
