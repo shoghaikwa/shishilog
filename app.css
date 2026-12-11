@@ -735,3 +735,6 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .send[data-pen=back] .faces{width:min(220px,58vw,calc((100dvh - var(--sroom,548px) - 150px) / 1.622))}
 .send[data-pen=back] .lpad{width:auto;height:170px;aspect-ratio:5/4;margin:0 auto;display:block}
 .send .scard .row.tight{margin-top:6px!important}.send .scard .row.tight .btn{min-height:34px;font-size:13px}
+/* header group sits a little lower; the empty status line no longer takes room */
+.topbar:not(.stuck) header{padding-top:calc(40px + env(safe-area-inset-top))}
+#status:empty{display:none}
