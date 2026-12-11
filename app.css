@@ -1278,3 +1278,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v44: the post office lines up with the filter panel and the grid column */
 #room{max-width:calc(1240px - 2*max(5vw,18px));margin-inline:auto}
+
+/* v45: room restored to its own margins; the filter box takes the room's geometry so the two line up */
+#room{max-width:none;margin:10px 12px 4px}
+.filters{max-width:none;margin:14px 12px 0}
