@@ -1066,3 +1066,7 @@ button.rxchip{font:inherit;cursor:pointer}
 /* ---- 2026-12-11 v28: album viewer — the cheki sits a little lower, closing the gap to the reaction strip ---- */
 #dlg>.sh:has(>.vtools)>.cheki{margin-top:10px}
 #dlg>.sh:has(>.vtools) .rxbar{margin-top:-4px}
+
+/* ---- 2026-12-11 v29: viewer — cheki 8px lower still, strip 8px closer; tools below stay exactly in place ---- */
+#dlg>.sh:has(>.vtools)>.cheki{margin-top:18px}
+#dlg>.sh:has(>.vtools) .rxbar{margin-top:-12px}
