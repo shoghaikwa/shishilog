@@ -1,6 +1,6 @@
 {
-const BUILD='202612111913';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.0';
+const BUILD='202612111916';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='5.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -527,14 +527,14 @@ const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
 let retAnchor=null;
 dlg.addEventListener('beforetoggle',e=>{if(e.newState==='open'&&!retAnchor)retAnchor={y:window.scrollY}});
-dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const q=i=>document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(i)):String(i))+'"]');const id0=cur&&cur.id,el0=id0?q(id0):null;const D={v:VTAG,openY:openY,raY:ra.y,raTop:ra.top,raDoc:ra.doc,cur:String(id0),raId:ra.id,y0:window.scrollY,elTop0:el0?Math.round(el0.getBoundingClientRect().top):null,doc0:el0?Math.round(el0.getBoundingClientRect().top+window.scrollY):null};
-  const fix=()=>{let done=false;const id=cur&&cur.id,el=id?q(id):null;
-  if(el&&ra.id&&String(id)===String(ra.id)&&ra.top!=null){window.scrollBy(0,el.getBoundingClientRect().top-ra.top);done=true}
-  else if(el){el.scrollIntoView({block:'center'});done=true}
-  if(!done&&ra.y!=null)window.scrollTo(0,ra.y)};
-  requestAnimationFrame(()=>requestAnimationFrame(fix));setTimeout(fix,280);
-  setTimeout(()=>{const elF=id0?q(id0):null;D.yF=window.scrollY;D.elTopF=elF?Math.round(elF.getBoundingClientRect().top):null;D.docHF=document.documentElement.scrollHeight;D.roomHF=($('#room')||{}).offsetHeight;const ds=Object.entries(D).map(([k,v])=>k+'='+v).join(' ');try{localStorage.setItem('shishi-dbg',ds)}catch(e){}const st=$('#status');if(st)st.textContent=ds},1000)});
-function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null,doc:gel?gel.getBoundingClientRect().top+window.scrollY:null,docH:document.documentElement.scrollHeight,roomH:($('#room')||{}).offsetHeight}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const q=i=>document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(i)):String(i))+'"]');
+  let until=Date.now()+1600;addEventListener('touchstart',()=>{until=0},{once:true});
+  const step=()=>{if(dlg.open||Date.now()>until)return;const id=cur&&cur.id,el=id?q(id):null;let acted=false;
+    if(el&&ra.top!=null){const d=el.getBoundingClientRect().top-ra.top;if(Math.abs(d)>1){window.scrollBy(0,d);acted=true}}
+    else if(ra.y!=null&&Math.abs(window.scrollY-ra.y)>1){window.scrollTo(0,ra.y);acted=true}
+    setTimeout(step,acted?60:120)};
+  requestAnimationFrame(()=>requestAnimationFrame(step));setTimeout(step,300)});
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');if(!dlg.open)retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null,doc:gel?gel.getBoundingClientRect().top+window.scrollY:null,docH:document.documentElement.scrollHeight,roomH:($('#room')||{}).offsetHeight}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
@@ -1079,7 +1079,7 @@ function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
   const list=acts.filter(a=>a.kind!=='reaction'); /* reactions never notify: not in the feed, not in the badge */
   const canBadge='setAppBadge' in navigator&&'Notification' in window&&Notification.permission==='default';
-  sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと <span class="verline">ver.${VTAG}</span></p></div>${(()=>{try{const d=localStorage.getItem('shishi-dbg');return d?`<p class="dbgline">${esc(d)}</p>`:''}catch(e){return ''}})()}
+  sheet.innerHTML=`<div class="act acts"><div class="shead"><h3>アクティビティ</h3><p>ふたりの最近のできごと <span class="verline">ver.${VTAG}</span></p></div>
   <div class="mecard"><span class="av">${esc([...(myName||'?')][0])}</span><span class="mn"><small>あなた</small><b>${esc(myName||'未設定')}</b></span><button type="button" data-a="rename">名前を変える</button><button type="button" data-guide>使い方</button></div>
   <div class="lsec"><b>最近</b>${list.length>1?'<button type="button" class="delall" data-del-all>すべて消す</button>':''}</div>
   ${list.length?`<ul class="alist">${list.map(a=>{const ps=(a.photo_ids||[]).map(id=>photos.find(x=>String(x.id)===String(id))).filter(Boolean),p=ps[0];const mine=a.actor===myName;const isNew=!mine&&(!s||a.created_at>s);const multi=ps.length>1;
