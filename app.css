@@ -1045,3 +1045,7 @@ button.rxchip{font:inherit;cursor:pointer}
 
 /* ---- 2026-12-11 v25: the v20 width:100% on the letter flip was never actually overridden (stronger selector) — override it properly ---- */
 #dlg>.sh:has(>.flip)>.flip{width:min(64vw,268px,calc((var(--vh,100dvh) - 340px)*.72))}
+
+/* ---- 2026-12-11 v26: letter view — tighten the gap between the hint line and the reaction slot ---- */
+#dlg>.sh:has(>.flip) .fliphint{margin-bottom:-5px}
+#dlg>.sh:has(>.flip) .rxbar{margin-top:-5px}
