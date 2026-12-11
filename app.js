@@ -1509,11 +1509,11 @@ function tryFocus(){if(!focusId)return;const el=$('#main').querySelector(`.cheki
   el.classList.add('flash');setTimeout(()=>{const e=$('#main').querySelector(`.cheki[data-id="${CSS.escape(id)}"]`);if(e)e.classList.remove('flash')},1800)}
 render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
-const ROOM_POSES={idle:'pm-idle',side:'pm-walk',run:'pm-run',carry:'pm-carry',sort:'pm-sort',letter:'pm-letter',write:'pm-write',tea:'pm-tea',sleep:'pm-sleep',wave:'pm-wave',sweep:'pm-sweep',box:'pm-box'};
+const ROOM_POSES={idle:'pm-idle',side:'pm-walk',run:'pm-run',carry:'pm-carry',sort:'pm-sort',letter:'pm-letter',write:'pm-write',tea:'pm-tea',sleep:'pm-sleep',wave:'pm-wave',sweep:'pm-sweep',box:'pm-box',phone:'pm-phone',till:'pm-till',sack:'pm-sack',bike:'pm-bike',salute:'pm-salute',yawn:'pm-yawn',stretch:'pm-stretch',stack:'pm-stack'};
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=20,roomStarted=false,roomSkyH=-1;
 function roomPose(k){const img=$('#roomPetImg');if(!img||!ROOM_POSES[k])return;img.src='stickers/'+ROOM_POSES[k]+'.webp';if(k!=='side'&&k!=='run'){const p=$('#roomPet');if(p)p.classList.remove('flip')}}
-function roomSay(t,ms){const b=$('#roomBubble');if(!b)return;b.textContent=t;b.hidden=false;clearTimeout(roomSay.t);roomSay.t=setTimeout(()=>{b.hidden=true},ms||3400)}
+function roomSay(t,ms){const b=$('#roomBubble');if(!b)return;const pp=$('#roomPet');if(pp){pp.classList.toggle('bleft',roomX<30);pp.classList.toggle('bright',roomX>52)}b.textContent=t;b.hidden=false;clearTimeout(roomSay.t);roomSay.t=setTimeout(()=>{b.hidden=true},ms||3400)}
 function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;const d=dur||3.2;p.classList.toggle('flip',x<roomX);roomX=x;roomPose(pose||'side');p.style.transitionDuration=d+'s';p.style.left=x+'%';p.classList.toggle('bleft',x<30);p.classList.toggle('bright',x>52);p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>p.classList.remove('walking'),d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 function roomSky(){const h=new Date().getHours(),r=$('#room');if(!r||h===roomSkyH)return;roomSkyH=h;r.classList.toggle('evening',h>=16&&h<19);r.classList.toggle('night',h>=19||h<5)}
@@ -1532,17 +1532,23 @@ let roomWallKey='';
 function roomWall(){roomDecor();const w=$('#roomWall');if(!w)return;const tds=photos.filter(p=>p.date===today());w.style.display=tds.length?'':'none';const t=today();const ps=photos.filter(p=>p.date===t&&!p.deleted).slice(0,6);const key=ps.map(p=>p.id).join(',');
   if(key===roomWallKey)return;roomWallKey=key;w.innerHTML=ps.map(p=>`<i><img src="${esc(thumbOf(p))}" alt=""></i>`).join('')}
 let roomLast='';
-const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ']};
+const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ'],phone:['お電話 ありがとうございます','はい、しし丸郵便局です'],till:['お会計 します','レジ 打ちます'],stack:['小包 積みます','たかく 積めた！'],salute:['敬礼！','本日も 安全に 配達'],yawn:['ふあぁ…','ねむい…'],stretch:['のび〜','朝の 体操中']};
 function roomPick(pool){let tot=0;pool.forEach(x=>tot+=x[1]);let k='',tries=0;do{let v=Math.random()*tot;k=pool[0][0];for(const x of pool){if((v-=x[1])<=0){k=x[0];break}}}while(k===roomLast&&++tries<3);roomLast=k;return k}
 function roomAct(){roomSky();roomWall();if(roomBusy||document.hidden||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5;
   const act=(k,ms)=>{roomPose(k);const L=ROOM_LINES[k];if(L)roomSay(rp(L),ms)};
-  if(night){const k=roomPick([['sleep',50],['tea',12],['write',10],['sort',8],['walk',8],['idle',12]]);
-    if(k==='walk'){roomGo(16+Math.random()*54,4.5);return}
+  const goC=(dur,pose)=>{roomGo(12+(Math.random()+Math.random())/2*62,dur,pose)};
+  if(night){const k=roomPick([['sleep',46],['tea',10],['write',9],['sort',7],['walk',7],['idle',9],['yawn',6],['phone',2]]);
+    if(k==='walk'){goC(4.5);return}
     act(k,k==='sleep'?5200:undefined);return}
-  const k=roomPick([['walk',18],['carry',15],['sort',17],['write',10],['tea',8],['sweep',7],['letter',8],['idle',9],['run',4],['wave',4]]);
-  if(k==='walk'){roomGo(14+Math.random()*58);if(Math.random()<.4)roomSay(rp(['見まわり中','郵便局の 中を パトロール']));return}
-  if(k==='carry'){roomGo(14+Math.random()*58,3.8,'carry');if(Math.random()<.5)roomSay(rp(['お荷物 お運びします','小包 とどけるよ']));return}
-  if(k==='run'){roomGo(roomX<50?68+Math.random()*14:8+Math.random()*14,1.35,'run');roomSay('とっきゅう便！');return}
+  const pool=[['walk',16],['carry',13],['sort',15],['write',9],['tea',7],['sweep',6],['letter',7],['idle',8],['run',3],['wave',3],['phone',6],['till',5],['stack',5],['salute',3],['sack',6],['bike',3]];
+  if(h>=5&&h<11)pool.push(['stretch',6]);
+  if(h>=17&&h<22)pool.push(['yawn',5]);
+  const k=roomPick(pool);
+  if(k==='walk'){goC();if(Math.random()<.4)roomSay(rp(['見まわり中','郵便局の 中を パトロール']));return}
+  if(k==='carry'){goC(3.8,'carry');if(Math.random()<.5)roomSay(rp(['お荷物 お運びします','小包 とどけるよ']));return}
+  if(k==='sack'){goC(4.6,'sack');if(Math.random()<.5)roomSay(rp(['集荷 いってきます','郵袋 かついで 配達']));return}
+  if(k==='bike'){roomGo(roomX<50?76:6,2.3,'bike');roomSay('配達 いってきます！');return}
+  if(k==='run'){roomGo(roomX<50?68+Math.random()*10:10+Math.random()*10,1.35,'run');roomSay('とっきゅう便！');return}
   act(k,k==='sort'?4200:undefined)}
 function roomCelebrate(p,mine){if(roomBusy)return;roomBusy=true;const g=$('#roomGift');
   roomGo(44,1.5);roomPose('box');roomSay('新しい写真が 届いたよ！',2500);
@@ -1568,6 +1574,6 @@ function roomStart(){let r=$('#room');
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};setTimeout(loop,1400);
   setTimeout(()=>{if(!dlg.open&&!roomBusy){roomPose('wave');roomSay('いらっしゃいませ！',2200)}},800);
-  r.addEventListener('click',()=>{if(roomBusy||dlg.open)return;roomBusy=true;roomPose('wave');roomHearts();roomSay(rp(['いらっしゃいませ！','ありがとうございます！','おつかれさまです']),2400);setTimeout(()=>{roomBusy=false;roomPose('idle')},1900)})
+  r.addEventListener('click',()=>{if(roomBusy||dlg.open)return;roomBusy=true;roomPose(rp(['wave','wave','salute']));roomHearts();roomSay(rp(['いらっしゃいませ！','ありがとうございます！','おつかれさまです']),2400);setTimeout(()=>{roomBusy=false;roomPose('idle')},1900)})
 }
 }
