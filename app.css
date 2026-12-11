@@ -1020,3 +1020,10 @@ button.rxchip{font:inherit;cursor:pointer}
 
 /* ---- 2026-12-11 v19: strip buttons centre their content vertically (the close x sat at the top) ---- */
 .rxstrip button{justify-content:center}
+
+/* ---- 2026-12-11 v20: reaction slot is exactly one height in both states; letter view pins controls to the bottom ---- */
+.rxbar{height:74px;min-height:74px;flex:none}
+.rxstrip{height:100%}
+#dlg>.sh:has(>.flip){display:flex;flex-direction:column}
+#dlg>.sh:has(>.flip)::before{align-self:center}
+#dlg>.sh:has(>.flip)>.flip{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
