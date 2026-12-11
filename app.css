@@ -865,3 +865,7 @@ h1{min-width:0}
 .lbox .boxin .lgrid{grid-template-columns:repeat(2,minmax(0,148px));justify-content:center;gap:16px 16px;padding:16px 10px 12px}
 .lbox .boxin .lgrid:has(>button:only-child){grid-template-columns:minmax(0,188px)}
 .lbox .boxin .lgrid .from{margin-top:8px!important}
+
+/* ---- 2026-12-11 redesign v5: the gift box grows to fit, nothing is cut ---- */
+.lbox .boxin,.lbox[data-tab=out] .boxin{height:auto;min-height:268px;max-height:min(56dvh,490px)}
+.lbox .boxin .lgrid:has(>button:only-child){grid-template-columns:minmax(0,176px)}
