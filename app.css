@@ -1017,3 +1017,6 @@ header .logo{height:auto;width:min(168px,37vw)}
 
 /* ---- 2026-12-11 v18: your own reaction chip is a button — tap it to remove ---- */
 button.rxchip{font:inherit;cursor:pointer}
+
+/* ---- 2026-12-11 v19: strip buttons centre their content vertically (the close x sat at the top) ---- */
+.rxstrip button{justify-content:center}
