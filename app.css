@@ -1295,3 +1295,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v48: a zoomed viewer cheki floats above the sheet tools */
 #dlg>.sh:has(>.vtools)>.cheki.zoomed{z-index:40}
+
+/* v49: the letters sheet column never trades height with the send button — only the gift list flexes */
+.lbox>*{flex:none}
