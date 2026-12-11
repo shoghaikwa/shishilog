@@ -1035,3 +1035,7 @@ button.rxchip{font:inherit;cursor:pointer}
 #dlg>.sh:has(>.flip){display:grid}
 #dlg>.sh:has(>.flip)>.flip{flex:none;margin:0;display:block}
 .sh:has(>.flip) .cheki{width:min(460px,78vw,calc((100dvh - var(--room)) / 1.622))}
+
+/* ---- 2026-12-11 v23: letter view back to its original layout — the flip keeps its own sizing, the cheki fills it ---- */
+#dlg>.sh:has(>.flip)>.flip{margin:4px auto 0}
+.sh:has(>.flip) .cheki{width:100%}

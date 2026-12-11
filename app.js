@@ -1286,7 +1286,7 @@ sheet.addEventListener('click',e=>{
 });
 function showLetter(l){
   markOpened(l.id);updMail();
-  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));rxOpen=false;rxTarget=String(l.photo_id);room(228);
+  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));rxOpen=false;rxTarget=String(l.photo_id);room(150);
   sheet.innerHTML=`<div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${rearMsg(l)}</div></div></div>
   <p class="fliphint">${l.sender===myName&&!l.to_self?`${esc(md(String(l.created_at||l.deliver_on).slice(0,10)))}に送ったチェキです。`:`${esc(fromName(l))}から届いたチェキです。`}タップで裏返せます。</p>
   ${p?`<div class="rxbar" id="rxbar">${rxBarHtml()}</div>`:''}
