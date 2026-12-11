@@ -1282,3 +1282,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v45: room restored to its own margins; the filter box takes the room's geometry so the two line up */
 #room{max-width:none;margin:10px 12px 4px}
 .filters{max-width:none;margin:14px 12px 0}
+
+/* v46: the film back flips on its vertical axis; transparent image, counter-mirrored */
+#dlg>.sh:has(>.vtools){perspective:1100px}
+.vback{transition:none;opacity:1;transform:scaleX(-1)}
+#dlg>.sh:has(>.vtools)>.cheki.flipped{transform:rotateY(180deg)}
