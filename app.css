@@ -1007,7 +1007,7 @@ header .logo{height:auto;width:min(168px,37vw)}
 .rxstrip button{position:relative;flex:0 0 auto;width:56px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:14px;background:rgb(255 255 255/.06);color:#e8e2d6}
 .rxstrip button img{width:38px;height:38px;object-fit:contain}
 .rxstrip button span{font-size:10px;white-space:nowrap}
-.rxstrip button.on{background:rgb(239 140 12/.22);box-shadow:inset 0 0 0 2px var(--org)}
+.rxstrip button.on{background:rgb(239 140 12/.22);box-shadow:inset 0 0 0 2px var(--acc)}
 .rxstrip button .rxwho{position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff;color:#3a3a38;font-size:10px;font-style:normal;font-weight:700;display:grid;place-items:center}
 
 /* ---- 2026-12-11 v17: reaction slot keeps one fixed height; the stamp strip appears inside it ---- */
@@ -1327,3 +1327,11 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v53: temporary scroll-probe readout in the activity sheet */
 .dbgline{font-size:10px;color:var(--mute);word-break:break-all;text-align:center;margin:6px 0 0;line-height:1.5}
+
+
+/* v54: audit fixes B — handwriting keeps clear of the card edges, the longest reaction label fits its button, film-back hint, editor labels */
+.mg .hand{left:4cqw;right:4cqw;width:auto}
+.rxstrip button{width:auto;min-width:56px;padding-left:8px;padding-right:8px}
+.vbackhint{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:11px;letter-spacing:.08em;color:rgb(255 255 255/.55)}
+.padhint{font-size:11.5px;color:var(--mute);text-align:center;margin:0 0 6px}
+.swlab{font-size:11.5px;color:var(--mute);align-self:center}
