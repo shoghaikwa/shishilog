@@ -1303,3 +1303,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .giftrows>.grow:first-child{margin-top:0}
 .giftrows>.grow:last-child{margin-bottom:0}
 .lbox .lsendbtn{flex:none;height:105px}
+
+/* v51: the activity empty-state note — second sentence always on one line */
+.acts .aempty p{font-size:13.5px}
+.acts .aempty .aem2{white-space:nowrap}
