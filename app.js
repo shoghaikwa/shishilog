@@ -163,10 +163,12 @@ function mgHtml(p){
 }
 const cropOf=p=>{const c=p.crop||{};const n=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;return{x:n(c.x,50,0,100),y:n(c.y,50,0,100),z:n(c.z,1,1,3)}};
 const cropCss=c=>`object-position:${c.x}% ${c.y}%;transform-origin:${c.x}% ${c.y}%;transform:scale(${c.z})`;
+const stickyHtml=p=>{const s=p.sticky;if(!s||(!s.t&&!s.img))return '';const col=INK_FG[s.ink]||INK_FG.k;const n=[...(s.t||'')].length;const fs=n>24?5.4:n>12?6.3:7.3;
+  return `<span class="sticky" aria-hidden="true">${s.img?`<img src="${blobUrl(s.img)}" data-mi="${esc(s.img)}" alt="">`:`<span class="sticky-t" style="color:${col};font-size:${fs}cqw">${esc(s.t)}</span>`}</span>`};
 function chekiHtml(p,tag='button',extra=''){
   const cr=cropOf(p);
   const r=Math.max(-3,Math.min(3,+p.tilt||0));
-  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="${esc((p.date||'').replace(/-/g,'.')+'の写真'+(p.memo?'「'+String(p.memo).slice(0,40)+'」':''))}" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}${stkHtml(p)}${rxBadge(p)}</${tag}>`;
+  return `<${tag} class="cheki${p.busy?' busy':''}${p.queued?' queued':''}" style="--r:${r}deg;position:relative" ${extra}><span class="chk"></span>${topHtml(p)}<div class="ph${p.src?'':' noimg'}"${p.bg?` style="background:#eee ${cr.x}% ${cr.y}%/cover url('${esc(p.bg)}')"`:''}>${p.src?`<img src="${esc(p.src)}"${p.net&&p.net!==p.src?` data-net="${esc(p.net)}"`:''} alt="${esc((p.date||'').replace(/-/g,'.')+'の写真'+(p.memo?'「'+String(p.memo).slice(0,40)+'」':''))}" style="${cropCss(cr)}" ${p.eager?'':'loading="lazy" '}decoding="async">`:''}</div>${mgHtml(p)}${stkHtml(p)}${rxBadge(p)}${stickyHtml(p)}</${tag}>`;
 }
 /* ---------- stickers (images listed in stickers/list.json) ---------- */
 let STK=[];const stkFile=id=>{const s=STK.find(x=>x.id===id);return s?'stickers/'+s.file:null};
@@ -1183,7 +1185,7 @@ async function dropLetter(l,tab){
   sheet.addEventListener('contextmenu',e=>{if(target(e))e.preventDefault()});
 })();
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id))||trash.find(p=>String(p.id)===String(l.photo_id));
-function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
+function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};if(p&&l.crop&&l.crop.sticky)p={...p,sticky:l.crop.sticky};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
 let sendW='0',sendFiles=null,sendTo='them',sendSlot='',fImg=null;
 /* one writing card for both faces: wSide says which face it writes on; the other face's draft waits in WS */
 let wSide='back';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:{mode:'text',text:'',ink:'k',strokes:[]}};
@@ -1200,10 +1202,10 @@ function showSend(files){
   const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,memo:WS.front.text,ink:WS.front.ink,memoImg:fImg,src:srcOf(cur),bg:thumbOf(cur)};
   posDraft=sendFiles?{x:50,y:50,z:1}:cropOf(cur);stDraft=sendFiles?[]:(cur.stickers||[]).map(x=>({...x}));stSel=-1;
   const ic=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const front=one?`<div class="lmedit" id="lmedit"><div class="stwrap">${chekiHtml({...base,nowx:true,crop:posDraft,stickers:[],eager:true},'div')}<div id="stLayer"></div></div></div>`
+  const front=one?`<div class="lmedit" id="lmedit"><div class="stwrap">${chekiHtml({...base,nowx:true,crop:posDraft,stickers:[],eager:true},'div')}<div id="stLayer"></div>${replyTo?'<div class="sticky" id="stickyPrev" hidden></div>':''}</div></div>`
     :`<div class="upgrid sm n${Math.min(upUrls.length,3)}">${upUrls.map(u=>`<span><img src="${u}" alt=""></span>`).join('')}</div>`;
-  sheet.innerHTML=`<div class="act send">
-  <div class="shead"><h3>${replyTo?'返事を送る':'チェキを送る'}</h3><p>${replyTo?`${esc(fromName(replyTo))}からのチェキに返事をします。写真はそのままでも、変えても大丈夫です`:one?'おもての書き込みや位置、シール、裏のひとことを決めて送ります':`${sendFiles.length}枚を、同じひとことで1枚ずつ送ります`}</p>${replyTo?`<label class="rechg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>写真を変える<input type="file" accept="image/*" id="rfile" hidden></label>`:''}</div>
+  sheet.innerHTML=`<div class="act send${replyTo?' reply':''}">
+  <div class="shead"><h3>${replyTo?'返事を送る':'チェキを送る'}</h3><p>${replyTo?`${esc(fromName(replyTo))}からのチェキに、付箋で返事を貼って送ります。相手の書き込みはそのまま残ります`:one?'おもての書き込みや位置、シール、裏のひとことを決めて送ります':`${sendFiles.length}枚を、同じひとことで1枚ずつ送ります`}</p>${replyTo?`<label class="rechg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>写真を変える<input type="file" accept="image/*" id="rfile" hidden></label>`:''}</div>
   <div class="stage">
     ${one?'':`<div class="sides" id="lside"><button type="button" data-ls="front" aria-pressed="true">おもて</button><button type="button" data-ls="back" aria-pressed="false">うら</button></div>`}
     <div class="faces" data-side="front"><div class="ffront">${front}</div><div class="fback"><div class="rearcard" id="lprev"></div></div></div>
@@ -1223,16 +1225,19 @@ function showSend(files){
 }
 let lSide='front';
 function setWSide(v){if(v===wSide||!$('#wside'))return;stash();wSide=v;unstash();for(const b of sheet.querySelectorAll('#wside [data-ws]'))b.setAttribute('aria-pressed',b.dataset.ws===v);lWriteUI()}
-function setSide(v){lSide=v;const f=sheet.querySelector('.send .faces');if(!f)return;setWSide(v);f.dataset.side=v;for(const b of sheet.querySelectorAll('#lside [data-ls]'))b.setAttribute('aria-pressed',b.dataset.ls===v);
+function setSide(v){if(replyTo){lSide='front';const f0=sheet.querySelector('.send .faces');if(f0)f0.dataset.side='front';return}lSide=v;const f=sheet.querySelector('.send .faces');if(!f)return;setWSide(v);f.dataset.side=v;for(const b of sheet.querySelectorAll('#lside [data-ls]'))b.setAttribute('aria-pressed',b.dataset.ls===v);
   if(v==='back'){for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',false);const pp=$('#lpPos'),ps=$('#lpStk');if(pp)pp.hidden=true;if(ps)ps.hidden=true;$('#lmedit')?.classList.remove('pos');stSel=-1;drawStk()}
   const t=sheet.querySelector('#ledit');if(t)t.classList.toggle('off',v==='back')}
 function frontPrev(){const g=sheet.querySelector('#lmedit .mg');if(!g)return;const F=faceOf('front'),col=INK_FG[F.ink]||INK_FG.k;
   if(F.mode==='pen'&&F.strokes.length){g.innerHTML='<canvas class="hand"></canvas>';const c=g.firstChild;c.style.width='100%';c.style.aspectRatio='1000/222';const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,F.strokes);return}
   const t=document.createElement('div');t.innerHTML=mgHtml({id:'fm'+F.ink+F.text,memo:F.text,ink:F.ink,memoImg:F.text.trim()||F.strokes.length?null:fImg});g.replaceWith(t.firstChild)}
+function stickyPrev(){const el=$('#stickyPrev');if(!el)return;const col=INK_FG[lInk]||INK_FG.k;
+  if(lMode==='pen'){if(!lStrokes.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;el.innerHTML='<canvas width="500" height="400"></canvas>';drawInk(el.firstChild,500,400,col,lStrokes);return}
+  const t=lText.trim();el.hidden=!t;el.innerHTML=t?`<span class="sticky-t" style="color:${col}">${esc(t)}</span>`:''}
 function rearPrev(){frontPrev();const el=$('#lprev');if(!el)return;const B=faceOf('back'),lMode=B.mode,lText=B.text,lStrokes=B.strokes,lInk=B.ink;const col=INK_FG[lInk]||INK_FG.k;
   if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='';return}
     el.innerHTML='<canvas class="lhand"></canvas>';const c=el.firstChild,r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,lStrokes);return}
-  el.innerHTML=lText.trim()?msgLines(lText,'prev',col):''}
+  el.innerHTML=lText.trim()?msgLines(lText,'prev',col):'';stickyPrev()}
 async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}return r}
 /* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
 const lExtra=(fx={})=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fx},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
@@ -1293,7 +1298,8 @@ function showLetter(l){
   <div class="row tight"><button class="btn pri" type="button" data-ma="flip">裏返す</button><button class="btn" type="button" data-ma="keep">閉じる</button></div>
   ${l.to_self||l.sender===myName?'':`<button type="button" class="replyb" data-ma="reply" data-rl="${esc(String(l.id))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>返事を送る</button>`}`;
   setLite(false);if(!dlg.open)dlg.showModal();
-  if(l.msg_img)ensureUrls([l.msg_img]).then(()=>{const im=sheet.querySelector('img.lhand');if(im)im.src=blobUrl(l.msg_img)}).catch(()=>{});
+  const simg=l.crop&&l.crop.sticky&&l.crop.sticky.img;const need=[l.msg_img,simg].filter(Boolean);
+  if(need.length)ensureUrls(need).then(()=>{const im=sheet.querySelector('img.lhand');if(im&&l.msg_img)im.src=blobUrl(l.msg_img);const si=sheet.querySelector('.sticky img');if(si&&simg)si.src=blobUrl(simg)}).catch(()=>{});
 }
 /* chekis lie loosely in the box: each one turned and nudged a little, the same way every time */
 function scatter(id,i){let h=2166136261;for(const ch of String(id))h=Math.imul(h^ch.charCodeAt(0),16777619);const r=k=>{h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return ((h>>>0)%1000)/1000*2-1};
@@ -1350,11 +1356,15 @@ sheet.addEventListener('click',async e=>{
           const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
           const id=await uploadOne(blob,small,{date,memo:'',ink:'k',tags:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),letterOnly:true,...(geo?{geo}:{})});
           if(!id)throw new Error('no id');
-          const {error}=await insLetter({sender:myName,photo_id:String(id),...pl,...ex,deliver_on:on});if(error)throw error;ok++}
+          const row=replyTo?{sender:myName,photo_id:String(id),msg:'',ink:pl.ink||'k',crop:{x:50,y:50,z:1,sticky:{t:pl.msg||'',ink:pl.ink||'k',...(pl.msg_img?{img:pl.msg_img}:{})}},stickers:[],deliver_on:on}:{sender:myName,photo_id:String(id),...pl,...ex,deliver_on:on};
+          const {error}=await insLetter(row);if(error)throw error;ok++}
         catch(err){console.error(err)}}
       clearUp();shutter();
       toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:`${ok}枚送りました`,3000);await loadLetters();return}
-    try{const {pl,fx}=await bothPay();const {error}=await insLetter({sender:myName,photo_id:String(cur.id),...pl,...lExtra(fx),deliver_on:on});if(error)throw error;
+    try{const {pl,fx}=await bothPay();
+      if(replyTo){const orig=replyTo,sticky={t:pl.msg||'',ink:pl.ink||'k',...(pl.msg_img?{img:pl.msg_img}:{})};
+        const {error}=await insLetter({sender:myName,photo_id:String(orig.photo_id),msg:orig.msg||'',ink:orig.ink||'k',...(orig.msg_img?{msg_img:orig.msg_img}:{}),crop:{...(orig.crop||{}),sticky},stickers:Array.isArray(orig.stickers)?orig.stickers:[],deliver_on:on});if(error)throw error}
+      else{const {error}=await insLetter({sender:myName,photo_id:String(cur.id),...pl,...lExtra(fx),deliver_on:on});if(error)throw error}
       await loadLetters();afterSend();toast('送りました',2500)}
     catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
   }

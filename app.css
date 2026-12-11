@@ -1049,3 +1049,16 @@ button.rxchip{font:inherit;cursor:pointer}
 /* ---- 2026-12-11 v26: letter view — tighten the gap between the hint line and the reaction slot ---- */
 #dlg>.sh:has(>.flip) .fliphint{margin-bottom:-5px}
 #dlg>.sh:has(>.flip) .rxbar{margin-top:-5px}
+
+/* ---- 2026-12-11 v27: replies are sticky notes pasted over the original cheki; reply editor fits one screen ---- */
+.cheki .sticky{position:absolute;right:5%;bottom:12.5%;width:47%;aspect-ratio:4/3.3;background:linear-gradient(180deg,#fff0b3,#ffe37e);rotate:-4deg;box-shadow:0 .8cqw 2.4cqw rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;padding:3cqw;box-sizing:border-box;z-index:4;pointer-events:none}
+.cheki .sticky::before{content:'';position:absolute;top:-1.6cqw;left:50%;translate:-50% 0;width:36%;height:3.6cqw;background:rgb(255 255 255/.6);box-shadow:0 .3cqw .8cqw rgb(0 0 0/.18);rotate:-2deg}
+.cheki .sticky-t{font-family:"zatsuA","zatsuB",Yomogi,sans-serif;line-height:1.35;text-align:center;white-space:pre-wrap;word-break:break-all}
+.cheki .sticky img{width:100%;height:100%;object-fit:contain}
+.send.reply #ledit,.send.reply .lpanel,.send.reply #wside{display:none}
+.send.reply .faces{width:min(190px,52vw,calc((100dvh - 545px)/1.622))}
+#stickyPrev{position:absolute;right:5%;bottom:12.5%;width:47%;aspect-ratio:4/3.3;background:linear-gradient(180deg,#fff0b3,#ffe37e);rotate:-4deg;box-shadow:0 3px 9px rgb(0 0 0/.35);display:flex;align-items:center;justify-content:center;padding:6px;box-sizing:border-box;z-index:5;color:#262421}
+#stickyPrev[hidden]{display:none}
+#stickyPrev::before{content:'';position:absolute;top:-5px;left:50%;translate:-50% 0;width:36%;height:11px;background:rgb(255 255 255/.6);box-shadow:0 1px 2px rgb(0 0 0/.18);rotate:-2deg}
+#stickyPrev .sticky-t{font-family:"zatsuA","zatsuB",Yomogi,sans-serif;font-size:14px;line-height:1.35;text-align:center;white-space:pre-wrap;word-break:break-all}
+#stickyPrev canvas{width:100%;height:100%}
