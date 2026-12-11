@@ -1237,10 +1237,14 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .rd.snowfall i{animation-duration:4.5s}
 
 /* v39: the speech bubble never leaves the room — it shifts inward near the edges */
-#roomPet.bleft .roomBubble{left:2px;transform:none}
+#roomPet.bleft .roomBubble{left:2px;transform:none;translate:0 0}
 #roomPet.bleft .roomBubble::after{left:30px;margin-left:0}
-#roomPet.bright .roomBubble{left:auto;right:2px;transform:none}
+#roomPet.bright .roomBubble{left:auto;right:2px;transform:none;translate:0 0}
 #roomPet.bright .roomBubble::after{left:auto;right:30px;margin-left:0}
 
 /* v40: bubble tail follows the fitted position (JS sets --tail in px) */
 #room .roomBubble::after{left:var(--tail,50%);margin-left:0}
+
+/* v41: small build-version label next to the logo */
+.ver{font-size:9px;font-weight:700;color:rgb(255 255 255/.5);letter-spacing:.03em;white-space:nowrap}
+.login .ver{display:block;margin-top:2px;color:rgb(255 255 255/.45)}

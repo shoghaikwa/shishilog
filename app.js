@@ -1,4 +1,5 @@
 {
+const BUILD='202612111747';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1513,7 +1514,7 @@ const ROOM_POSES={idle:'pm-idle',side:'pm-walk',run:'pm-run',carry:'pm-carry',so
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=20,roomStarted=false,roomSkyH=-1;
 function roomPose(k){const img=$('#roomPetImg');if(!img||!ROOM_POSES[k])return;img.src='stickers/'+ROOM_POSES[k]+'.webp';if(k!=='side'&&k!=='run'){const p=$('#roomPet');if(p)p.classList.remove('flip')}}
-function roomBubbleFit(){const b=$('#roomBubble'),r=$('#room');if(!b||!r||b.hidden)return;const rw=r.clientWidth,cx=roomX/100*rw,bw=b.offsetWidth;if(!bw)return;const want=Math.max(4,Math.min(cx-bw/2,rw-bw-4));b.style.left=(want-(cx-42))+'px';b.style.transform='none';b.style.setProperty('--tail',Math.max(10,Math.min(cx-want-6,bw-16))+'px')}
+function roomBubbleFit(){const b=$('#roomBubble'),r=$('#room');if(!b||!r||b.hidden)return;const rw=r.clientWidth,cx=roomX/100*rw,bw=b.offsetWidth;if(!bw)return;const want=Math.max(4,Math.min(cx-bw/2,rw-bw-4));b.style.left=(want-(cx-42))+'px';b.style.transform='none';b.style.translate='0 0';b.style.setProperty('--tail',Math.max(8,Math.min(cx-want,bw-10))+'px')}
 function roomSay(t,ms){const b=$('#roomBubble');if(!b)return;b.textContent=t;b.hidden=false;roomBubbleFit();clearTimeout(roomSay.t);roomSay.t=setTimeout(()=>{b.hidden=true},ms||3400)}
 function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;const d=dur||3.2;p.classList.toggle('flip',x<roomX);roomX=x;roomPose(pose||'side');p.style.transitionDuration=d+'s';p.style.left=x+'%';p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>{p.classList.remove('walking');roomBubbleFit()},d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
