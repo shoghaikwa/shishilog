@@ -997,10 +997,8 @@ function patchRxBadges(){for(const el of document.querySelectorAll('#main .cheki
   const html=rs.slice(0,2).map(r=>`<img src="stickers/${esc(r.memo)}.webp" alt="">`).join('');
   if(b)b.innerHTML=html;else{const s=document.createElement('span');s.className='rxbd';s.innerHTML=html;el.appendChild(s)}}}
 function rxBarHtml(){
-  const rs=rxFor(cur.id),mine=rs.find(r=>r.actor===myName);
-  return `<div class="rxrow">${rs.map(r=>`<span class="rxchip${r.actor===myName?' me':''}"><img src="stickers/${esc(r.memo)}.webp" alt="">${esc(r.actor===myName?'あなた':r.actor)}</span>`).join('')}
-  <button type="button" class="rxadd" data-rxadd aria-expanded="${rxOpen}"><svg viewBox="0 0 24 24" width="16" height="16" fill="${mine?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.8 4.6a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1z"/></svg>リアクション</button></div>
-  ${rxOpen?`<div class="rxtray">${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt=""><span>${esc(label)}</span></button>`).join('')}</div><p class="rxhint">同じものをもう一度押すと外れます</p>`:''}`;
+  const rs=rxFor(cur.id),mine=rs.find(r=>r.actor===myName),other=rs.find(r=>r.actor!==myName);
+  return `<div class="rxstrip">${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt="">${other&&other.memo===id?`<i class="rxwho">${esc(other.actor.slice(0,1))}</i>`:''}<span>${esc(label)}</span></button>`).join('')}</div>`;
 }
 function renderRxBar(){const b=sheet.querySelector('#rxbar');if(b)b.innerHTML=rxBarHtml()}
 async function toggleRx(stamp){
