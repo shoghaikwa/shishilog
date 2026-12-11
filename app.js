@@ -1,6 +1,6 @@
 {
-const BUILD='202612111845';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='4.6';
+const BUILD='202612111906';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='4.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -525,7 +525,14 @@ sheet.addEventListener('change',e=>{if(e.target.id!=='lfile')return;const list=[
 let lite=false;
 const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
-function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;setLite(false);showView();if(!dlg.open)dlg.showModal()}
+let retAnchor=null;
+dlg.addEventListener('beforetoggle',e=>{if(e.newState==='open'&&!retAnchor)retAnchor={y:window.scrollY}});
+dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const fix=()=>{let done=false;const id=cur&&cur.id,el=id?document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]'):null;
+  if(el&&ra.id&&String(id)===String(ra.id)&&ra.top!=null){window.scrollBy(0,el.getBoundingClientRect().top-ra.top);done=true}
+  else if(el){el.scrollIntoView({block:'center'});done=true}
+  if(!done&&ra.y!=null)window.scrollTo(0,ra.y)};
+  requestAnimationFrame(()=>requestAnimationFrame(fix));setTimeout(fix,280)});
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
