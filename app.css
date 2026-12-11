@@ -1248,3 +1248,27 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v41: small build-version label next to the logo */
 .ver{font-size:9px;font-weight:700;color:rgb(255 255 255/.5);letter-spacing:.03em;white-space:nowrap}
 .login .ver{display:block;margin-top:2px;color:rgb(255 255 255/.45)}
+
+/* v42: subtler version tag; the window shows the real sky — weather, season, daylight */
+.ver{font-size:8px;color:rgb(255 255 255/.35)}
+#room.wx-pcloud .roomWin{background:linear-gradient(180deg,#a8cdea,#dceefb)}
+#room.wx-cloud .roomWin{background:linear-gradient(180deg,#aebbc4,#d3dde2)}
+#room.wx-rain .roomWin{background:linear-gradient(180deg,#7e93a6,#a9bccb)}
+#room.wx-snow .roomWin{background:linear-gradient(180deg,#e8eef4,#ffffff)}
+#room.wx-fog .roomWin{background:linear-gradient(180deg,#cfd4d6,#e8eaea)}
+#room.evening.wx-cloud .roomWin{background:linear-gradient(180deg,#c7a184,#e3c9a8)}
+#room.evening.wx-rain .roomWin{background:linear-gradient(180deg,#8a7f78,#b3a08e)}
+#room.night.wx-cloud .roomWin,#room.night.wx-rain .roomWin{background:linear-gradient(180deg,#232c42,#37455f)}
+#room.night.wx-snow .roomWin{background:linear-gradient(180deg,#4a5a78,#6d81a3)}
+.roomWin .winRain{position:absolute;inset:0;display:none;z-index:2;background:repeating-linear-gradient(100deg,transparent 0 9px,rgb(255 255 255/.4) 9px 10.5px);animation:winrain .45s linear infinite}
+#room.wx-rain .winRain{display:block}
+@keyframes winrain{to{background-position:-19px 34px}}
+.roomWin .winSeason{position:absolute;inset:0;display:none;z-index:2;overflow:hidden}
+#room.se-spring .winSeason,#room.se-autumn .winSeason{display:block}
+.roomWin .winSeason i{position:absolute;top:-6px;width:6px;height:6px;border-radius:60% 40% 60% 40%;background:#f7a8c4;opacity:.9;animation:roomfall 6s linear infinite}
+#room.se-autumn .winSeason i{background:#e08a3c}
+.roomWin .winSeason i:nth-child(1){left:12%;animation-delay:0s}
+.roomWin .winSeason i:nth-child(2){left:34%;animation-delay:2.2s;animation-duration:7s}
+.roomWin .winSeason i:nth-child(3){left:55%;animation-delay:4s}
+.roomWin .winSeason i:nth-child(4){left:74%;animation-delay:1.2s;animation-duration:6.6s}
+.roomWin .winSeason i:nth-child(5){left:90%;animation-delay:3.1s}
