@@ -1307,3 +1307,20 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v51: the activity empty-state note — second sentence always on one line */
 .acts .aempty p{font-size:13.5px}
 .acts .aempty .aem2{white-space:nowrap}
+
+/* v52: the letter-notice sheet, designed: centred composition with icon-badge and bell visuals */
+.lnot{display:grid;justify-items:center;text-align:center;padding:10px 2px 0}
+.lnot-mascot{width:92px;height:auto}
+.lnot h3{font-size:21px;margin:12px 0 0;letter-spacing:.04em}
+.lnot-sub{color:var(--mute);font-size:12.5px;margin:7px 0 0}
+.lnot-body{font-size:14.5px;line-height:1.7;margin:18px 0 0;text-wrap:balance}
+.lnot-vis{display:flex;gap:12px;justify-content:center;width:100%;margin:22px 0 0}
+.lnot-vis figure{flex:1;max-width:158px;margin:0;display:grid;justify-items:center;gap:11px;background:rgb(255 255 255/.05);border:1px solid rgb(255 255 255/.06);border-radius:18px;padding:18px 8px 13px}
+.lnot-vis figcaption{font-size:11.5px;color:var(--mute);line-height:1.55}
+.lnot-icon{position:relative;width:58px;height:58px}
+.lnot-icon img{width:100%;height:100%;display:block;border-radius:14px}
+.lnot-bell{position:relative;width:58px;height:58px;border-radius:50%;background:rgb(255 255 255/.08);display:grid;place-items:center;color:var(--ink)}
+.lnot-vis em{position:absolute;top:-6px;right:-8px;min-width:21px;height:21px;border-radius:11px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;font-style:normal;display:grid;place-items:center;padding:0 5px;box-shadow:0 2px 6px rgb(0 0 0/.4)}
+.lnot-bell em{top:-2px;right:-4px}
+.lnot-btn{margin-top:24px;width:100%;height:52px;border:0;border-radius:999px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;letter-spacing:.05em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lnot-btn:active{filter:brightness(1.07)}

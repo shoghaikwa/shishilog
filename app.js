@@ -1,6 +1,6 @@
 {
-const BUILD='202612111841';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='4.4';
+const BUILD='202612111843';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='4.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1053,9 +1053,17 @@ function actLine(a){
 }
 function showLetterNotice(){
   setLite(true);
-  sheet.innerHTML=`<div class="act"><div class="shead"><h3>おてがみのお知らせ</h3><p>しし丸郵便局からのお知らせです</p></div>
-  <div class="aempty"><img src="stickers/shishi-letter.webp" alt="" style="width:104px;height:auto"><p>おてがみが届いたら、通知でお知らせするようにしました。<br>アプリを開いたとき、ベルの数字と<br>ホーム画面のバッジで分かります。</p></div>
-  <div class="row"><button type="button" class="btn acc grow" data-a="close">わかった</button></div></div>`;
+  sheet.innerHTML=`<div class="lnot">
+  <img class="lnot-mascot" src="stickers/shishi-letter.webp" alt="">
+  <h3>おてがみのお知らせ</h3>
+  <p class="lnot-sub">しし丸郵便局から、大切なお知らせです</p>
+  <p class="lnot-body">おてがみが届いたら、通知でお知らせします。</p>
+  <div class="lnot-vis">
+    <figure><span class="lnot-icon"><img src="apple-touch-icon.png" alt=""><em>1</em></span><figcaption>ホーム画面のアイコンに<br>バッジが出ます</figcaption></figure>
+    <figure><span class="lnot-bell"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><em>1</em></span><figcaption>アプリのベルにも<br>数字が出ます</figcaption></figure>
+  </div>
+  <button type="button" class="lnot-btn" data-a="close">わかった</button>
+  </div>`;
   if(!dlg.open)dlg.showModal();
 }
 function showActs(keep){
@@ -1476,7 +1484,7 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();setTimeout(()=>{try{if(!localStorage.getItem('shishi-lnote1')&&!dlg.open){localStorage.setItem('shishi-lnote1','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
+  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();setTimeout(()=>{try{if(!localStorage.getItem('shishi-lnote2')&&!dlg.open){localStorage.setItem('shishi-lnote2','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
     const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null,deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
