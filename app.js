@@ -1,6 +1,6 @@
 {
-const BUILD='202612112309';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.9';
+const BUILD='202612112325';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -201,7 +201,7 @@ function showDailySplash(){
       let gone=false;
       const hide=open=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();if(open)openPhoto(dp.id)},280)};
       el.addEventListener('click',e=>hide(!!e.target.closest('.cheki')));
-      setTimeout(()=>hide(false),2000);
+      setTimeout(()=>hide(false),3000);
     },Math.max(0,1750-performance.now()));
   };
   attempt();
@@ -1234,7 +1234,7 @@ const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPh
 function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};if(p&&l.crop&&l.crop.sticky)p={...p,sticky:l.crop.sticky};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
 let sendFiles=null,sendTo='them',fImg=null;
 /* one writing card for both faces: wSide says which face it writes on; the other face's draft waits in WS */
-let wSide='back';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:{mode:'text',text:'',ink:'k',strokes:[]}};
+let wSide='front';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:{mode:'text',text:'',ink:'k',strokes:[]}};
 const stash=()=>{WS[wSide]={mode:lMode,text:lText,ink:lInk,strokes:lStrokes}};
 const unstash=()=>{const t=WS[wSide];lMode=t.mode;lText=t.text;lInk=t.ink;lStrokes=t.strokes};
 const faceOf=k=>k===wSide?{mode:lMode,text:lText,ink:lInk,strokes:lStrokes}:WS[k];
@@ -1243,7 +1243,7 @@ function showSend(files){
   if(!myName){askName(()=>showSend(files));return}
   sendTo='them';lMode='text';lText='';lInk='k';lStrokes=[];lSide='front';room(0);
   const one=!sendFiles||sendFiles.length===1;
-  fImg=sendFiles?null:(cur.memoImg||null);wSide='back';
+  fImg=sendFiles?null:(cur.memoImg||null);wSide='front';
   WS.front={mode:'text',text:sendFiles||cur.memoImg?'':String(cur.memo||''),ink:sendFiles?'k':(INK.includes(cur.ink)?cur.ink:'k'),strokes:[]};WS.back={mode:'text',text:'',ink:'k',strokes:[]};
   const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,memo:WS.front.text,ink:WS.front.ink,memoImg:fImg,src:srcOf(cur),bg:thumbOf(cur)};
   posDraft=sendFiles?{x:50,y:50,z:1}:cropOf(cur);stDraft=sendFiles?[]:(cur.stickers||[]).map(x=>({...x}));stSel=-1;
@@ -1260,7 +1260,7 @@ function showSend(files){
     <div class="lpanel" id="lpStk" hidden><div class="sttray">${STK.filter(x=>!x.hidden).map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join('')}</div>
       <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div></div>`:''}
   </div>
-  <section class="scard"><div class="st"><b>ひとこと</b><small>なくても大丈夫</small>${one?`<div class="wside" id="wside" role="group" aria-label="書く面"><button type="button" data-ws="front" aria-pressed="false">おもて</button><button type="button" data-ws="back" aria-pressed="true">うら</button></div>`:''}</div>
+  <section class="scard"><div class="st"><b>ひとこと</b><small>なくても大丈夫</small>${one?`<div class="wside" id="wside" role="group" aria-label="書く面"><button type="button" data-ws="front" aria-pressed="true">おもて</button><button type="button" data-ws="back" aria-pressed="false">うら</button></div>`:''}</div>
     <div class="wrow"><div class="seg" id="lmode"><button type="button" data-lm="text" aria-pressed="true">文字</button><button type="button" data-lm="pen" aria-pressed="false">手書き</button></div>
     <div class="sw inks" id="lInk" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-li="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i==='k'}"><span class="pen"></span></button>`).join('')}</div></div>
     <div id="lwrite"></div></section>
