@@ -916,7 +916,8 @@ header .logo{height:auto;width:min(168px,37vw)}
 .cheki .top .wx small{color:#5c5c5c;font-weight:600}
 #months{mask-image:linear-gradient(90deg,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent)}
 .guide .gcard{height:76px;padding-bottom:9px;font-size:11.5px;background-size:46px 44px}
-.guide .gart:has(.gface){padding-right:38px}
+.guide .gart:has(.gface){padding-inline:38px}
+.guide .gl{width:fit-content;max-width:min(302px,100%);margin-inline:auto}
 .guide .gface{height:40px}
 .acts .lmenu{margin-bottom:12px}
 
