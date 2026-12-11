@@ -1088,3 +1088,10 @@ button.rxchip{font:inherit;cursor:pointer}
 /* ---- 2026-12-11 v33: guide text — lines share one left edge, the block itself stays centred ---- */
 .guide .gd{text-align:left;width:fit-content;max-width:min(29em,100%);margin-inline:auto}
 .guide .gl{width:100%;max-width:none;min-width:0}
+/* the letter is flat (no 3D layers) except while it is turning; only the face being shown is drawn */
+.flip:not(.turning) .in{transform:none!important;transform-style:flat;transition:none}
+.flip:not(.turning) .face{backface-visibility:visible;-webkit-backface-visibility:visible}
+.flip:not(.turning) .rear{transform:none}
+.flip:not(.turning):not(.back) .rear,.flip.back:not(.turning) .face:not(.rear){visibility:hidden}
+/* nothing behind an open sheet keeps animating */
+html.locked .boxfab img,html.locked .mailin,html.locked .mailin .env,html.locked .gthumb .new,html.locked #main *{animation-play-state:paused!important}

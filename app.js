@@ -1295,6 +1295,21 @@ sheet.addEventListener('click',e=>{
   const k=e.target.closest('#lInk [data-li]');if(k){lInk=k.dataset.li;for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b===k);lMode==='pen'?$('#lpad')?._paint():lWriteUI();return}
   const p=e.target.closest('[data-lp]');if(p){if(p.dataset.lp==='undo')lStrokes.pop();else lStrokes=[];$('#lpad')?._paint();return}
 });
+/* iOS Safari keeps a 3D (preserve-3d) layer and a full-size photo inside it as GPU textures for as long as the
+   letter stays open, and repeatedly runs out of memory (「問題が繰り返し起きました」). So: 3D only while turning,
+   and the open letter shows a screen-sized copy of the photo instead of the original. */
+function flipTo(){const f=$('#flip');if(!f)return;const inn=f.querySelector('.in');
+  inn.style.transition='none';f.classList.add('turning');void inn.offsetWidth;inn.style.transition='';
+  requestAnimationFrame(()=>{f.classList.toggle('back');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('turning'),900)})}
+const dispCache=new Map();
+function shrinkFor(img){if(!img||!img.src||img.dataset.small)return;const src=img.src;img.dataset.small='1';
+  if(dispCache.has(src)){img.src=dispCache.get(src);return}
+  const o=new Image();o.crossOrigin='anonymous';o.decoding='async';
+  o.onload=()=>{try{const M=1400,k=Math.min(1,M/Math.max(o.naturalWidth,o.naturalHeight));if(k>=1)return;
+    const c=document.createElement('canvas');c.width=Math.round(o.naturalWidth*k);c.height=Math.round(o.naturalHeight*k);
+    c.getContext('2d').drawImage(o,0,0,c.width,c.height);o.src='';
+    c.toBlob(b=>{c.width=c.height=0;if(!b)return;const u=URL.createObjectURL(b);dispCache.set(src,u);if(img.isConnected&&img.src===src)img.src=u},'image/jpeg',.9)}catch(e){}};
+  o.src=src}
 function showLetter(l){
   markOpened(l.id);updMail();
   const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));rxOpen=false;rxTarget=String(l.photo_id);room(150);
@@ -1304,6 +1319,7 @@ function showLetter(l){
   <div class="row tight"><button class="btn pri" type="button" data-ma="flip">裏返す</button><button class="btn" type="button" data-ma="keep">閉じる</button></div>
   ${l.to_self||l.sender===myName?'':`<button type="button" class="replyb" data-ma="reply" data-rl="${esc(String(l.id))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v5"/></svg>返事を送る</button>`}`;
   setLite(false);if(!dlg.open)dlg.showModal();
+  shrinkFor(sheet.querySelector('#flip .face:not(.rear) .cheki img'));
   const simg=l.crop&&l.crop.sticky&&l.crop.sticky.img;const need=[l.msg_img,simg].filter(Boolean);
   if(need.length)ensureUrls(need).then(()=>{const im=sheet.querySelector('img.lhand');if(im&&l.msg_img)im.src=blobUrl(l.msg_img);const si=sheet.querySelector('.sticky img');if(si&&simg)si.src=blobUrl(simg)}).catch(()=>{});
 }
@@ -1341,13 +1357,13 @@ sheet.addEventListener('click',async e=>{
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
   const cc=e.target.closest('[data-cancel]');if(cc){if(!await ask('この配送をキャンセルしますか？',l0(cc).to_self?'':'相手には届かず、キャンセルしたことも知らされません。',[{k:'y',label:'配送をキャンセル',cls:'pri danger'}]))return;try{await wipeLetter(l0(cc));showBox('out');toast('配送をキャンセルしました',2500)}catch(err){console.error(err);toast('キャンセルできませんでした。もう一度お試しください',3000)}return}
-  if(e.target.closest('#flip')){$('#flip').classList.toggle('back');return}
+  if(e.target.closest('#flip')){flipTo();return}
   const a=e.target.closest('[data-ma]')?.dataset.ma;if(!a)return;
   if(a==='give'){replyTo=null;showSend()}
   else if(a==='reply'){const l=letters.find(x=>String(x.id)===e.target.closest('[data-rl]').dataset.rl);const p=l&&letterPhoto(l);if(!p){toast('写真が見つかりませんでした',2500);return}
     replyTo=l;cur={...p,crop:l.crop||p.crop,stickers:Array.isArray(l.stickers)?l.stickers:p.stickers};clearUp();showSend()}
   else if(a==='box')showBox('in');
-  else if(a==='flip')$('#flip').classList.toggle('back');
+  else if(a==='flip')flipTo();
   else if(a==='keep'){back();const n=waiting();if(n.length)setTimeout(()=>toast(`ほかにも${n.length}枚届いています`,2500),300)}
   else if(a==='lsend'){
     const on=today();sendTo='them';sendSlot='';
