@@ -1,6 +1,6 @@
 {
-const BUILD='202612112159';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.6';
+const BUILD='202612112206';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='5.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -181,8 +181,9 @@ function stkHtml(p){const l=p.stickers||[];if(!l.length)return '';return l.map(x
 
 let lastKey='';
 const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
-const byOrder=(a,b)=>(a.date||'').localeCompare(b.date||'')||ordOf(a)-ordOf(b)||(a.at||0)-(b.at||0);
+const byOrder=(a,b)=>(b.date||'').localeCompare(a.date||'')||ordOf(a)-ordOf(b)||(b.at||0)-(a.at||0);
 const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
+const dailyPick=()=>{const pool=photos.filter(p=>!p.busy);if(!pool.length)return null;const pickFor=ds=>{let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;return pool[h%pool.length]};const t=pickFor(today());if(pool.length<2)return t;const y=pickFor(ymd(new Date(Date.now()-864e5)));return y.id===t.id?pool[(pool.indexOf(t)+1)%pool.length]:t};
 async function moveCur(d){
   const sb=sibsOf(cur),i=sb.findIndex(x=>x.id===cur.id),j=i+d;
   if(i<0||j<0||j>=sb.length)return;
@@ -259,8 +260,10 @@ function render(){
     if(mem.length){
       memHtml=`<h2 class="memh">思い出<small style="font-size:13px">${memLabel}</small></h2><div class="memrow">${mem.slice(0,6).map(p=>chekiHtml({...p,src:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"`)).join('')}</div>`}
   }
-  lastKey=key+'|mem:'+(memHtml.match(/data-id="[^"]+"/g)||[]).join(',');const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
-  const html=memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
+  const dp=(!tagF&&!q&&month==='all')?dailyPick():null;
+  const dailyHtml=dp?`<h2 class="memh">今日の一枚<small style="font-size:13px">${esc(penDate(dp.date))}</small></h2><div class="dailyrow">${chekiHtml({...dp,src:thumbOf(dp),net:dp.thumb?blobUrl(dp.thumb):srcOf(dp)},'button',`data-id="${esc(dp.id)}" data-k="${esc(sig(dp))}" aria-label="${esc(penDate(dp.date))}の写真"`)}</div>`:'';
+  lastKey=key+'|mem:'+(memHtml.match(/data-id="[^"]+"/g)||[]).join(',')+'|day:'+(dp?dp.id:'');const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
+  const html=dailyHtml+memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
   const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
   const t=document.createElement('template');t.innerHTML=html;

@@ -1344,3 +1344,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .send .sides button{min-height:36px}
 .stctl .btn{min-height:40px}
 .adel{width:36px;height:36px}
+
+/* v56: today's one photo, right under the post office */
+.dailyrow{display:flex;justify-content:center;padding:4px 0 2px}
+.dailyrow .cheki{flex:none;width:min(290px,72vw)}
+#main .memh:first-child{margin-top:10px}
