@@ -1359,3 +1359,14 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #dailySplash .ds-h small{font-size:14px;margin-left:10px;opacity:.75}
 #dailySplash .ds-cheki .cheki{width:min(280px,74vw);margin:0 auto}
 #dailySplash .ds-hint{color:#fff;opacity:.55;font-size:12.5px;margin:14px 0 0}
+
+/* v58: at night (and dusk) the window must stay dark whatever the weather */
+#room.night.wx-pcloud .roomWin{background:linear-gradient(180deg,#31456f,#54688f)}
+#room.night.wx-cloud .roomWin{background:linear-gradient(180deg,#2c364c,#49536b)}
+#room.night.wx-rain .roomWin{background:linear-gradient(180deg,#27334d,#3f4f6e)}
+#room.night.wx-snow .roomWin{background:linear-gradient(180deg,#3b4a6b,#61708f)}
+#room.night.wx-fog .roomWin{background:linear-gradient(180deg,#39404f,#59616f)}
+#room.evening.wx-pcloud .roomWin{background:linear-gradient(180deg,#f2a65e,#f7cf9e)}
+#room.evening.wx-rain .roomWin{background:linear-gradient(180deg,#c98d5f,#e0b98d)}
+#room.evening.wx-snow .roomWin{background:linear-gradient(180deg,#e8b083,#f4d9b8)}
+#room.evening.wx-fog .roomWin{background:linear-gradient(180deg,#cbb59b,#e2cfb2)}
