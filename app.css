@@ -869,3 +869,28 @@ h1{min-width:0}
 /* ---- 2026-12-11 redesign v5: the gift box grows to fit, nothing is cut ---- */
 .lbox .boxin,.lbox[data-tab=out] .boxin{height:auto;min-height:268px;max-height:min(56dvh,490px)}
 .lbox .boxin .lgrid:has(>button:only-child){grid-template-columns:minmax(0,176px)}
+
+/* ---- 2026-12-11 redesign v6: post becomes a gift list (no inner scroll) ---- */
+.lbox .giftbox{
+ background:
+  radial-gradient(90% 55% at 50% 0%,rgb(255 255 255/.8),transparent 60%),
+  linear-gradient(90deg,transparent calc(50% - 13px),rgb(216 84 44/.13) calc(50% - 13px),rgb(216 84 44/.13) calc(50% + 13px),transparent calc(50% + 13px)),
+  radial-gradient(circle at 15px 15px,rgb(176 116 32/.1) 2px,transparent 2.8px) 0 0/26px 26px,
+  linear-gradient(#faf0da,#f5e3c0);
+ border:1px solid #e6cf9e;border-radius:22px;padding:12px;margin:4px 0 6px;
+ box-shadow:inset 0 12px 20px -12px rgb(146 100 30/.3),0 10px 24px -12px rgb(0 0 0/.55)}
+.giftrows{display:grid;gap:10px;max-height:min(46dvh,430px);overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.giftrows::-webkit-scrollbar{display:none}
+.grow{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;background:#fffdf6;border-radius:16px;padding:10px 12px;cursor:pointer;text-align:left;border-left:6px solid #e8a13c;box-shadow:0 2px 4px rgb(146 100 30/.16),0 10px 18px -12px rgb(146 100 30/.45);animation:pdrop .5s cubic-bezier(.2,.85,.3,1.1) both;animation-delay:calc(var(--i,0)*60ms);-webkit-tap-highlight-color:transparent}
+.grow:active{scale:.985}
+.gthumb{flex:none;width:52px;position:relative;rotate:var(--rot,0deg);line-height:0}
+.gthumb .cheki{width:100%;box-shadow:0 3px 8px -3px rgb(90 60 10/.5)}
+.gthumb .new{position:absolute;top:-9px;left:-8px;width:34px;height:34px;background:url(new.png) center/contain no-repeat;z-index:3;rotate:-8deg;filter:drop-shadow(0 3px 5px rgb(0 0 0/.35));animation:newpop 1.6s ease-in-out infinite}
+.gtx{flex:1;min-width:0;display:grid;gap:2px}
+.gtx b{font-size:15px;color:#3a2c1c;letter-spacing:.02em}
+.gtx small{font-size:12px;color:#9a7c55}
+.grow .chev{flex:none;color:#cfa96e}
+.lbox .giftbox .lempty{display:grid;justify-items:center;gap:8px;padding:18px 0 10px;text-align:center}
+.lbox .giftbox .lempty p{margin:0;font-weight:700;color:#5a422a;font-size:15px}
+.lbox .giftbox .lempty small{font-size:12px;color:#a07f52}
+@media (prefers-reduced-motion:reduce){.grow{animation:none}.gthumb .new{animation:none}}
