@@ -1030,3 +1030,8 @@ button.rxchip{font:inherit;cursor:pointer}
 
 /* ---- 2026-12-11 v21: letter flip keeps its natural size — auto margins centre it, they do not stretch it ---- */
 #dlg>.sh:has(>.flip)>.flip{flex:none;margin:auto;display:block}
+
+/* ---- 2026-12-11 v22: revert the letter-view bottom-pinning; letter cheki slightly smaller so the reaction row fits ---- */
+#dlg>.sh:has(>.flip){display:grid}
+#dlg>.sh:has(>.flip)>.flip{flex:none;margin:0;display:block}
+.sh:has(>.flip) .cheki{width:min(460px,78vw,calc((100dvh - var(--room)) / 1.622))}
