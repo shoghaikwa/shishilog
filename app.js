@@ -1,6 +1,6 @@
 {
-const BUILD='202612111836';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='4.3';
+const BUILD='202612111841';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='4.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1046,9 +1046,17 @@ function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった�
 function actLine(a){
   const n=(a.photo_ids||[]).length;
   if(a.kind==='add')return `が写真を${n>1?n+'枚':''}追加しました`;
+  if(a.kind==='letter')return 'がおてがみを送りました';
   if(a.kind==='memo')return a.memo?`が書き込みました：<q>${esc(a.memo)}</q>`:'が手書きで書き込みました';
   if(a.kind==='reaction')return `が「${esc(rxLabel(a.memo))}」とリアクションしました`;
   return 'が更新しました';
+}
+function showLetterNotice(){
+  setLite(true);
+  sheet.innerHTML=`<div class="act"><div class="shead"><h3>おてがみのお知らせ</h3><p>しし丸郵便局からのお知らせです</p></div>
+  <div class="aempty"><img src="stickers/shishi-letter.webp" alt="" style="width:104px;height:auto"><p>おてがみが届いたら、通知でお知らせするようにしました。<br>アプリを開いたとき、ベルの数字と<br>ホーム画面のバッジで分かります。</p></div>
+  <div class="row"><button type="button" class="btn acc grow" data-a="close">わかった</button></div></div>`;
+  if(!dlg.open)dlg.showModal();
 }
 function showActs(keep){
   const s=keep?(sheet.dataset.seen||''):seenAt();sheet.dataset.seen=s;
@@ -1259,7 +1267,7 @@ function rearPrev(){frontPrev();const el=$('#lprev');if(!el)return;const B=faceO
   if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='';return}
     el.innerHTML='<canvas class="lhand"></canvas>';const c=el.firstChild,r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,lStrokes);return}
   el.innerHTML=lText.trim()?msgLines(lText,'prev',col):'';stickyPrev()}
-async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}return r}
+async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}if(!r.error){try{await sb.from('activity').insert({actor:myName||'だれか',kind:'letter',photo_ids:[],memo:''});loadActs()}catch(e){}}return r}
 /* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
 const lExtra=(fx={})=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fx},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
 async function frontPay(){if(!$('#lmedit'))return {};const F=WS.front;
@@ -1468,7 +1476,7 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
+  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();setTimeout(()=>{try{if(!localStorage.getItem('shishi-lnote1')&&!dlg.open){localStorage.setItem('shishi-lnote1','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
     const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null,deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
