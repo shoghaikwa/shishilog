@@ -1124,3 +1124,14 @@ html.locked .boxfab img,html.locked .mailin,html.locked .mailin .env,html.locked
 #room .roomHearts i{position:absolute;bottom:66px;font-style:normal;color:#ff7d9c;font-size:15px;animation:roomheart 2.2s ease-out forwards;z-index:4}
 @keyframes roomheart{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-52px) scale(1.15)}}
 html.locked #roomPetImg{animation-play-state:paused!important}
+
+/* v35: room life — facing direction, breathing, dancing, drifting clouds */
+#roomPet.flip #roomPetImg{scale:-1 1}
+#roomPetImg{animation:roombreath 3.8s ease-in-out infinite}
+#roomPet.walking #roomPetImg{animation:roombob .42s ease-in-out infinite}
+#roomPet.dancing #roomPetImg{animation:roomdance .48s ease-in-out infinite}
+@keyframes roombreath{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes roomdance{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+#room .roomCloud.c1{animation:roomdrift 9s ease-in-out infinite alternate}
+#room .roomCloud.c2{animation:roomdrift 13s ease-in-out infinite alternate-reverse}
+@keyframes roomdrift{from{transform:translateX(0)}to{transform:translateX(16px)}}

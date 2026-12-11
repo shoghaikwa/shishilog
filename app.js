@@ -1509,24 +1509,35 @@ function tryFocus(){if(!focusId)return;const el=$('#main').querySelector(`.cheki
   el.classList.add('flash');setTimeout(()=>{const e=$('#main').querySelector(`.cheki[data-id="${CSS.escape(id)}"]`);if(e)e.classList.remove('flash')},1800)}
 render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
-const ROOM_POSES={idle:'shishi-cheki',walk:'shishi-camera',sleep:'shishi-sleep',eat:'shishi-onigiri',jump:'shishi-jump',love:'shishi-love',shy:'shishi-shy',laugh:'shishi-laugh'};
+const ROOM_POSES={idle:'shishi-cheki',side:'shishi-side',camera:'shishi-camera',sleep:'shishi-sleep',eat:'shishi-onigiri',jump:'shishi-jump',love:'shishi-love',shy:'shishi-shy',laugh:'shishi-laugh',sit:'shishi-sit',drink:'shishi-drink',book:'shishi-book',stretch:'shishi-stretch',dance:'shishi-dance',wave:'shishi-wave'};
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=20,roomStarted=false,roomSkyH=-1;
-function roomPose(k){const img=$('#roomPetImg');if(img&&ROOM_POSES[k])img.src='stickers/'+ROOM_POSES[k]+'.webp'}
+function roomPose(k){const img=$('#roomPetImg');if(!img||!ROOM_POSES[k])return;img.src='stickers/'+ROOM_POSES[k]+'.webp';if(k!=='side'){const p=$('#roomPet');if(p)p.classList.remove('flip')}}
 function roomSay(t,ms){const b=$('#roomBubble');if(!b)return;b.textContent=t;b.hidden=false;clearTimeout(roomSay.t);roomSay.t=setTimeout(()=>{b.hidden=true},ms||3400)}
-function roomGo(x,dur){roomX=x;const p=$('#roomPet');if(!p)return;p.style.transitionDuration=(dur||3.2)+'s';p.style.left=x+'%';p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>p.classList.remove('walking'),(dur||3.2)*1000+60)}
+function roomGo(x,dur){const p=$('#roomPet');if(!p)return;const d=dur||3.2;p.classList.toggle('flip',x<roomX);roomX=x;roomPose('side');p.style.transitionDuration=d+'s';p.style.left=x+'%';p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>p.classList.remove('walking'),d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 function roomSky(){const h=new Date().getHours(),r=$('#room');if(!r||h===roomSkyH)return;roomSkyH=h;r.classList.toggle('evening',h>=16&&h<19);r.classList.toggle('night',h>=19||h<5)}
 let roomWallKey='';
 function roomWall(){const w=$('#roomWall');if(!w)return;const t=today();const ps=photos.filter(p=>p.date===t&&!p.deleted).slice(0,6);const key=ps.map(p=>p.id).join(',');
   if(key===roomWallKey)return;roomWallKey=key;w.innerHTML=ps.map(p=>`<i><img src="${esc(thumbOf(p))}" alt=""></i>`).join('')}
-function roomAct(){roomSky();roomWall();if(roomBusy||document.hidden||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5,r=Math.random();
-  if(night&&r<.5){roomPose('sleep');roomSay(rp(['すやすや…','Zzz','おやすみ']),5200);return}
-  if(r<.32){roomGo(16+Math.random()*54);roomPose('walk');if(Math.random()<.45)roomSay(rp(['おさんぽ〜','どこいこうかな','るんるん']))}
-  else if(r<.48){roomPose('eat');roomSay(rp(['もぐもぐ','おにぎり おいしい']))}
-  else if(r<.62){roomPose('camera');roomSay(rp(['かしゃっ！','いい写真 とれるかな']))}
-  else if(r<.8){roomPose('idle');roomSay(rp(['きょうも いい日','のんびり〜','写真みるの たのしみ']))}
-  else{roomPose('laugh');roomSay(rp(['えへへ','たのしいな']))}}
+function roomAct(){roomSky();roomWall();if(roomBusy||document.hidden||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5,morning=h>=5&&h<10,r=Math.random(),pet=$('#roomPet');
+  const act=(k,lines,ms)=>{roomPose(k);if(lines)roomSay(rp(lines),ms)};
+  if(night){
+    if(r<.55){act('sleep',['すやすや…','Zzz','おやすみ'],5200);return}
+    if(r<.68){act('sit',['よるの のんびり','ほし きれい']);return}
+    if(r<.8){act('drink',['あったかい おちゃ','よるの おちゃ']);return}
+    if(r<.9){roomGo(16+Math.random()*54,4.5);return}
+    act('idle',['…']);return}
+  if(r<.3){roomGo(14+Math.random()*58);if(Math.random()<.4)roomSay(rp(['おさんぽ〜','どこいこうかな','るんるん']))}
+  else if(morning&&r<.42){act('stretch',['のび〜！','おはよう ストレッチ','あさの たいそう'])}
+  else if(r<.44){act('sit',['ひとやすみ','のんびり すわる','すわって やすむ'])}
+  else if(r<.54){act('drink',['ごくごく','おちゃ おいしい','いっぷく いっぷく'])}
+  else if(r<.64){act('book',['えほん よんでる','このページ すき','しゃしん みかえし中'])}
+  else if(r<.72){act('dance',['らんらん♪','たのしくて おどっちゃう']);if(pet){pet.classList.add('dancing');setTimeout(()=>pet.classList.remove('dancing'),2600)}}
+  else if(r<.82){act('eat',['もぐもぐ','おにぎり おいしい'])}
+  else if(r<.9){act('camera',['かしゃっ！','いい写真 とれるかな'])}
+  else if(r<.96){act('laugh',['えへへ','たのしいな'])}
+  else{act('wave',['やっほー','きてくれて ありがとう'])}}
 function roomCelebrate(p,mine){if(roomBusy)return;roomBusy=true;const g=$('#roomGift');
   roomGo(44,1.5);roomPose('jump');roomSay(mine?'やった！ 新しい写真！':'あ！ 新しい写真が 届いたよ',2500);
   if(p&&g){g.innerHTML=`<img src="${esc(thumbOf(p))}" alt="">`;g.hidden=false}
@@ -1550,5 +1561,6 @@ function roomStart(){let r=$('#room');
   const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};setTimeout(loop,1400);
+  setTimeout(()=>{if(!dlg.open&&!roomBusy){roomPose('wave');const h=new Date().getHours();roomSay(h<11?'おはよう！':h<17?'こんにちは！':'こんばんは！',2200)}},800);
   r.addEventListener('click',()=>{if(roomBusy||dlg.open)return;roomBusy=true;roomPose('jump');roomHearts();roomSay(rp(['えへへ','なでなで ありがとう','うれしい！']));setTimeout(()=>{roomBusy=false;roomPose('idle')},1700)})}
 }
