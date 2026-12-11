@@ -1546,7 +1546,7 @@ function roomActs(){if(!roomStarted||!roomSeen)return;const fresh=acts.filter(a=
 function roomStart(){let r=$('#room');
   if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸の部屋');r.innerHTML='<i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><div class="roomWall" id="roomWall"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/shishi-cheki.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
   if(roomStarted)return;roomStarted=true;r.hidden=false;
-  try{roomSky();roomWall();}catch(e){r.innerHTML='<p style="padding:12px;font-size:12px;color:#333">room error: '+esc(String(e&&e.message||e))+'</p>';return}
+  try{roomSky();roomWall();}catch(e){}
   Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});
   const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
