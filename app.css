@@ -1186,3 +1186,52 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .rd.snowfall i:nth-child(9){left:89%;animation-delay:.4s}
 #room .rd.snowfall i:nth-child(10){left:96%;animation-delay:2.9s;animation-duration:5.8s}
 @keyframes roomfall{to{transform:translateY(172px)}}
+
+/* v38: the room rebuilt as Shishimaru's post office — interior, window, counter, office furniture */
+#room{background:linear-gradient(180deg,#f8ecd4,#f1dfba)}
+#room.evening{background:linear-gradient(180deg,#f6e2bc,#eed3a4)}
+#room.night{background:linear-gradient(180deg,#57493a,#453a2f)}
+.roomWin{position:absolute;top:10px;left:12px;width:104px;height:74px;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#aee3ff,#e8f7ff);border:5px solid #a5713d;box-shadow:inset 0 0 0 1px rgb(0 0 0/.06),0 1px 3px rgb(0 0 0/.15);z-index:0}
+#room.evening .roomWin{background:linear-gradient(180deg,#ffab4a,#ffd9a0)}
+#room.night .roomWin{background:linear-gradient(180deg,#2c3a5e,#46598a)}
+#room.snowing .roomWin{background:linear-gradient(180deg,#dfe9f2,#f7fbff)}
+.roomWin::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#a5713d;z-index:3}
+.roomWin::after{content:'';position:absolute;top:50%;left:0;right:0;height:4px;margin-top:-2px;background:#a5713d;z-index:3}
+#room .roomOrb{top:8px;left:9px;width:20px;height:20px}
+#room .roomCloud.c1{top:9px;left:42px;width:30px;height:9px}
+#room .roomCloud.c2{top:24px;left:60px;width:22px;height:7px}
+#room .roomGround{background:repeating-linear-gradient(90deg,transparent 0 46px,rgb(0 0 0/.05) 46px 47px),linear-gradient(180deg,#cf9f68,#a97848)}
+#room.snowing .roomGround{background:repeating-linear-gradient(90deg,transparent 0 46px,rgb(0 0 0/.05) 46px 47px),linear-gradient(180deg,#cf9f68,#a97848)}
+.roomCounter{position:absolute;left:0;right:0;bottom:24px;height:30px;z-index:1;background:repeating-linear-gradient(90deg,transparent 0 58px,rgb(0 0 0/.09) 58px 60px),linear-gradient(180deg,#a5713d,#8a5a33)}
+.roomCounter::before{content:'';position:absolute;left:0;right:0;top:-4px;height:7px;background:#c08b4e;border-radius:2px;box-shadow:0 1px 2px rgb(0 0 0/.25)}
+#room .roomWall{background:#c99e67;border:3px solid #a5713d;border-radius:6px;padding:4px;box-shadow:0 1px 3px rgb(0 0 0/.18)}
+#room .rd.letters{left:88px;bottom:52px;width:30px;height:19px;background:#fff;border:1px solid #ddd2bd;border-radius:2px;rotate:-3deg}
+#room .rd.letters::before{content:'';position:absolute;left:2px;top:-5px;width:28px;height:17px;background:#fff;border:1px solid #ddd2bd;border-radius:2px;rotate:5deg}
+#room .rd.letters::after{content:'';position:absolute;left:1px;top:6px;width:26px;height:1.5px;background:#e3d9c4}
+#room .rd.parcels{left:6px;bottom:22px;width:32px;height:23px;background:linear-gradient(90deg,transparent 14px,#a5713d 14px 18px,transparent 18px),#c99e67;border-radius:2px;box-shadow:inset 0 0 0 1.5px #a5713d}
+#room .rd.parcels::before{content:'';position:absolute;left:5px;top:-13px;width:22px;height:13px;background:#d9b47e;border-radius:2px;box-shadow:inset 0 0 0 1.5px #a5713d}
+#room .rd.shelf{right:10px;top:56px;width:66px;height:32px;background:linear-gradient(180deg,transparent 12px,#8a5a33 12px 15px,transparent 15px),linear-gradient(180deg,transparent 27px,#8a5a33 27px 30px,transparent 30px)}
+#room .rd.shelf::before{content:'';position:absolute;left:6px;top:2px;width:12px;height:10px;background:#e8e0cc;border-radius:1px;box-shadow:20px 0 0 #c96f2e,40px 0 0 #e8e0cc,8px 15px 0 #7a9cc4,30px 15px 0 #e8e0cc}
+#room .rd.clock{left:40px;top:90px;width:27px;height:27px;border-radius:50%;background:#fffdf6;border:3px solid #8a5a33;box-shadow:0 1px 3px rgb(0 0 0/.2)}
+#room .rd.clock::before{content:'';position:absolute;left:50%;top:50%;width:2.5px;height:8px;margin-left:-1.25px;background:#5b4632;border-radius:2px;transform-origin:50% 0;rotate:180deg}
+#room .rd.clock::after{content:'';position:absolute;left:50%;top:50%;width:6.5px;height:2.5px;margin-top:-1.25px;background:#5b4632;border-radius:2px;rotate:24deg;transform-origin:0 50%}
+#room .rd.postbox{right:12px;bottom:22px;width:30px;height:42px;background:linear-gradient(180deg,#d8402e,#b92e20);border-radius:14px 14px 4px 4px;box-shadow:inset 0 -6px 0 rgb(0 0 0/.12)}
+#room .rd.postbox::before{content:'';position:absolute;left:6px;right:6px;top:15px;height:4px;border-radius:2px;background:#5e130b}
+#room .rd.postbox::after{content:'〒';position:absolute;left:0;right:0;top:1px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+#room .rd.plant{right:78px;bottom:52px;width:22px;height:26px}
+#room .rd.plant::before{content:'';position:absolute;left:1px;top:0;width:20px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fd07a,#4e9a44 75%)}
+#room .rd.plant::after{content:'';position:absolute;left:5px;bottom:0;width:12px;height:9px;background:#b35c38;border-radius:2px 2px 4px 4px}
+#room .rd.sign{top:8px;left:50%;transform:translateX(-50%);background:#8a5a33;color:#fdf3da;font-size:11px;font-weight:700;letter-spacing:.14em;padding:4px 12px;border-radius:4px;border:2px solid #6e4525;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.25)}
+#room .rd.cart{left:33%;bottom:20px;width:38px;height:27px}
+#room .rd.cart::before{content:'';position:absolute;left:2px;top:0;width:30px;height:19px;background:linear-gradient(90deg,transparent 13px,#8a5a33 13px 17px,transparent 17px),#c99e67;border-radius:2px;box-shadow:inset 0 0 0 1.5px #8a5a33}
+#room .rd.cart::after{content:'';position:absolute;left:3px;bottom:0;width:8px;height:8px;border-radius:50%;background:#5b4632;box-shadow:23px 0 0 #5b4632}
+#room .rd.bigshelf{left:126px;top:48px;width:72px;height:38px;background:linear-gradient(180deg,transparent 16px,#8a5a33 16px 19px,transparent 19px),linear-gradient(180deg,transparent 33px,#8a5a33 33px 36px,transparent 36px)}
+#room .rd.bigshelf::before{content:'';position:absolute;left:5px;top:5px;width:14px;height:11px;background:#c96f2e;border-radius:1px;box-shadow:22px 0 0 #e8e0cc,44px 0 0 #7a9cc4,10px 17px 0 #e8e0cc,34px 17px 0 #c96f2e}
+#room .rd.goldpost{left:58px;bottom:22px;width:30px;height:42px;background:linear-gradient(180deg,#f2c14e,#d9a62e);border-radius:14px 14px 4px 4px;box-shadow:inset 0 -6px 0 rgb(0 0 0/.12)}
+#room .rd.goldpost::before{content:'';position:absolute;left:6px;right:6px;top:15px;height:4px;border-radius:2px;background:#7a5a10}
+#room .rd.goldpost::after{content:'〒';position:absolute;left:0;right:0;top:1px;text-align:center;color:#fff;font-size:11px;font-weight:700}
+#room .rd.cert{left:122px;top:90px;width:28px;height:36px;background:#fffdf6;border:2.5px solid #d9a62e;border-radius:2px;box-shadow:0 1px 3px rgb(0 0 0/.2)}
+#room .rd.cert::before{content:'';position:absolute;left:5px;right:5px;top:8px;height:2px;background:#cbbfa4;box-shadow:0 6px 0 #cbbfa4,0 12px 0 #cbbfa4}
+#room .rd.cert::after{content:'';position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#d8402e}
+#room .rd.snowfall{top:15px;left:17px;right:auto;width:94px;height:64px;overflow:hidden;border-radius:4px;z-index:1}
+#room .rd.snowfall i{animation-duration:4.5s}

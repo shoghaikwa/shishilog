@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=202612111713">
+<link rel="stylesheet" href="app.css?v=202612111721">
 <link rel="preload" href="frame.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="logo-w.png" as="image">
 <style>#splash{position:fixed;inset:0;z-index:2147483647;background:#3a3a38;display:grid;place-items:center;transition:opacity .25s ease}#splash img{width:min(64vw,300px);height:auto;transform:translateY(-2vh)}
@@ -35,10 +35,11 @@ var go=function(){if(idle())location.reload();else setTimeout(go,1500)};go()});d
 <nav class="months tags" id="tags" aria-label="タグで絞り込む"></nav>
 <div class="qrow" id="qrow" hidden><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input type="search" id="q" placeholder="書き込み・タグ・日付・天気で探す" autocomplete="off" enterkeyhint="search"><button type="button" id="qclear" aria-label="検索を消す" hidden>✕</button></div></div></div>
 <p id="status"><img src="mascot-face.webp" alt="" class="loadface">読み込み中…</p>
-<section id="room" hidden aria-label="しし丸の部屋">
-<i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i>
+<section id="room" hidden aria-label="しし丸郵便局">
+<div class="roomWin"><i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i></div>
 <div class="roomWall" id="roomWall"></div><div id="roomDecor"></div>
-<div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/shishi-cheki.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div>
+<div class="roomCounter"></div>
+<div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/pm-idle.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div>
 <div class="roomHearts" id="roomHearts"></div>
 <div class="roomGround"></div>
 </section>
@@ -69,6 +70,6 @@ var go=function(){if(idle())location.reload();else setTimeout(go,1500)};go()});d
 <dialog id="askd" class="askd"><div class="askin" id="askin"></div></dialog>
 
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=202612111713"></script>
+<script src="app.js?v=202612111721"></script>
 </body>
 </html>
