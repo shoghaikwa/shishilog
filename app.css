@@ -1275,3 +1275,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v43: build tag lives in the activity screen header */
 .verline{font-size:8px;font-weight:700;color:inherit;opacity:.45;letter-spacing:.03em}
+
+/* v44: the post office lines up with the filter panel and the grid column */
+#room{max-width:calc(1240px - 2*max(5vw,18px));margin-inline:auto}
