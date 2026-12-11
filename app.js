@@ -1026,7 +1026,7 @@ const GUIDE=[
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
  {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
- {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'ポスト',d:'左下のしし丸ポストで、チェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>通知も既読もなし。気が向いたときにどうぞ。'}];
+ {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、チェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>通知も既読もなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
   i=Math.max(0,Math.min(GUIDE.length-1,i));const g=GUIDE[i],last=i===GUIDE.length-1;room(0);
   sheet.innerHTML=`<div class="act guide"><div class="gart">${g.art}${i?'<img class="gface" src="mascot-face.webp" alt="">':''}</div><h3>${g.t}</h3><p class="gd">${g.d}</p>
@@ -1091,7 +1091,7 @@ async function loadLetters(){
   updMail();if(dlg.open&&sheet.querySelector('.lbox'))showBox(sheet.querySelector('.lbox').dataset.tab,true);
 }
 function waiting(){const o=opened();return letters.filter(l=>forMe(l)&&!l.hide_receiver&&arrived(l)&&!o.has(String(l.id))).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on)||a.created_at.localeCompare(b.created_at))}
-function updMail(){const w=myName?waiting():[];$('#mailIn').hidden=true;const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'ポスト';bb.setAttribute('aria-label',w.length?`ポスト（チェキが${w.length}枚届いています）`:'ポスト')}
+function updMail(){const w=myName?waiting():[];$('#mailIn').hidden=true;const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
 function startMail(){
   loadLetters();
   sb.channel('letters-live').on('postgres_changes',{event:'*',schema:'public',table:'letters'},()=>{clearTimeout(mailT);mailT=setTimeout(loadLetters,500)}).subscribe();
@@ -1120,13 +1120,13 @@ async function dropLetter(l,tab){
   let k;
   if(self)k=await ask('このチェキを消しますか？','もとに戻せません。',[{k:'all',label:'消す',cls:'pri danger'}]);
   else if(notYet)k=await ask('このチェキを取り消しますか？','まだ相手に届いていません。取り消したことも知らされません。',[{k:'all',label:'配送をキャンセル',cls:'pri danger'}]);
-  else if(inTab)k=await ask('このチェキを消しますか？','送った相手には知らされません。',[{k:'all',label:'ふたりのポストから消す',cls:'pri danger'},{k:'me',label:'自分のポストからだけ消す'}]);
-  else k=await ask('このチェキを消しますか？','相手には知らされません。',[{k:'all',label:'相手のポストからも消す',cls:'pri danger'},{k:'me',label:'「送った」からだけ消す'}]);
+  else if(inTab)k=await ask('このチェキを消しますか？','送った相手には知らされません。',[{k:'all',label:'ふたりのおてがみから消す',cls:'pri danger'},{k:'me',label:'自分のおてがみからだけ消す'}]);
+  else k=await ask('このチェキを消しますか？','相手には知らされません。',[{k:'all',label:'相手のおてがみからも消す',cls:'pri danger'},{k:'me',label:'「送った」からだけ消す'}]);
   if(!k)return;
   try{
     if(k==='all'||self||notYet||(inTab?l.hide_sender:l.hide_receiver))await wipeLetter(l);
     else{const patch=inTab?{hide_receiver:true}:{hide_sender:true};const {error}=await sb.from('letters').update(patch).eq('id',l.id);if(error)throw error;Object.assign(l,patch)}
-    updMail();showBox(tab);toast(notYet?'取り消しました':k==='all'&&!self?'ふたりのポストから消しました':'消しました',2200);
+    updMail();showBox(tab);toast(notYet?'取り消しました':k==='all'&&!self?'ふたりのおてがみから消しました':'消しました',2200);
   }catch(err){console.error(err);toast('消せませんでした。もう一度お試しください',3000)}
 }
 (()=>{let t=null,sx=0,sy=0,fired=false;
@@ -1259,7 +1259,7 @@ function showBox(tab='in',keep){
   const list=tab==='in'?got:mine;
   const body=list.length?`<div class="giftrows">${list.map((l,i)=>`<button type="button" class="grow" data-open-l="${esc(String(l.id))}" style="${scatter(l.id,i)};--i:${Math.min(i,8)}"><span class="gthumb">${tab==='in'&&!o.has(String(l.id))?'<i class="new" aria-label="新着"></i>':''}${letterCheki(l)}</span><span class="gtx"><b>${tab==='in'?(l.to_self?'自分へのチェキ':`${esc(fromName(l))} から`):'送ったチェキ'}</b><small>${esc(md(String(l.created_at||l.deliver_on).slice(0,10)))}${l.msg||l.msg_img?' ・ ひとことつき':''}${tab==='out'?(arrived(l)?' ・ 届きました':' ・ 届ける途中'):''}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</div>`
     :`<div class="lempty"><img class="lemptyface" src="mascot-face.webp" alt=""><p>${tab==='in'?'まだ届いたチェキはありません':'まだ送ったチェキはありません'}</p><small>${tab==='in'?'届いたチェキは、ここにそっと入ります':'上の「チェキを送る」から送れます'}</small></div>`;
-  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><div class="shead phead"><div><h3>ポスト</h3><p>しし丸が、ふたりのチェキを届けます</p></div><img class="pstk" src="stickers/shishi-letter.webp" alt=""></div>
+  sheet.innerHTML=`<div class="act lbox" data-tab="${tab}"><div class="shead phead"><div><h3>おてがみ</h3><p>しし丸が、ふたりのチェキを届けます</p></div><img class="pstk" src="stickers/shishi-letter.webp" alt=""></div>
   <div class="btabs tabs"><button type="button" data-tab="in" aria-pressed="${tab==='in'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>もらった${got.length?`<em>${got.length}</em>`:''}</button><button type="button" data-tab="out" aria-pressed="${tab==='out'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>送った${mine.length?`<em>${mine.length}</em>`:''}</button></div>
   <label class="lsendbtn"><input type="file" id="lfile" accept="image/*" multiple><em class="pm" aria-hidden="true">${esc(today().slice(5).replace('-','.'))}</em><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></i><span><b>チェキを送る</b><small>iPhoneの写真から選んで送ります<br>（アルバムには載りません）</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></label>
   <div class="giftbox">${body}</div><p class="lhint"${list.length?'':' style="visibility:hidden"'}>タップで開く・長押しで消せます</p>
@@ -1297,7 +1297,7 @@ sheet.addEventListener('click',async e=>{
     const on=today();sendTo='them';sendSlot='';
     const b=e.target.closest('[data-ma]');
     const n=sendFiles?sendFiles.length:1;
-    if(!await ask(n>1?`${n}枚のチェキを送りますか？`:'これで送りますか？','相手のポストにすぐ届きます。',[{k:'y',label:'送る',cls:'pri'}]))return;
+    if(!await ask(n>1?`${n}枚のチェキを送りますか？`:'これで送りますか？','相手のおてがみにすぐ届きます。',[{k:'y',label:'送る',cls:'pri'}]))return;
     b.disabled=true;
     if(sendFiles){const files=sendFiles;let ok=0;
       const {pl,fx}=await bothPay(),ex=lExtra(fx);sendFiles=null;afterSend();
