@@ -1,6 +1,6 @@
 {
-const BUILD='202612111916';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.1';
+const BUILD='202612112148';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='5.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -10,6 +10,8 @@ let viewMode=(()=>{try{return localStorage.getItem('shishi-view')==='cal'?'cal':
 let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){return 'all'}})();
 let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
 let q='';
+/* one busy test for every reload path: a sheet or confirm dialog is open, or a draft / queued upload / send / photo upload is in flight */
+window.__shishiBusy=()=>{try{const a=document.getElementById('askd');return !!((typeof dlg!=='undefined'&&dlg.open)||(a&&a.open)||pending.length||drafts.length||sendFiles||photos.some(p=>p.busy))}catch(e){return true}};
 const qMatch=p=>{if(!q)return true;const t=q.trim().toLowerCase();if(!t)return true;if((p.memo||'').toLowerCase().includes(t))return true;if((p.tags||[]).some(x=>x.toLowerCase().includes(t)))return true;if((p.date||'').includes(t)||penDate(p.date).includes(t)||monthLabel((p.date||'').slice(0,7)).includes(t))return true;const w=wxC[wxKey(p)];if(w&&WXN[wxName(w[0])]&&WXN[wxName(w[0])].includes(t))return true;return false};
 const cleanTag=t=>String(t||'').replace(/^[#＃\s]+/,'').trim().slice(0,20);
 const allTags=()=>{const m=new Map();for(const p of photos)for(const t of p.tags)m.set(t,(m.get(t)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).map(x=>x[0])};
@@ -525,16 +527,8 @@ sheet.addEventListener('change',e=>{if(e.target.id!=='lfile')return;const list=[
 let lite=false;
 const setLite=v=>{lite=v;dlg.classList.toggle('lite',v)};
 const photoOr=()=>lite?'':chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div');
-let retAnchor=null;
-dlg.addEventListener('beforetoggle',e=>{if(e.newState==='open'&&!retAnchor)retAnchor={y:window.scrollY}});
-dlg.addEventListener('close',()=>{const ra=retAnchor;retAnchor=null;if(!ra)return;const q=i=>document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(i)):String(i))+'"]');
-  let until=Date.now()+1600;addEventListener('touchstart',()=>{until=0},{once:true});
-  const step=()=>{if(dlg.open||Date.now()>until)return;const id=cur&&cur.id,el=id?q(id):null;let acted=false;
-    if(el&&ra.top!=null){const d=el.getBoundingClientRect().top-ra.top;if(Math.abs(d)>1){window.scrollBy(0,d);acted=true}}
-    else if(ra.y!=null&&Math.abs(window.scrollY-ra.y)>1){window.scrollTo(0,ra.y);acted=true}
-    setTimeout(step,acted?60:120)};
-  requestAnimationFrame(()=>requestAnimationFrame(step));setTimeout(step,300)});
-function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');if(!dlg.open)retAnchor={y:window.scrollY,id:String(id),top:gel?gel.getBoundingClientRect().top:null,doc:gel?gel.getBoundingClientRect().top+window.scrollY:null,docH:document.documentElement.scrollHeight,roomH:($('#room')||{}).offsetHeight}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
+let sheetAnchor=null;
+function openPhoto(id){cur=photos.find(p=>p.id===id);if(!cur)return;{const gel=document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(id)):String(id))+'"]');if(!dlg.open)sheetAnchor={id:String(id),top:gel?gel.getBoundingClientRect().top:null}}setLite(false);showView();if(!dlg.open)dlg.showModal()}
 const room=px=>sheet.style.setProperty('--room',px+'px');
 function showView(){
   if(lite)setLite(false);
@@ -824,11 +818,16 @@ const _show=dlg.showModal.bind(dlg);
    made iOS (home-screen app) shrink the visible height and leave an unpainted strip at the bottom */
 const lockPage=y=>{document.documentElement.classList.add('locked')};
 const unlockPage=()=>{document.documentElement.classList.remove('locked')};
-dlg.showModal=()=>{openY=window.scrollY;lockPage(openY);_show()};
+dlg.showModal=()=>{openY=window.scrollY;if(!sheetAnchor)sheetAnchor={y:openY};lockPage(openY);_show()};
 dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();
-  const y=openY;openY=null;unlockPage();if(y==null)return;
-  const back=()=>{if(!dlg.open&&Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)};
-  back();requestAnimationFrame(back);setTimeout(back,350);setTimeout(back,800)});
+  const y=openY;openY=null;unlockPage();const sa=sheetAnchor;sheetAnchor=null;if(y==null&&!sa)return;
+  let until=Date.now()+1600;addEventListener('touchstart',()=>{until=0},{once:true});
+  const back=()=>{if(dlg.open||Date.now()>until)return;let acted=false;
+    const cid=cur&&cur.id,el=cid?document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(String(cid)):String(cid))+'"]'):(sa&&sa.id?document.querySelector('#main .cheki[data-id="'+(window.CSS&&CSS.escape?CSS.escape(sa.id):sa.id)+'"]'):null);
+    if(el&&sa&&sa.top!=null){const d=el.getBoundingClientRect().top-sa.top;if(Math.abs(d)>1){window.scrollBy(0,d);acted=true}}
+    else if(y!=null&&Math.abs(window.scrollY-y)>2){window.scrollTo(0,y);acted=true}
+    setTimeout(back,acted?60:120)};
+  back();requestAnimationFrame(back)});
 $('#main').addEventListener('click',e=>{const cd=e.target.closest('.cday[data-id]');if(cd){openPhoto(cd.dataset.id);return}const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
   if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
   openPhoto(b.dataset.id)});
@@ -974,11 +973,10 @@ async function importOld(){
 const PW_KEY='shishi-pw';
 const isNet=e=>!!e&&(e.name==='AuthRetryableFetchError'||/fetch|network|load failed|timed? ?out/i.test(e.message||''));
 async function autoLogin(){
-  const pw=localStorage.getItem(PW_KEY);if(!pw)return false;
-  try{const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL,password:pw});
-    if(!error)return true;if(isNet(error)||error.status>=500)return 'net';
-    if(/invalid/i.test(error.message))localStorage.removeItem(PW_KEY);return false}
-  catch(e){return 'net'}
+  /* the passphrase itself is no longer kept on the device (older copies are dropped here);
+     the persisted Supabase session is what keeps both phones signed in */
+  try{localStorage.removeItem(PW_KEY)}catch(e){}
+  return false;
 }
 const keepStore=()=>{try{navigator.storage?.persist?.()}catch(e){}};
 $('#loginF').addEventListener('submit',async e=>{
@@ -986,7 +984,7 @@ $('#loginF').addEventListener('submit',async e=>{
   try{
     const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL,password:$('#pw').value});
     if(error){m.textContent=/invalid/i.test(error.message)?'合言葉が違います':'うまくつながりませんでした。もう一度お試しください。';return}
-    try{localStorage.setItem(PW_KEY,$('#pw').value)}catch(x){}keepStore();
+    keepStore();
     m.textContent='';$('#login').hidden=true;start();
   }finally{b.disabled=false}
 });
