@@ -1428,7 +1428,7 @@ sheet.addEventListener('click',async e=>{
   else if(k==='save'){await save({stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))},stDraft.length?'シールを貼りました':'シールをはがしました')}
 });
 function startActs(){
-  $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();try{roomStart()}catch(e){console.error(e)}
+  $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();try{roomStart()}catch(e){window.__rsErr=String(e&&e.message||e)}
   sb.channel('activity-live').on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
@@ -1543,7 +1543,7 @@ function roomActs(){if(!roomStarted||!roomSeen)return;const fresh=acts.filter(a=
   const add=fresh.find(a=>a.kind==='add'),rx=fresh.find(a=>a.kind==='reaction'&&a.actor!==myName);
   if(add){const ids=add.photo_ids||[];if(ids.length)roomNewPhoto(ids[0],add.actor===myName);else roomCelebrate(null,add.actor===myName)}
   else if(rx&&!roomBusy){roomBusy=true;roomPose('shy');roomHearts();roomSay('リアクション もらったよ',2800);setTimeout(()=>{roomBusy=false},3000)}}
-function roomStart(){let r=$('#room');
+function roomStart(){window.__rs='called';let r=$('#room');
   if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸の部屋');r.innerHTML='<i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><div class="roomWall" id="roomWall"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/shishi-cheki.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   try{roomSky();roomWall();}catch(e){}
@@ -1552,3 +1552,6 @@ function roomStart(){let r=$('#room');
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};setTimeout(loop,1400);
   r.addEventListener('click',()=>{if(roomBusy||dlg.open)return;roomBusy=true;roomPose('jump');roomHearts();roomSay(rp(['えへへ','なでなで ありがとう','うれしい！']));setTimeout(()=>{roomBusy=false;roomPose('idle')},1700)})}
+
+/* temporary boot probe (removed after diagnosis) */
+setTimeout(()=>{try{const res=performance.getEntriesByType('resource').find(e=>e.name.includes('app.js'));const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;right:6px;bottom:6px;z-index:9999;background:#111;color:#0f0;font:11px monospace;padding:6px;border-radius:8px;white-space:pre-wrap';const rm=$('#room');d.textContent='PROBE js='+(res?res.name.split('v=')[1]:'?')+' rs='+window.__rs+' err='+window.__rsErr+' roomEl='+!!rm+' hidden='+(rm?rm.hidden:'-');document.body.appendChild(d)}catch(e){}},4000);
