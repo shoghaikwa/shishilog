@@ -1137,7 +1137,7 @@ function showSend(files){
   sheet.innerHTML=`<div class="act send">
   <div class="shead"><h3>${replyTo?'返事を送る':'チェキを送る'}</h3><p>${replyTo?`${esc(fromName(replyTo))}からのチェキに返事をします。写真はそのままでも、変えても大丈夫です`:one?'おもての書き込みや位置、シール、裏のひとことを決めて送ります':`${sendFiles.length}枚を、同じひとことで1枚ずつ送ります`}</p>${replyTo?`<label class="rechg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>写真を変える<input type="file" accept="image/*" id="rfile" hidden></label>`:''}</div>
   <div class="stage">
-    <div class="sides" id="lside"><button type="button" data-ls="front" aria-pressed="true">おもて</button><button type="button" data-ls="back" aria-pressed="false">うら</button></div>
+    ${one?'':`<div class="sides" id="lside"><button type="button" data-ls="front" aria-pressed="true">おもて</button><button type="button" data-ls="back" aria-pressed="false">うら</button></div>`}
     <div class="faces" data-side="front"><div class="ffront">${front}</div><div class="fback"><div class="rearcard" id="lprev"></div></div></div>
     ${one?`<div class="tools" id="ledit"><button type="button" data-le="pos" aria-pressed="false">${ic('<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>')}位置</button><button type="button" data-le="stk" aria-pressed="false">${ic('<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>')}シール</button></div>
     <div class="lpanel" id="lpPos" hidden><p class="sthint">写真を指で動かして、写したい部分を枠に収めます</p><label class="zoom">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>')}<input type="range" id="zIn" min="1" max="3" step="0.01" value="${posDraft.z}" aria-label="拡大">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>')}</label></div>
@@ -1145,10 +1145,9 @@ function showSend(files){
       <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div></div>`:''}
   </div>
   <section class="scard"><div class="st"><b>ひとこと</b><small>なくても大丈夫</small>${one?`<div class="wside" id="wside" role="group" aria-label="書く面"><button type="button" data-ws="front" aria-pressed="false">おもて</button><button type="button" data-ws="back" aria-pressed="true">うら</button></div>`:''}</div>
-    <div class="seg" id="lmode"><button type="button" data-lm="text" aria-pressed="true">文字で書く</button><button type="button" data-lm="pen" aria-pressed="false">指で書く</button></div>
-    <div id="lwrite"></div>
-    <div class="sw inks" id="lInk" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-li="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i==='k'}"><span class="pen"></span></button>`).join('')}</div></section>
-  <p class="note sendnote">相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。</p>
+    <div class="wrow"><div class="seg" id="lmode"><button type="button" data-lm="text" aria-pressed="true">文字</button><button type="button" data-lm="pen" aria-pressed="false">手書き</button></div>
+    <div class="sw inks" id="lInk" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-li="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i==='k'}"><span class="pen"></span></button>`).join('')}</div></div>
+    <div id="lwrite"></div></section>
   <div class="sfoot">${sendFiles?'<button class="btn" type="button" data-up="cancel">やめる</button>':'<button class="btn" type="button" data-a="back">やめる</button>'}<button class="btn pri" type="button" data-ma="lsend">${ic('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>')}<span>送る</span></button></div></div>`;
   lWriteUI();rearPrev();
   if(!dlg.open)dlg.showModal();
@@ -1163,9 +1162,9 @@ function frontPrev(){const g=sheet.querySelector('#lmedit .mg');if(!g)return;con
   if(F.mode==='pen'&&F.strokes.length){g.innerHTML='<canvas class="hand"></canvas>';const c=g.firstChild;c.style.width='100%';c.style.aspectRatio='1000/222';const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,F.strokes);return}
   const t=document.createElement('div');t.innerHTML=mgHtml({id:'fm'+F.ink+F.text,memo:F.text,ink:F.ink,memoImg:F.text.trim()||F.strokes.length?null:fImg});g.replaceWith(t.firstChild)}
 function rearPrev(){frontPrev();const el=$('#lprev');if(!el)return;const B=faceOf('back'),lMode=B.mode,lText=B.text,lStrokes=B.strokes,lInk=B.ink;const col=INK_FG[lInk]||INK_FG.k;
-  if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='<span>指で書いた文字がここに入ります</span>';return}
+  if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='';return}
     el.innerHTML='<canvas class="lhand"></canvas>';const c=el.firstChild,r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,lStrokes);return}
-  el.innerHTML=lText.trim()?msgLines(lText,'prev',col):'<span>ここにひとことが入ります</span>'}
+  el.innerHTML=lText.trim()?msgLines(lText,'prev',col):''}
 async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}return r}
 /* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
 const lExtra=(fx={})=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fx},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
@@ -1182,10 +1181,11 @@ function msgLines(t,seed,col){const ls=wrapMsg(t);if(!ls.length)return '';const 
   return `<div class="lm">${ls.map((l,i)=>l.trim()?marker(l,seed+'_'+i,800,fs*1.45,fs,.038,col):`<i style="height:${(fs*1.45/8).toFixed(1)}%"></i>`).join('')}</div>`}
 function lWriteUI(){
   const w=$('#lwrite');if(!w)return;const col=INK_FG[lInk]||INK_FG.k;
+  const sd=sheet.querySelector('.send');if(sd)sd.dataset.pen=lMode==='pen'?wSide:'';
   for(const b of sheet.querySelectorAll('#lmode [data-lm]'))b.setAttribute('aria-pressed',b.dataset.lm===lMode);
   for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b.dataset.li===lInk);
   if(lMode==='text'){
-    const fr=wSide==='front';w.innerHTML=`<textarea id="lmsg" maxlength="${fr?MAXLEN:60}" rows="${fr?1:2}" placeholder="${fr?'例：はじめての旅行':'例：また行こうね！'}">${esc(lText)}</textarea>`;
+    const fr=wSide==='front';w.innerHTML=`<textarea id="lmsg" maxlength="${fr?MAXLEN:60}" rows="2" placeholder="${fr?'例：はじめての旅行':'例：また行こうね！'}">${esc(lText)}</textarea>`;
     $('#lmsg').addEventListener('input',e=>{lText=e.target.value;rearPrev()});$('#lmsg').addEventListener('focus',()=>setSide(wSide));rearPrev();return}
   w.innerHTML=`<canvas class="pad lpad${wSide==='front'?' front':''}" id="lpad"></canvas><div class="row tight" style="margin-top:8px"><button class="btn" type="button" data-lp="undo">1画戻す</button><button class="btn" type="button" data-lp="wipe">全部消す</button></div>`;
   const pad=$('#lpad');let curS=null;
@@ -1204,7 +1204,7 @@ async function lMsgPayload(){
 }
 function rearMsg(l){const col=INK_FG[l.ink]||INK_FG.k;
   if(l.msg_img)return `<img class="lhand" src="${blobUrl(l.msg_img)}" data-mi="${esc(l.msg_img)}" alt="手書きのひとこと">`;
-  return l.msg?msgLines(l.msg,'m'+l.id,col):'<p class="empty">（ひとことはありません）</p>'}
+  return l.msg?msgLines(l.msg,'m'+l.id,col):''}
 sheet.addEventListener('click',e=>{
   const ls=e.target.closest('#lside [data-ls]');if(ls){setSide(ls.dataset.ls);return}
   if(e.target.closest('.send .fback')){setSide('front');return}
@@ -1270,7 +1270,10 @@ sheet.addEventListener('click',async e=>{
   else if(a==='keep'){back();const n=waiting();if(n.length)setTimeout(()=>toast(`ほかにも${n.length}枚届いています`,2500),300)}
   else if(a==='lsend'){
     const on=today();sendTo='them';sendSlot='';
-    const b=e.target.closest('[data-ma]');b.disabled=true;
+    const b=e.target.closest('[data-ma]');
+    const n=sendFiles?sendFiles.length:1;
+    if(!await ask(n>1?`${n}枚のチェキを送りますか？`:'これで送りますか？','相手のポストにすぐ届きます。',[{k:'y',label:'送る',cls:'pri'}]))return;
+    b.disabled=true;
     if(sendFiles){const files=sendFiles;let ok=0;
       const {pl,fx}=await bothPay(),ex=lExtra(fx);sendFiles=null;afterSend();
       for(const f of files){toast(`送っています… ${ok+1}/${files.length}`);

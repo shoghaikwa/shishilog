@@ -714,3 +714,24 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .send .wside button[aria-pressed=true]{background:var(--acc);color:#fff}
 .send .lpad.front{aspect-ratio:1000/222}
 .send #lmsg::placeholder{font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* send screen fits one phone screen: the cheki shrinks to whatever height is left */
+.send .shead p{display:none}
+.send .shead .rechg{margin-top:6px}
+.send .stage{padding:10px 12px 10px;gap:8px}
+.send .faces{width:min(220px,58vw,calc((100dvh - var(--sroom,520px)) / 1.622))}
+.send .scard{padding:12px 14px;gap:8px}
+.send .seg button{min-height:38px}
+.send #lmsg,.send .scard textarea{height:60px;min-height:60px;max-height:60px;font-size:19px;line-height:1.35;padding:8px 12px;overflow-y:auto}
+.send .inks button{width:32px;height:32px}
+.send .sfoot{padding-top:14px}
+.send .wrow{display:flex;align-items:center;gap:10px}
+.send .wrow .seg{flex:1 1 auto;min-width:0;margin:0}
+.send .wrow .seg button{min-height:34px;padding:0 8px;font-size:13.5px;white-space:nowrap}
+.send .wrow .inks{flex:none;gap:5px;margin:0;flex-wrap:nowrap}
+.send .wrow .inks button{width:28px;height:28px}
+.send .wrow .inks .pen{width:15px;height:15px}
+.send .faces{width:min(220px,58vw,calc((100dvh - var(--sroom,548px)) / 1.622))}
+.send[data-pen=front] .faces{width:min(220px,58vw,calc((100dvh - var(--sroom,548px) - 64px) / 1.622))}
+.send[data-pen=back] .faces{width:min(220px,58vw,calc((100dvh - var(--sroom,548px) - 150px) / 1.622))}
+.send[data-pen=back] .lpad{width:auto;height:170px;aspect-ratio:5/4;margin:0 auto;display:block}
+.send .scard .row.tight{margin-top:6px!important}.send .scard .row.tight .btn{min-height:34px;font-size:13px}
