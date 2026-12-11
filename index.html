@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=202612112152">
+<link rel="stylesheet" href="app.css?v=202612112155">
 <link rel="preload" href="frame.webp?v=3" as="image" type="image/webp">
 <link rel="preload" href="logo-w.png" as="image">
 <style>#splash{position:fixed;inset:0;z-index:2147483647;background:#3a3a38;display:grid;place-items:center;transition:opacity .25s ease}#splash img{width:min(64vw,300px);height:auto;transform:translateY(-2vh)}
@@ -46,8 +46,8 @@ var go=function(){if(idle())location.reload();else setTimeout(go,1500)};go()});d
 <main id="main"></main>
 
 <button type="button" class="boxfab" id="boxBtn" hidden aria-label="おてがみ"><b class="pn" id="postN" hidden></b><img src="post-shishi.png" alt=""><span id="postL">おてがみ</span></button>
-<button type="button" class="mailin" id="mailIn" hidden aria-label="チェキが届いています"><span class="env"></span><b id="mailN" hidden></b><span class="lb">届いてます</span></button>
-<div class="scrub" id="scrub" aria-hidden="true"><div class="knob" id="knob"></div><div class="bub" id="bub"></div></div>
+
+
 <div class="jump" id="jump" hidden><button type="button" id="jTop" aria-label="一番上へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M12 20V9M7 13l5-5 5 5"/></svg></button><button type="button" id="jBot" aria-label="一番下へ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12M12 4v11M7 11l5 5 5-5"/></svg></button></div>
 <label class="fab" id="fab" for="file" hidden><img class="fabface" src="mascot-face.webp" alt="">写真を追加</label>
 <input type="file" id="file" accept="image/*" multiple>
@@ -70,6 +70,6 @@ var go=function(){if(idle())location.reload();else setTimeout(go,1500)};go()});d
 <dialog id="askd" class="askd"><div class="askin" id="askin"></div></dialog>
 
 <script src="vendor/supabase.js"></script>
-<script src="app.js?v=202612112152"></script>
+<script src="app.js?v=202612112155"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-const BUILD='202612112152';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='5.4';
+const BUILD='202612112155';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='5.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -212,20 +212,7 @@ const chase=dir=>{const id=++chaseId,t0=performance.now();let last=-1,still=0;
 jt.addEventListener('click',()=>chase(-1));
 jb.addEventListener('click',()=>chase(1));
 let jr=0;const q=()=>{if(!jr)jr=requestAnimationFrame(()=>{jr=0;upd()})};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(document.getElementById('main'));new MutationObserver(q).observe(document.getElementById('fab'),{attributes:true})}
-/* year-month scrubber on the right edge: appears while scrolling, drag it to jump between months */
-{const sc=document.getElementById('scrub'),kn=document.getElementById('knob'),bub=document.getElementById('bub');let hideT=0,drag=false;
-const area=()=>{const tb=document.getElementById('topbar').getBoundingClientRect();const top=tb.bottom+10,bot=innerHeight-150;return [top,Math.max(top+80,bot)]};
-const heads=()=>[...document.querySelectorAll('#main h2[data-mk]')];
-const place=()=>{const [t,b]=area();sc.style.top=t+'px';sc.style.height=(b-t)+'px';const max=document.documentElement.scrollHeight-innerHeight;const f=max>0?scrollY/max:0;kn.style.top=(f*(b-t))+'px'};
-const show=()=>{if(heads().length<2||document.documentElement.classList.contains('locked')||document.getElementById('jump').hidden)return;place();sc.classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>{if(!drag)sc.classList.remove('show')},1400)};
 
-const go=e=>{const [t,b]=area(),hs=heads();if(!hs.length)return;const f=Math.min(1,Math.max(0,(e.clientY-t)/(b-t)));const i=Math.min(hs.length-1,Math.round(f*(hs.length-1)));const h=hs[i];
-  bub.textContent=h.firstChild.textContent;bub.style.top=(f*(b-t))+'px';kn.style.top=(f*(b-t))+'px';
-  const off=document.getElementById('topbar').getBoundingClientRect().height+4;const y=i===hs.length-1&&f>.98?document.documentElement.scrollHeight:h.getBoundingClientRect().top+scrollY-off;scrollTo(0,Math.max(0,y))};
-sc.addEventListener('pointerdown',e=>{drag=true;sc.setPointerCapture(e.pointerId);sc.classList.add('drag','show');clearTimeout(hideT);go(e)});
-sc.addEventListener('pointermove',e=>{if(drag)go(e)});
-const up=()=>{if(!drag)return;drag=false;sc.classList.remove('drag');hideT=setTimeout(()=>sc.classList.remove('show'),1200)};
-sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up)}
 {let wr=0;const mo=new MutationObserver(()=>{if(!wr)wr=requestAnimationFrame(()=>{wr=0;applyWx()})});mo.observe(document.getElementById('main'),{childList:true,subtree:true});mo.observe(document.getElementById('sheet'),{childList:true})}
 /* seasonal backdrop follows the month of the photos on screen: Apr–Jun spring, Jul–Sep summer, Oct–Nov autumn, Dec–Mar winter */
 {const seasonOf=m=>m>=4&&m<=6?'spring':m>=7&&m<=9?'summer':m>=10&&m<=11?'autumn':'winter';let curS='';
@@ -585,7 +572,7 @@ function showOrder(){
   if(sb.length<2)return showView();
   room(170);
   sheet.innerHTML=`${photoOr()}<p class="ask" style="margin:4px 0 0">同じ日の写真の中で順番を入れ替えます</p>
-  ${true?`<div class="order"><button class="btn" data-a="mvL" ${si<=0?'disabled':''} aria-label="前へ移動">◀ 前へ</button><span>同じ日の ${si+1} / ${sb.length} 枚目</span><button class="btn" data-a="mvR" ${si>=sb.length-1?'disabled':''} aria-label="次へ移動">次へ ▶</button></div>`:''}
+  ${`<div class="order"><button class="btn" data-a="mvL" ${si<=0?'disabled':''} aria-label="前へ移動">◀ 前へ</button><span>同じ日の ${si+1} / ${sb.length} 枚目</span><button class="btn" data-a="mvR" ${si>=sb.length-1?'disabled':''} aria-label="次へ移動">次へ ▶</button></div>`}
   <div class="row"><button class="btn pri" data-a="view">完了</button></div>`;
 }
 function miniHtml(){
@@ -818,7 +805,7 @@ const _show=dlg.showModal.bind(dlg);
    made iOS (home-screen app) shrink the visible height and leave an unpainted strip at the bottom */
 const lockPage=y=>{document.documentElement.classList.add('locked')};
 const unlockPage=()=>{document.documentElement.classList.remove('locked')};
-dlg.showModal=()=>{openY=window.scrollY;if(!sheetAnchor)sheetAnchor={y:openY};lockPage(openY);_show()};
+dlg.showModal=()=>{if(dlg.open)return;openY=window.scrollY;if(!sheetAnchor)sheetAnchor={y:openY};lockPage(openY);_show()};
 dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)document.activeElement.blur();
   const y=openY;openY=null;unlockPage();const sa=sheetAnchor;sheetAnchor=null;if(y==null&&!sa)return;
   let until=Date.now()+1600;addEventListener('touchstart',()=>{until=0},{once:true});
@@ -1154,8 +1141,8 @@ sheet.addEventListener('click',async e=>{
   else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
 });
 $('#bellBtn').addEventListener('click',()=>{showActs();if(!dlg.open)dlg.showModal();loadActs()});
-/* ---------- cheki letters: put a print aside for the other one, delivered on a chosen day ----------
-   No read receipts, no notifications: the one who gets it just finds it next time they open the album. */
+/* ---------- cheki letters: a print sent to the other one, delivered the same day ----------
+   No read receipts, but a letter does notify: it adds a 'letter' activity row, so the bell count and the app badge show it. */
 let letters=[],mailT=0;
 const opened=()=>{try{return new Set(JSON.parse(localStorage.getItem('shishi-opened')||'[]'))}catch(e){return new Set()}};
 const markOpened=id=>{const o=opened();o.add(String(id));try{localStorage.setItem('shishi-opened',JSON.stringify([...o].slice(-500)))}catch(e){}};
@@ -1167,21 +1154,12 @@ const whenW=l=>`${dayN(l.deliver_on)===dayN(today())?'今日':md(l.deliver_on)}$
 const forMe=l=>l.to_self?l.sender===myName:l.sender!==myName;
 const fromName=l=>l.to_self?'あの日の自分':l.sender;
 const md=s=>{const [y,m,d]=String(s).split('-');return `${+m}月${+d}日`};
-function trackOf(l){
-  const start=Date.parse(l.created_at),end=arriveAt(l);const now=Date.now();
-  if(arrived(l))return {p:1,i:3,text:`お届けしました（${md(l.deliver_on)}）`};
-  const p=Math.max(0,Math.min(.97,(now-start)/Math.max(1,end-start))),left=dayN(l.deliver_on)-dayN(today());
-  const i=now-start<36e5?0:p<.5?1:2;
-  const eta=left>0?`${whenW(l)}に届きます（あと${left}日）`:`${whenW(l)}に届きます`;
-  return {p:i===0?.04:Math.max(p,i===2?.5:.2),i,text:i===0?`受付しました。まもなく発送します。${eta}`:i===1?`発送されました。${eta}`:`配達中です。${eta}`};
-}
-const barHtml=t=>`<div class="bar" style="--p:${(t.p).toFixed(2)}">${['受付','発送','配達中','お届け'].map((w,k)=>`<span class="${k<=t.i?'on':''}">${w}</span>`).join('')}</div>`;
 async function loadLetters(){
   try{const {data,error}=await sb.from('letters').select('*').order('created_at',{ascending:false}).limit(300);if(error)throw error;letters=data||[]}catch(e){console.error(e);return}
   updMail();if(dlg.open&&sheet.querySelector('.lbox'))showBox(sheet.querySelector('.lbox').dataset.tab,true);
 }
 function waiting(){const o=opened();return letters.filter(l=>forMe(l)&&!l.hide_receiver&&arrived(l)&&!o.has(String(l.id))).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on)||a.created_at.localeCompare(b.created_at))}
-function updMail(){const w=myName?waiting():[];$('#mailIn').hidden=true;const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
+function updMail(){const w=myName?waiting():[];const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
 function startMail(){
   loadLetters();
   sb.channel('letters-live').on('postgres_changes',{event:'*',schema:'public',table:'letters'},()=>{clearTimeout(mailT);mailT=setTimeout(loadLetters,500)}).subscribe();
@@ -1231,7 +1209,7 @@ async function dropLetter(l,tab){
 })();
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id))||trash.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};if(p&&l.crop&&l.crop.sticky)p={...p,sticky:l.crop.sticky};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0',sendFiles=null,sendTo='them',sendSlot='',fImg=null;
+let sendFiles=null,sendTo='them',fImg=null;
 /* one writing card for both faces: wSide says which face it writes on; the other face's draft waits in WS */
 let wSide='back';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:{mode:'text',text:'',ink:'k',strokes:[]}};
 const stash=()=>{WS[wSide]={mode:lMode,text:lText,ink:lInk,strokes:lStrokes}};
@@ -1240,7 +1218,7 @@ const faceOf=k=>k===wSide?{mode:lMode,text:lText,ink:lInk,strokes:lStrokes}:WS[k
 function showSend(files){
   sendFiles=files||null;
   if(!myName){askName(()=>showSend(files));return}
-  sendW='0';sendTo='them';sendSlot='';lMode='text';lText='';lInk='k';lStrokes=[];lSide='front';room(0);
+  sendTo='them';lMode='text';lText='';lInk='k';lStrokes=[];lSide='front';room(0);
   const one=!sendFiles||sendFiles.length===1;
   fImg=sendFiles?null:(cur.memoImg||null);wSide='back';
   WS.front={mode:'text',text:sendFiles||cur.memoImg?'':String(cur.memo||''),ink:sendFiles?'k':(INK.includes(cur.ink)?cur.ink:'k'),strokes:[]};WS.back={mode:'text',text:'',ink:'k',strokes:[]};
@@ -1385,14 +1363,7 @@ sheet.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!u)r
   else if(k==='album'||k==='albumnote'||k==='albumedit'){const d=$('#upDate'),date=d&&!d.hidden&&/^\d{4}-\d\d-\d\d$/.test(d.value)?d.value:'';const l=upList;upList=[];dlg.close();clearUp();addFiles(l,{date,note:k==='albumnote',edit:k==='albumedit'})}
   else if(k==='letter'){replyTo=null;showSend(upList)}});
 $('#boxBtn').addEventListener('click',()=>{if(!myName){askName(()=>showBox('in'));return}showBox('in')});
-$('#mailIn').addEventListener('click',()=>{const w=waiting();if(w.length)showLetter(w[0])});
 sheet.addEventListener('click',async e=>{
-  const w=e.target.closest('#when [data-w]');
-  const tw=e.target.closest('#towho [data-to]');
-  if(tw){sendTo=tw.dataset.to;for(const b of sheet.querySelectorAll('#towho [data-to]'))b.setAttribute('aria-pressed',b===tw);$('#snote').textContent=sendTo==='self'?'未来の自分へのチェキです。届く日になると、アルバムを開いたときにそっと届きます。':'相手には通知されず、次にアルバムを開いたときにそっと届きます。読んだかどうかも分かりません。';return}
-  const sl=e.target.closest('#slot [data-sl]');
-  if(sl){sendSlot=sl.dataset.sl;for(const b of sheet.querySelectorAll('#slot [data-sl]'))b.setAttribute('aria-pressed',b===sl);return}
-  if(w){sendW=w.dataset.w;for(const b of sheet.querySelectorAll('#when [data-w]'))b.setAttribute('aria-pressed',b===w);$('#wdate').hidden=sendW!=='pick';return}
   const tb=e.target.closest('.tabs [data-tab]');if(tb){showBox(tb.dataset.tab);return}
   const ol=e.target.closest('[data-open-l]');if(ol){const l=letters.find(x=>String(x.id)===ol.dataset.openL);if(l)showLetter(l);return}
   const cc=e.target.closest('[data-cancel]');if(cc){if(!await ask('この配送をキャンセルしますか？',l0(cc).to_self?'':'相手には届かず、キャンセルしたことも知らされません。',[{k:'y',label:'配送をキャンセル',cls:'pri danger'}]))return;try{await wipeLetter(l0(cc));showBox('out');toast('配送をキャンセルしました',2500)}catch(err){console.error(err);toast('キャンセルできませんでした。もう一度お試しください',3000)}return}
@@ -1405,7 +1376,7 @@ sheet.addEventListener('click',async e=>{
   else if(a==='flip')flipTo();
   else if(a==='keep'){back();const n=waiting();if(n.length)setTimeout(()=>toast(`ほかにも${n.length}枚届いています`,2500),300)}
   else if(a==='lsend'){
-    const on=today();sendTo='them';sendSlot='';
+    const on=today();sendTo='them';
     const b=e.target.closest('[data-ma]');
     const n=sendFiles?sendFiles.length:1;
     if(!await ask(n>1?`${n}枚のチェキを送りますか？`:'これで送りますか？','相手のおてがみにすぐ届きます。',[{k:'y',label:'送る',cls:'pri'}]))return;
