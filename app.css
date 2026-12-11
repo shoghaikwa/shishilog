@@ -1070,3 +1070,7 @@ button.rxchip{font:inherit;cursor:pointer}
 /* ---- 2026-12-11 v29: viewer — cheki 8px lower still, strip 8px closer; tools below stay exactly in place ---- */
 #dlg>.sh:has(>.vtools)>.cheki{margin-top:18px}
 #dlg>.sh:has(>.vtools) .rxbar{margin-top:-12px}
+
+/* ---- 2026-12-11 v30: viewer — cheki 8px lower; the reaction slot is 8px shorter so the tool row below does not move, and the strip sits closer to it ---- */
+#dlg>.sh:has(>.vtools)>.cheki{margin-top:26px}
+#dlg>.sh:has(>.vtools) .rxbar{height:66px;min-height:66px}
