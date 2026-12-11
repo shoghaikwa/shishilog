@@ -921,6 +921,21 @@ header .logo{height:auto;width:min(168px,37vw)}
 .acts .lmenu{margin-bottom:12px}
 .lbox .lsendbtn .lstamp{width:48px;height:auto;flex:none;rotate:-4deg;filter:drop-shadow(0 3px 5px rgb(90 60 10/.35))}
 
+/* ---- 2026-12-11 redesign v9: the send editor is a fixed skeleton; only the stage scrolls ---- */
+#dlg>.sh:has(>.send){height:min(93dvh,880px);overflow:hidden;display:flex;flex-direction:column}
+.send{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;gap:10px}
+.send .shead{flex:none}
+.send .stage{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.send .scard{flex:none}
+.send .sfoot{flex:none;position:static}
+.send .faces,.send[data-pen] .faces{width:min(184px,52vw);perspective:none}
+.send .faces>div{transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .25s}
+.send .fback{opacity:0;visibility:hidden;pointer-events:none}
+.send .faces[data-side=back] .ffront{opacity:0;visibility:hidden;pointer-events:none}
+.send .faces[data-side=back] .fback{opacity:1;visibility:visible;pointer-events:auto}
+.stwrap{touch-action:pan-y}
+.stwrap .stk{touch-action:none}
+
 /* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
 #dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
 #dlg>.sh:has(>.lbox){display:flex;flex-direction:column}
