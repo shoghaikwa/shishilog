@@ -895,3 +895,23 @@ header .logo{height:auto;width:min(168px,37vw)}
 .lbox .giftbox .lempty p{margin:0;font-weight:700;color:#5a422a;font-size:15px}
 .lbox .giftbox .lempty small{font-size:12px;color:#a07f52}
 @media (prefers-reduced-motion:reduce){.grow{animation:none}.gthumb .new{animation:none}}
+
+/* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
+#dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
+.lbox{display:flex;flex-direction:column;height:100%;min-height:0;gap:12px}
+.lbox>*{flex:none}
+.lbox .btabs{margin:0}
+.lbox .lhint{margin:0}
+.lbox .giftbox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0}
+.lbox .giftrows{flex:1 1 auto;max-height:none;min-height:0}
+.lbox .giftbox .lempty{margin:auto}
+.lbox .lsendbtn{margin:0}
+.lbox .lclose{margin:0}
+.acts .lclose{margin-top:auto}
+#dlg>.sh:has(>.guide){height:min(76dvh,600px);overflow:hidden}
+.guide{display:flex;flex-direction:column;height:100%;gap:0}
+.guide .gart{flex:none}
+.guide h3{flex:none}
+.guide .gd{flex:1 1 auto}
+.guide .gdots{flex:none;margin-top:0}
+.guide .row{flex:none;margin-top:14px;justify-content:center}
