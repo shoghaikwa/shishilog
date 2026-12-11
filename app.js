@@ -1185,7 +1185,7 @@ function lWriteUI(){
   for(const b of sheet.querySelectorAll('#lmode [data-lm]'))b.setAttribute('aria-pressed',b.dataset.lm===lMode);
   for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b.dataset.li===lInk);
   if(lMode==='text'){
-    const fr=wSide==='front';w.innerHTML=`<textarea id="lmsg" maxlength="${fr?MAXLEN:60}" rows="${fr?1:2}" placeholder="${fr?'例：はじめての旅行（写真の下の余白に入ります）':'例：また行こうね！'}">${esc(lText)}</textarea>`;
+    const fr=wSide==='front';w.innerHTML=`<textarea id="lmsg" maxlength="${fr?MAXLEN:60}" rows="${fr?1:2}" placeholder="${fr?'例：はじめての旅行':'例：また行こうね！'}">${esc(lText)}</textarea>`;
     $('#lmsg').addEventListener('input',e=>{lText=e.target.value;rearPrev()});$('#lmsg').addEventListener('focus',()=>setSide(wSide));rearPrev();return}
   w.innerHTML=`<canvas class="pad lpad${wSide==='front'?' front':''}" id="lpad"></canvas><div class="row tight" style="margin-top:8px"><button class="btn" type="button" data-lp="undo">1画戻す</button><button class="btn" type="button" data-lp="wipe">全部消す</button></div>`;
   const pad=$('#lpad');let curS=null;

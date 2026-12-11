@@ -713,3 +713,4 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .send .wside button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;color:var(--mute);transition:background .2s,color .2s}
 .send .wside button[aria-pressed=true]{background:var(--acc);color:#fff}
 .send .lpad.front{aspect-ratio:1000/222}
+.send #lmsg::placeholder{font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
