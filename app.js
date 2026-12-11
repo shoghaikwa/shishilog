@@ -1514,7 +1514,7 @@ const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=20,roomStarted=false,roomSkyH=-1;
 function roomPose(k){const img=$('#roomPetImg');if(!img||!ROOM_POSES[k])return;img.src='stickers/'+ROOM_POSES[k]+'.webp';if(k!=='side'&&k!=='run'){const p=$('#roomPet');if(p)p.classList.remove('flip')}}
 function roomSay(t,ms){const b=$('#roomBubble');if(!b)return;b.textContent=t;b.hidden=false;clearTimeout(roomSay.t);roomSay.t=setTimeout(()=>{b.hidden=true},ms||3400)}
-function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;const d=dur||3.2;p.classList.toggle('flip',x<roomX);roomX=x;roomPose(pose||'side');p.style.transitionDuration=d+'s';p.style.left=x+'%';p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>p.classList.remove('walking'),d*1000+60)}
+function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;const d=dur||3.2;p.classList.toggle('flip',x<roomX);roomX=x;roomPose(pose||'side');p.style.transitionDuration=d+'s';p.style.left=x+'%';p.classList.toggle('bleft',x<30);p.classList.toggle('bright',x>52);p.classList.add('walking');clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>p.classList.remove('walking'),d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 function roomSky(){const h=new Date().getHours(),r=$('#room');if(!r||h===roomSkyH)return;roomSkyH=h;r.classList.toggle('evening',h>=16&&h<19);r.classList.toggle('night',h>=19||h<5)}
 const ROOM_ITEMS=[[10,'手紙の束','letters'],[25,'小包の山','parcels'],[40,'棚','shelf'],[55,'時計','clock'],[70,'赤いポスト','postbox'],[85,'観葉植物','plant'],[100,'看板','sign'],[120,'配達カート','cart'],[150,'大きな棚','bigshelf'],[200,'金のポスト','goldpost'],[250,'表彰状','cert']];
@@ -1529,7 +1529,7 @@ function roomDecor(){const w=$('#roomDecor');if(!w)return;const n=photos.length;
     if(seen&&unlocked.length>prev){const newest=unlocked[unlocked.length-1];setTimeout(()=>{if(!dlg.open){roomHearts();roomSay('あたらしい '+newest[1]+' が できた！',3600)}},1400)}
     if(n>seen)localStorage.setItem('shishi-room-decor',String(n))}catch(e){}}
 let roomWallKey='';
-function roomWall(){roomDecor();const w=$('#roomWall');if(!w)return;const t=today();const ps=photos.filter(p=>p.date===t&&!p.deleted).slice(0,6);const key=ps.map(p=>p.id).join(',');
+function roomWall(){roomDecor();const w=$('#roomWall');if(!w)return;const tds=photos.filter(p=>p.date===today());w.style.display=tds.length?'':'none';const t=today();const ps=photos.filter(p=>p.date===t&&!p.deleted).slice(0,6);const key=ps.map(p=>p.id).join(',');
   if(key===roomWallKey)return;roomWallKey=key;w.innerHTML=ps.map(p=>`<i><img src="${esc(thumbOf(p))}" alt=""></i>`).join('')}
 let roomLast='';
 const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ']};
