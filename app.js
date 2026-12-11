@@ -1116,14 +1116,20 @@ async function dropLetter(l,tab){
 })();
 const letterPhoto=l=>photos.find(p=>String(p.id)===String(l.photo_id))||letterPhotos.find(p=>String(p.id)===String(l.photo_id))||trash.find(p=>String(p.id)===String(l.photo_id));
 function letterCheki(l,big){let p=letterPhoto(l);if(p&&(l.crop||Array.isArray(l.stickers)))p={...p,...(l.crop?{crop:l.crop}:{}),...(Array.isArray(l.stickers)?{stickers:l.stickers}:{})};if(p&&l.crop&&typeof l.crop.fm==='string')p={...p,memo:l.crop.fm,ink:INK.includes(l.crop.fi)?l.crop.fi:'k',memoImg:l.crop.fimg||null};return p?chekiHtml({...p,nowx:true,src:big?srcOf(p):thumbOf(p)||srcOf(p),bg:big?thumbOf(p):null,eager:true},'div'):chekiHtml({id:'gone',date:l.created_at.slice(0,10),memo:'',tilt:0},'div')}
-let sendW='0',sendFiles=null,sendTo='them',sendSlot='',fMemo='',fInk='k',fImg=null;
+let sendW='0',sendFiles=null,sendTo='them',sendSlot='',fImg=null;
+/* one writing card for both faces: wSide says which face it writes on; the other face's draft waits in WS */
+let wSide='back';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:{mode:'text',text:'',ink:'k',strokes:[]}};
+const stash=()=>{WS[wSide]={mode:lMode,text:lText,ink:lInk,strokes:lStrokes}};
+const unstash=()=>{const t=WS[wSide];lMode=t.mode;lText=t.text;lInk=t.ink;lStrokes=t.strokes};
+const faceOf=k=>k===wSide?{mode:lMode,text:lText,ink:lInk,strokes:lStrokes}:WS[k];
 function showSend(files){
   sendFiles=files||null;
   if(!myName){askName(()=>showSend(files));return}
   sendW='0';sendTo='them';sendSlot='';lMode='text';lText='';lInk='k';lStrokes=[];lSide='front';room(0);
   const one=!sendFiles||sendFiles.length===1;
-  fMemo=sendFiles?'':(cur.memoImg?'':String(cur.memo||''));fInk=sendFiles?'k':(INK.includes(cur.ink)?cur.ink:'k');fImg=sendFiles?null:(cur.memoImg||null);
-  const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,memo:fMemo,ink:fInk,memoImg:fImg,src:srcOf(cur),bg:thumbOf(cur)};
+  fImg=sendFiles?null:(cur.memoImg||null);wSide='back';
+  WS.front={mode:'text',text:sendFiles||cur.memoImg?'':String(cur.memo||''),ink:sendFiles?'k':(INK.includes(cur.ink)?cur.ink:'k'),strokes:[]};WS.back={mode:'text',text:'',ink:'k',strokes:[]};
+  const base=sendFiles?{id:'new',date:sendFiles[0].lastModified?ymd(new Date(sendFiles[0].lastModified)):today(),memo:'',tilt:0,src:upUrls[0]}:{...cur,memo:WS.front.text,ink:WS.front.ink,memoImg:fImg,src:srcOf(cur),bg:thumbOf(cur)};
   posDraft=sendFiles?{x:50,y:50,z:1}:cropOf(cur);stDraft=sendFiles?[]:(cur.stickers||[]).map(x=>({...x}));stSel=-1;
   const ic=(d)=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const front=one?`<div class="lmedit" id="lmedit"><div class="stwrap">${chekiHtml({...base,nowx:true,crop:posDraft,stickers:[],eager:true},'div')}<div id="stLayer"></div></div></div>`
@@ -1133,14 +1139,12 @@ function showSend(files){
   <div class="stage">
     <div class="sides" id="lside"><button type="button" data-ls="front" aria-pressed="true">おもて</button><button type="button" data-ls="back" aria-pressed="false">うら</button></div>
     <div class="faces" data-side="front"><div class="ffront">${front}</div><div class="fback"><div class="rearcard" id="lprev"></div></div></div>
-    ${one?`<div class="tools" id="ledit"><button type="button" data-le="memo" aria-pressed="false">${ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}書き込む</button><button type="button" data-le="pos" aria-pressed="false">${ic('<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>')}位置</button><button type="button" data-le="stk" aria-pressed="false">${ic('<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>')}シール</button></div>
-    <div class="lpanel" id="lpMemo" hidden><p class="sthint">写真の下の余白に書き込みます（アルバムと同じ位置）</p><input type="text" id="fmIn" maxlength="${MAXLEN}" value="${esc(fMemo)}" placeholder="例：はじめての旅行" autocomplete="off" enterkeyhint="done">
-      <div class="sw inks" id="fInk" aria-label="おもての文字の色">${INK.map(i=>`<button type="button" data-fi="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i===fInk}"><span class="pen"></span></button>`).join('')}</div></div>
+    ${one?`<div class="tools" id="ledit"><button type="button" data-le="pos" aria-pressed="false">${ic('<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>')}位置</button><button type="button" data-le="stk" aria-pressed="false">${ic('<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>')}シール</button></div>
     <div class="lpanel" id="lpPos" hidden><p class="sthint">写真を指で動かして、写したい部分を枠に収めます</p><label class="zoom">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/>')}<input type="range" id="zIn" min="1" max="3" step="0.01" value="${posDraft.z}" aria-label="拡大">${ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/>')}</label></div>
     <div class="lpanel" id="lpStk" hidden><div class="sttray">${STK.filter(x=>!x.hidden).map(x=>`<button type="button" data-add="${esc(x.id)}" aria-label="${esc(x.name||x.id)}"><img src="stickers/${esc(x.file)}" alt=""></button>`).join('')}</div>
       <div class="stctl" id="stCtl"><button type="button" class="btn" data-sk="small">小さく</button><button type="button" class="btn" data-sk="big">大きく</button><button type="button" class="btn" data-sk="rotL">↺</button><button type="button" class="btn" data-sk="rotR">↻</button><button type="button" class="btn del" data-sk="peel">はがす</button></div></div>`:''}
   </div>
-  <section class="scard"><div class="st"><b>裏のひとこと</b><small>なくても大丈夫</small></div>
+  <section class="scard"><div class="st"><b>ひとこと</b><small>なくても大丈夫</small>${one?`<div class="wside" id="wside" role="group" aria-label="書く面"><button type="button" data-ws="front" aria-pressed="false">おもて</button><button type="button" data-ws="back" aria-pressed="true">うら</button></div>`:''}</div>
     <div class="seg" id="lmode"><button type="button" data-lm="text" aria-pressed="true">文字で書く</button><button type="button" data-lm="pen" aria-pressed="false">指で書く</button></div>
     <div id="lwrite"></div>
     <div class="sw inks" id="lInk" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-li="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i==='k'}"><span class="pen"></span></button>`).join('')}</div></section>
@@ -1151,19 +1155,26 @@ function showSend(files){
   if(one){drawStk();bindPos()}
 }
 let lSide='front';
-function setSide(v){lSide=v;const f=sheet.querySelector('.send .faces');if(!f)return;f.dataset.side=v;for(const b of sheet.querySelectorAll('#lside [data-ls]'))b.setAttribute('aria-pressed',b.dataset.ls===v);
-  if(v==='back'){for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',false);const pp=$('#lpPos'),ps=$('#lpStk'),pm=$('#lpMemo');if(pp)pp.hidden=true;if(ps)ps.hidden=true;if(pm)pm.hidden=true;$('#lmedit')?.classList.remove('pos');stSel=-1;drawStk()}
+function setWSide(v){if(v===wSide||!$('#wside'))return;stash();wSide=v;unstash();for(const b of sheet.querySelectorAll('#wside [data-ws]'))b.setAttribute('aria-pressed',b.dataset.ws===v);lWriteUI()}
+function setSide(v){lSide=v;const f=sheet.querySelector('.send .faces');if(!f)return;setWSide(v);f.dataset.side=v;for(const b of sheet.querySelectorAll('#lside [data-ls]'))b.setAttribute('aria-pressed',b.dataset.ls===v);
+  if(v==='back'){for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',false);const pp=$('#lpPos'),ps=$('#lpStk');if(pp)pp.hidden=true;if(ps)ps.hidden=true;$('#lmedit')?.classList.remove('pos');stSel=-1;drawStk()}
   const t=sheet.querySelector('#ledit');if(t)t.classList.toggle('off',v==='back')}
-function rearPrev(){const el=$('#lprev');if(!el)return;const col=INK_FG[lInk]||INK_FG.k;
+function frontPrev(){const g=sheet.querySelector('#lmedit .mg');if(!g)return;const F=faceOf('front'),col=INK_FG[F.ink]||INK_FG.k;
+  if(F.mode==='pen'&&F.strokes.length){g.innerHTML='<canvas class="hand"></canvas>';const c=g.firstChild;c.style.width='100%';c.style.aspectRatio='1000/222';const r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,F.strokes);return}
+  const t=document.createElement('div');t.innerHTML=mgHtml({id:'fm'+F.ink+F.text,memo:F.text,ink:F.ink,memoImg:F.text.trim()||F.strokes.length?null:fImg});g.replaceWith(t.firstChild)}
+function rearPrev(){frontPrev();const el=$('#lprev');if(!el)return;const B=faceOf('back'),lMode=B.mode,lText=B.text,lStrokes=B.strokes,lInk=B.ink;const col=INK_FG[lInk]||INK_FG.k;
   if(lMode==='pen'){if(!lStrokes.length){el.innerHTML='<span>指で書いた文字がここに入ります</span>';return}
     el.innerHTML='<canvas class="lhand"></canvas>';const c=el.firstChild,r=c.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));c.width=W;c.height=H;drawInk(c,W,H,col,lStrokes);return}
   el.innerHTML=lText.trim()?msgLines(lText,'prev',col):'<span>ここにひとことが入ります</span>'}
 async function insLetter(row){let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}return r}
 /* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
-function frontMemo(){const g=sheet.querySelector('#lmedit .mg');if(!g)return;const t=document.createElement('div');t.innerHTML=mgHtml({id:'fm'+fInk+fMemo,memo:fMemo,ink:fInk,memoImg:fImg});g.replaceWith(t.firstChild)}
-sheet.addEventListener('input',e=>{if(e.target.id!=='fmIn')return;fMemo=[...e.target.value].slice(0,MAXLEN).join('');fImg=null;frontMemo()});
-sheet.addEventListener('keydown',e=>{if(e.target.id==='fmIn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-const lExtra=()=>{const fm=$('#lmedit')?{fm:fMemo.trim(),fi:fInk,...(fImg?{fimg:fImg}:{})}:{};return $('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fm},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{}};
+const lExtra=(fx={})=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fx},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
+async function frontPay(){if(!$('#lmedit'))return {};const F=WS.front;
+  if(F.mode==='pen'&&F.strokes.length){const c=document.createElement('canvas');c.width=1000;c.height=222;drawInk(c,1000,222,INK_FG[F.ink]||INK_FG.k,F.strokes);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const up=await assets.upload(blob);return {fm:'',fi:F.ink,fimg:up.id}}
+  const t=[...F.text.trim()].slice(0,MAXLEN).join('');return {fm:t,fi:F.ink,...(!t&&fImg&&F.mode==='text'?{fimg:fImg}:{})}}
+/* both faces' payloads, whichever face the card is on now */
+async function bothPay(){stash();const keep=wSide;wSide='back';unstash();let pl,fx;try{pl=await lMsgPayload();fx=await frontPay()}finally{wSide=keep;unstash()}return {pl,fx}}
 /* the message on the back: same marker lettering as the album margin, or a finger-drawn image */
 let lMode='text',lText='',lInk='k',lStrokes=[];
 function wrapMsg(t,max=9){const out=[];for(const para of String(t).split('\n')){let line='',u=0;for(const ch of para){const w=/[ -~]/.test(ch)?.56:1;if(u+w>max&&line){out.push(line);line='';u=0}line+=ch;u+=w}out.push(line)}while(out.length&&!out[out.length-1].trim())out.pop();return out}
@@ -1172,10 +1183,11 @@ function msgLines(t,seed,col){const ls=wrapMsg(t);if(!ls.length)return '';const 
 function lWriteUI(){
   const w=$('#lwrite');if(!w)return;const col=INK_FG[lInk]||INK_FG.k;
   for(const b of sheet.querySelectorAll('#lmode [data-lm]'))b.setAttribute('aria-pressed',b.dataset.lm===lMode);
+  for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b.dataset.li===lInk);
   if(lMode==='text'){
-    w.innerHTML=`<textarea id="lmsg" maxlength="60" rows="2" placeholder="例：また行こうね！">${esc(lText)}</textarea>`;
-    $('#lmsg').addEventListener('input',e=>{lText=e.target.value;rearPrev()});$('#lmsg').addEventListener('focus',()=>setSide('back'));rearPrev();return}
-  w.innerHTML=`<canvas class="pad lpad" id="lpad"></canvas><div class="row tight" style="margin-top:8px"><button class="btn" type="button" data-lp="undo">1画戻す</button><button class="btn" type="button" data-lp="wipe">全部消す</button></div>`;
+    const fr=wSide==='front';w.innerHTML=`<textarea id="lmsg" maxlength="${fr?MAXLEN:60}" rows="${fr?1:2}" placeholder="${fr?'例：はじめての旅行（写真の下の余白に入ります）':'例：また行こうね！'}">${esc(lText)}</textarea>`;
+    $('#lmsg').addEventListener('input',e=>{lText=e.target.value;rearPrev()});$('#lmsg').addEventListener('focus',()=>setSide(wSide));rearPrev();return}
+  w.innerHTML=`<canvas class="pad lpad${wSide==='front'?' front':''}" id="lpad"></canvas><div class="row tight" style="margin-top:8px"><button class="btn" type="button" data-lp="undo">1画戻す</button><button class="btn" type="button" data-lp="wipe">全部消す</button></div>`;
   const pad=$('#lpad');let curS=null;
   const lp=()=>{const r=pad.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(pad.width!==W)pad.width=W;if(pad.height!==H)pad.height=H;drawInk(pad,W,H,INK_FG[lInk]||INK_FG.k,lStrokes)};
   const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
@@ -1198,8 +1210,8 @@ sheet.addEventListener('click',e=>{
   if(e.target.closest('.send .fback')){setSide('front');return}
   const le=e.target.closest('#ledit [data-le]');if(le){if(lSide!=='front')setSide('front');const on=le.getAttribute('aria-pressed')!=='true',k=le.dataset.le;
     for(const b of sheet.querySelectorAll('#ledit [data-le]'))b.setAttribute('aria-pressed',on&&b===le);
-    $('#lpPos').hidden=!(on&&k==='pos');$('#lpStk').hidden=!(on&&k==='stk');$('#lpMemo').hidden=!(on&&k==='memo');$('#lmedit').classList.toggle('pos',on&&k==='pos');if(!(on&&k==='stk')){stSel=-1;drawStk()}return}
-  const fi=e.target.closest('#fInk [data-fi]');if(fi){fInk=fi.dataset.fi;for(const b of sheet.querySelectorAll('#fInk [data-fi]'))b.setAttribute('aria-pressed',b===fi);fImg=null;frontMemo();return}
+    $('#lpPos').hidden=!(on&&k==='pos');$('#lpStk').hidden=!(on&&k==='stk');$('#lmedit').classList.toggle('pos',on&&k==='pos');if(!(on&&k==='stk')){stSel=-1;drawStk()}return}
+  const ws=e.target.closest('#wside [data-ws]');if(ws){setSide(ws.dataset.ws);return}
   const m=e.target.closest('#lmode [data-lm]');if(m){if(lMode!==m.dataset.lm){lMode=m.dataset.lm;lWriteUI()}return}
   const k=e.target.closest('#lInk [data-li]');if(k){lInk=k.dataset.li;for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b===k);lMode==='pen'?$('#lpad')?._paint():lWriteUI();return}
   const p=e.target.closest('[data-lp]');if(p){if(p.dataset.lp==='undo')lStrokes.pop();else lStrokes=[];$('#lpad')?._paint();return}
@@ -1260,7 +1272,7 @@ sheet.addEventListener('click',async e=>{
     const on=today();sendTo='them';sendSlot='';
     const b=e.target.closest('[data-ma]');b.disabled=true;
     if(sendFiles){const files=sendFiles;let ok=0;
-      const ex=lExtra(),pl=await lMsgPayload();sendFiles=null;afterSend();
+      const {pl,fx}=await bothPay(),ex=lExtra(fx);sendFiles=null;afterSend();
       for(const f of files){toast(`送っています… ${ok+1}/${files.length}`);
         try{const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today()),geo=await exifGeo(f);
           const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
@@ -1270,7 +1282,7 @@ sheet.addEventListener('click',async e=>{
         catch(err){console.error(err)}}
       clearUp();shutter();
       toast(ok<files.length?`${files.length-ok}枚を送れませんでした。電波の良い所でもう一度お試しください`:`${ok}枚送りました`,3000);await loadLetters();return}
-    try{const pl=await lMsgPayload();const {error}=await insLetter({sender:myName,photo_id:String(cur.id),...pl,...lExtra(),deliver_on:on});if(error)throw error;
+    try{const {pl,fx}=await bothPay();const {error}=await insLetter({sender:myName,photo_id:String(cur.id),...pl,...lExtra(fx),deliver_on:on});if(error)throw error;
       await loadLetters();afterSend();toast('送りました',2500)}
     catch(err){console.error(err);b.disabled=false;toast('送れませんでした。もう一度お試しください',3500)}
   }

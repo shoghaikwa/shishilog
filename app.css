@@ -707,3 +707,9 @@ html.locked,html.locked body{overflow:hidden;overscroll-behavior:none}
 .send #fmIn{all:unset;box-sizing:border-box;width:100%;padding:12px 14px;border-radius:14px;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.1);color:var(--ink);font-size:16px}
 .send #fmIn::placeholder{color:var(--mute)}
 .send #fInk{justify-content:center}
+/* one writing card: pick the face it writes on */
+.send .scard .st{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.send .wside{margin-left:auto;display:inline-flex;padding:3px;border-radius:999px;background:rgb(255 255 255/.08);flex:none}
+.send .wside button{all:unset;cursor:pointer;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;color:var(--mute);transition:background .2s,color .2s}
+.send .wside button[aria-pressed=true]{background:var(--acc);color:#fff}
+.send .lpad.front{aspect-ratio:1000/222}
