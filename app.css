@@ -843,3 +843,11 @@ input,textarea{letter-spacing:.01em}
 .lbox .phead{position:relative;justify-content:center;text-align:center}
 .lbox .phead>div{text-align:center}
 .lbox .phead .pstk{position:absolute;right:0;top:50%;translate:0 -50%;margin:0}
+/* header: never let the select button wrap to a second row */
+header{flex-wrap:nowrap}
+header>*{flex:none}
+h1{min-width:0}
+.logo{height:auto;width:min(168px,37vw)}
+.hmascot{height:32px}
+.topbar.stuck .logo{height:auto;width:min(140px,32vw)}
+@media(max-width:400px){.bell,.selbtn{width:48px;height:48px}.hmascot{height:29px}}
