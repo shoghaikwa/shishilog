@@ -1174,7 +1174,6 @@ function showSend(files){
     <div class="sw inks" id="lInk" aria-label="ペンの色">${INK.map(i=>`<button type="button" data-li="${i}" style="color:${INK_FG[i]}" aria-label="${INK_NAME[i]}ペン" aria-pressed="${i==='k'}"><span class="pen"></span></button>`).join('')}</div></div>
     <div id="lwrite"></div></section>
   <div class="sfoot">${sendFiles?'<button class="btn" type="button" data-up="cancel">やめる</button>':'<button class="btn" type="button" data-a="back">やめる</button>'}<button class="btn pri" type="button" data-ma="lsend">${ic('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>')}<span>送る</span></button></div></div>`;
-  setSide('back'); /* ひとことカードは開いた時点で「うら」なので、プレビューも裏から始める */
   lWriteUI();rearPrev();
   if(!dlg.open)dlg.showModal();
   if(one){drawStk();bindPos()}
