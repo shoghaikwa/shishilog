@@ -1016,7 +1016,7 @@ async function toggleRx(stamp){
   }catch(e){console.error(e);toast('リアクションできませんでした',2600)}
 }
 sheet.addEventListener('click',e=>{
-  if(e.target.closest('[data-rxadd]')){rxOpen=!rxOpen;renderRxBar();room((cur&&cur.tags.length?382:352)+(rxOpen?168:0));return}
+  if(e.target.closest('[data-rxadd]')){rxOpen=!rxOpen;renderRxBar();return}
   const b=e.target.closest('[data-rxp]');if(b)toggleRx(b.dataset.rxp);
 });
 function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった今';if(d<3600)return `${Math.floor(d/60)}分前`;if(d<86400)return `${Math.floor(d/3600)}時間前`;if(d<604800)return `${Math.floor(d/86400)}日前`;if(d<2592000)return `${Math.floor(d/604800)}週間前`;const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}
