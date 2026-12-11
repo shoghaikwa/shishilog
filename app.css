@@ -1014,3 +1014,6 @@ header .logo{height:auto;width:min(168px,37vw)}
 .rxbar{display:flex;align-items:center;justify-content:center;min-height:68px}
 .rxstrip{width:100%}
 .rxstrip button.rxclose{width:36px;background:rgb(255 255 255/.1)}
+
+/* ---- 2026-12-11 v18: your own reaction chip is a button — tap it to remove ---- */
+button.rxchip{font:inherit;cursor:pointer}
