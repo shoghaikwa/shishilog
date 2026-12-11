@@ -840,3 +840,6 @@ input,textarea{letter-spacing:.01em}
 .lbox .boxin .lempty{color:#977950}
 .lbox .boxin .lempty p{color:#5a422a}
 .lbox .boxin .lempty small{color:#a07f52}
+.lbox .phead{position:relative;justify-content:center;text-align:center}
+.lbox .phead>div{text-align:center}
+.lbox .phead .pstk{position:absolute;right:0;top:50%;translate:0 -50%;margin:0}
