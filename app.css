@@ -936,6 +936,11 @@ header .logo{height:auto;width:min(168px,37vw)}
 .stwrap{touch-action:pan-y}
 .stwrap .stk{touch-action:none}
 
+/* ---- 2026-12-11 v10: the back-face handwriting pad goes full-width landscape ---- */
+.send[data-pen=back] .lpad{width:100%;height:auto;aspect-ratio:16/10;margin:0}
+.send .rearcard .lhand{aspect-ratio:16/10}
+.flip .rear .lhand{aspect-ratio:16/10}
+
 /* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
 #dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
 #dlg>.sh:has(>.lbox){display:flex;flex-direction:column}
