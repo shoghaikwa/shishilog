@@ -1,6 +1,6 @@
 {
-const BUILD='202612111810';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='3.8';
+const BUILD='202612111815';(()=>{const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='3.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -560,7 +560,7 @@ sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',e=>{
 {let tx=0,ty=0,tMoved=false;
 sheet.addEventListener('touchstart',e=>{if(!inView())return;if(!e.target.closest('#sheet > .cheki'))return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;tMoved=false},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-tx)>10||Math.abs(e.touches[0].clientY-ty)>10)tMoved=true},{passive:true});
-function flipViewer(c){if(c.dataset.turning)return;c.dataset.turning='1';const toBack=!c.classList.contains('flipped');const a=c.animate([{transform:'rotateY('+(toBack?0:180)+'deg)'},{transform:'rotateY(90deg)'}],{duration:230,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{c.classList.toggle('flipped',toBack);const b=c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY('+(toBack?180:0)+'deg)'}],{duration:230,easing:'ease-out',fill:'forwards'});b.onfinish=()=>{a.cancel();b.cancel();delete c.dataset.turning}}}
+function flipViewer(c){if(c.dataset.turning)return;c.dataset.turning='1';c.classList.add('turning');const toBack=!c.classList.contains('flipped');c.classList.toggle('flipped',toBack);const a=c.animate([{transform:'rotateY('+(toBack?0:180)+'deg)'},{transform:'rotateY('+(toBack?180:0)+'deg)'}],{duration:480,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});a.onfinish=()=>{a.cancel();c.classList.remove('turning');delete c.dataset.turning}}
 sheet.addEventListener('click',e=>{if(!inView()||tMoved)return;const c=e.target.closest('#sheet > .cheki');if(!c||!c.querySelector('.vback'))return;flipViewer(c)});
 }
 document.addEventListener('keydown',e=>{if(!inView()||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowRight')stepPhoto(1);else if(e.key==='ArrowLeft')stepPhoto(-1)});

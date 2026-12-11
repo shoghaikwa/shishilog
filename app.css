@@ -1287,3 +1287,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #dlg>.sh:has(>.vtools){perspective:1100px}
 .vback{transition:none;opacity:1;transform:scaleX(-1)}
 #dlg>.sh:has(>.vtools)>.cheki.flipped{transform:rotateY(180deg)}
+
+/* v47: flicker-free flip — true 3D card while turning: faces hide by backface, not by a timed swap */
+#dlg>.sh:has(>.vtools)>.cheki.turning{transform-style:preserve-3d;will-change:transform}
+#dlg>.sh:has(>.vtools)>.cheki.turning>:not(.vback){opacity:1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#dlg>.sh:has(>.vtools)>.cheki.turning .vback{visibility:visible;transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
