@@ -911,8 +911,6 @@ header .logo{height:auto;width:min(168px,37vw)}
 .lbox .lhint{color:#ddd6cb;opacity:1}
 .lbox .giftbox .lempty .lemptyface{height:84px}
 .lbox .giftbox .lempty small{color:#8a6a3e}
-.acts .alist{display:flex;flex-direction:column}
-.acts .aempty{margin:auto}
 .lmenu button small{color:#8a857c}
 .selbar button:disabled{opacity:.68;color:#cfccc4}
 .cheki .top .wx small{color:#5c5c5c;font-weight:600}
