@@ -998,7 +998,8 @@ function patchRxBadges(){for(const el of document.querySelectorAll('#main .cheki
   if(b)b.innerHTML=html;else{const s=document.createElement('span');s.className='rxbd';s.innerHTML=html;el.appendChild(s)}}}
 function rxBarHtml(){
   const rs=rxFor(cur.id),mine=rs.find(r=>r.actor===myName),other=rs.find(r=>r.actor!==myName);
-  return `<div class="rxstrip">${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt="">${other&&other.memo===id?`<i class="rxwho">${esc(other.actor.slice(0,1))}</i>`:''}<span>${esc(label)}</span></button>`).join('')}</div>`;
+  if(rxOpen)return `<div class="rxstrip"><button type="button" class="rxclose" data-rxclose aria-label="閉じる"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${RX.map(([id,label])=>`<button type="button" data-rxp="${id}" class="${mine&&mine.memo===id?'on':''}" aria-label="${esc(label)}" aria-pressed="${!!mine&&mine.memo===id}"><img src="stickers/${id}.webp" alt="">${other&&other.memo===id?`<i class="rxwho">${esc(other.actor.slice(0,1))}</i>`:''}<span>${esc(label)}</span></button>`).join('')}</div>`;
+  return `<div class="rxrow">${rs.map(r=>`<span class="rxchip${r.actor===myName?' me':''}"><img src="stickers/${esc(r.memo)}.webp" alt="">${esc(r.actor===myName?'あなた':r.actor)}</span>`).join('')}<button type="button" class="rxadd" data-rxadd aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="${mine?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.8 4.6a5 5 0 0 0-7.1 0l-.7.7-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1z"/></svg>リアクションをする！</button></div>`;
 }
 function renderRxBar(){const b=sheet.querySelector('#rxbar');if(b)b.innerHTML=rxBarHtml()}
 async function toggleRx(stamp){
@@ -1010,10 +1011,12 @@ async function toggleRx(stamp){
       const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(cur.id)],memo:stamp}).select();if(error)throw error;
       if(data&&data[0])reacts.unshift(data[0]);
     }
-    renderRxBar();patchRxBadges();loadActs();
+    rxOpen=false;renderRxBar();patchRxBadges();loadActs();
   }catch(e){console.error(e);toast('リアクションできませんでした',2600)}
 }
 sheet.addEventListener('click',e=>{
+  if(e.target.closest('[data-rxadd]')){rxOpen=true;renderRxBar();return}
+  if(e.target.closest('[data-rxclose]')){rxOpen=false;renderRxBar();return}
   const b=e.target.closest('[data-rxp]');if(b)toggleRx(b.dataset.rxp);
 });
 function ago(t){const d=(Date.now()-new Date(t))/1000;if(d<60)return 'たった今';if(d<3600)return `${Math.floor(d/60)}分前`;if(d<86400)return `${Math.floor(d/3600)}時間前`;if(d<604800)return `${Math.floor(d/86400)}日前`;if(d<2592000)return `${Math.floor(d/604800)}週間前`;const x=new Date(t);return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()}`}
