@@ -918,6 +918,7 @@ header .logo{height:auto;width:min(168px,37vw)}
 .guide .gcard{height:76px;padding-bottom:9px;font-size:11.5px;background-size:46px 44px}
 .guide .gart:has(.gface){padding-right:38px}
 .guide .gface{height:40px}
+.acts .lmenu{margin-bottom:12px}
 
 /* ---- 2026-12-11 redesign v7: fixed sheet skeletons, controls stay put and low ---- */
 #dlg>.sh:has(>.lbox),#dlg>.sh:has(>.acts){height:min(84dvh,780px);overflow:hidden}
