@@ -529,7 +529,7 @@ function showView(){
   if(lite)setLite(false);
   rxOpen=false;rxTarget=String(cur.id);
   const sb=sibsOf(cur),si=sb.findIndex(x=>x.id===cur.id);
-  room(cur.tags.length?402:372);
+  room(cur.tags.length?416:372);
   sheet.innerHTML=`${isDraft(cur)?chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div'):chekiHtml({...cur,src:srcOf(cur),bg:thumbOf(cur),eager:true},'div').replace(/<\/div>$/,'<div class="vback" aria-hidden="true"><img src="cheki-back.jpg" alt=""></div></div>')}${cur.tags.length?`<div class="tagline">${cur.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div>`:''}
   ${isDraft(cur)?'':`<div class="rxbar" id="rxbar">${rxBarHtml()}</div>`}
   <div class="vtools">${[['note','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>','書き込む','a'],['open','<path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h9.5L21 14.5V5a2 2 0 0 0-2-2z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/>','シール','sk'],['pos','<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>','位置','a'],['date','<rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 10h18M8 2.5v4M16 2.5v4"/>','日付','a'],['tag','<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>','タグ','a'],...(sb.length>1&&!isDraft(cur)?[['order','<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>','並び替え','a']]:[])].map(([k,d,l,t])=>`<button type="button" data-${t}="${k}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span>${l}</span></button>`).join('')}</div>
