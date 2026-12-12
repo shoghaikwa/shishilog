@@ -1388,3 +1388,9 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .rxchip .rxst{gap:0}
 .rxchip .rxst img{width:22px;height:22px}
 .rxchip .rxst small{display:block;font-size:8.5px;line-height:1.3;margin-top:1px}
+
+/* v63 reaction chips: stamp+label as plain block stacking (Safari mis-measures a nested flex column inside a button; block flow is exact) */
+.rxchip{padding:5px 11px 7px 6px}
+.rxchip .rxst{display:block;text-align:center;line-height:1}
+.rxchip .rxst img{display:block;margin:0 auto;width:22px;height:22px}
+.rxchip .rxst small{display:block;font-size:8.5px;line-height:1.25;margin-top:1px;white-space:nowrap}
