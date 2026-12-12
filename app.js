@@ -1,6 +1,6 @@
 {
-const BUILD='202612121445';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='6.4';
+const BUILD='202612121451';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='6.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -222,7 +222,7 @@ let openY=null;
 const upd=()=>{if(document.documentElement.classList.contains('locked'))return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
 /* one smooth ride to the end: page heights are stable now (no content-visibility
    guessing), so no re-aiming loop — re-issued smooth scrolls made the header vibrate */
-const chase=dir=>{const target=dir>0?Math.max(0,document.documentElement.scrollHeight-innerHeight):0;scrollTo({top:target,behavior:'smooth'})};
+const chase=dir=>{const target=dir>0?Math.max(0,document.documentElement.scrollHeight-innerHeight):0;scrollTo({top:target,behavior:'auto'})};
 jt.addEventListener('click',()=>chase(-1));
 jb.addEventListener('click',()=>chase(1));
 let jr=0;const q=()=>{if(!jr)jr=requestAnimationFrame(()=>{jr=0;upd()})};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new ResizeObserver(q).observe(document.getElementById('main'));new MutationObserver(q).observe(document.getElementById('fab'),{attributes:true})}
