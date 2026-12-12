@@ -27,4 +27,5 @@
 ## Supabase
 - テーブル：`photos`、`activity`、`letters`、`ping`（すべて行単位のアクセス制限あり。ログインしていない人は読めない）
 - ゴミ箱の写真は、削除から30日を過ぎたあと、どちらかが最初にアプリを開いたときに完全に削除される
+- 引き継ぎの詳しい情報は `HANDOVER.md` を参照
 - `ping` は GitHub Actions（`.github/workflows/keepalive.yml`）が3日ごとに読み、無料プランの一時停止を防いでいる
