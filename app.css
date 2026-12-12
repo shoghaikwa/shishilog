@@ -1370,3 +1370,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room.evening.wx-rain .roomWin{background:linear-gradient(180deg,#c98d5f,#e0b98d)}
 #room.evening.wx-snow .roomWin{background:linear-gradient(180deg,#e8b083,#f4d9b8)}
 #room.evening.wx-fog .roomWin{background:linear-gradient(180deg,#cbb59b,#e2cfb2)}
+
+/* v59: steady scrolling — off-screen month sections and cards keep their real
+   height instead of a guessed one, so the page never jumps while scrolling */
+.wall{content-visibility:visible;contain-intrinsic-size:none}
+.wall .cheki{content-visibility:visible;contain-intrinsic-size:none}
