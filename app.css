@@ -1398,3 +1398,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v64 reaction row: chips and the add button share one height */
 .rxchip{height:48px}
 .rxadd{height:48px;min-height:48px}
+
+/* v65 reaction row: 48px squeezed the chip's content (label touched the frame); both chip and button get the content's natural 52px */
+.rxchip{height:52px}
+.rxadd{height:52px;min-height:52px}
