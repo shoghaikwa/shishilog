@@ -1402,3 +1402,48 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v65 reaction row: 48px squeezed the chip's content (label touched the frame); both chip and button get the content's natural 52px */
 .rxchip{height:52px}
 .rxadd{height:52px;min-height:52px}
+
+/* Album interactions and the shared journal */
+#sheet .duo{display:grid;gap:14px;text-align:left;min-width:0;align-content:start}
+.duo h3,.duo h4,.duo p{margin:0}
+.duo h3{font-size:22px;letter-spacing:.04em}
+.duo h4{margin-top:10px;font-size:15px}
+.duo small{color:var(--mute)}
+.duoHero{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#50483d,#383734);color:#fff;padding:16px;border-radius:22px}
+.duoHero img{width:24%;max-height:106px;object-fit:contain}
+.duoHero small{color:#ffba62;letter-spacing:.14em}
+.duoHero h3{margin:6px 0 0}
+.duoHero .btn{color:white;background:none;padding:0;font-size:13px;min-height:40px;border:0}
+.duo input,.historyRow{padding:14px;border-radius:16px;background:rgb(150 150 150/.12);color:inherit;font:inherit;border:0}
+.historyRow{display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;overflow-wrap:anywhere}
+.historyRow span{grid-column:1/-1}
+.duoLink{border:0;background:none;color:var(--acc);font-size:14px;font-weight:bold;min-height:38px}
+#atlas,#replayPad{width:100%;border-radius:18px;background:white}
+.duoGrid,.yearLine div,.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.picks{grid-template-columns:repeat(2,1fr);gap:16px}
+.picks:empty{display:none}
+.yearLine{display:grid;grid-template-columns:44px 1fr 58px;align-items:center;font-size:13px;border-top:1px solid #8884;padding-top:10px}
+.yearLine b{text-align:right}
+.duo :is([data-op],[data-choice]){background:#fff;padding:5px;border:none;color:#302e2a;border-radius:3px;box-shadow:0 3px 8px #0002;font-weight:700;overflow-wrap:anywhere}
+.duo button img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;margin-bottom:6px}
+#sheet .vacts .vic,.acts .mecard button,.send .seg button{min-height:44px}
+#sheet .vacts .vic{min-width:44px}
+#sheet .vtools button:active,.duo button:active{scale:.96}
+#sheet .vtools button{border:1px solid #9992}
+#sheet .acts .alist{min-height:60px}
+#sheet .acts .adel{position:relative}
+#sheet .acts .adel:before{content:"";position:absolute;inset:-8px}
+.cheki .ph{background-color:#e6e3dc}
+@media(prefers-reduced-motion:no-preference){
+ .ph img.ready{animation:developPhoto .35s ease-out}
+ @keyframes developPhoto{from{opacity:.2;filter:brightness(1.2)}}
+}
+.act.send{display:flex;gap:10px}
+.send .sfoot{margin:0;padding:4px 0 0;background:none}
+.send .stage{container-type:size;align-content:center}
+.send .stage .faces{width:min(184px,52vw,calc((100cqh - 54px) / 1.622))}
+.send .stage:has(.lpanel:not([hidden])){align-content:start}
+.send .stage{grid-template-columns:minmax(0,1fr)}
+.send .stage .lpanel,.send .stage .sttray{min-width:0;max-width:100%}
+.send .stage:has(#lpStk:not([hidden])) .faces{width:min(168px,calc((100cqh - 187px)/1.622))}
+.send .stage:has(#lpPos:not([hidden])) .faces{width:min(168px,calc((100cqh - 150px)/1.622))}

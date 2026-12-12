@@ -27,7 +27,7 @@
 - 認証：1つのメールアカウントに合言葉でログイン。`persistSession` でログインを保ち続ける
 - Storage：バケット `import`（写真の元画像・小さい画像・手書き画像）。表示には署名付きURLを使う
 - テーブル（すべて RLS あり。ログインしていない人は読めない）
-  - `photos`：写真1枚1行。date, memo, ink, note(手書き画像), tags, tilt, crop(位置), stickers, geo/天気, sort(同じ日の並び), letter_only(送る専用・下書き), deleted_at(ゴミ箱) など
+  - `photos`：写真1枚1行。date, memo, ink, memo_img(手書き画像), tags, tilt, crop(位置), stickers, geo/天気, ord(同じ日の並び), letter_only(送る専用・下書き), deleted_at(ゴミ箱) など
   - `activity`：通知（追加・書き込みなど）とリアクション（kind='reaction'）
   - `letters`：送ったチェキ。sender, photo_id, msg, ink, msg_img(裏の手書き), crop(位置。おもての書き込み fm/fi/fimg もここに入れている), stickers, hide_sender / hide_receiver(片方だけ消した印), to_self(古いデータのみ), deliver_on
   - `ping`：keepalive 用
@@ -65,3 +65,10 @@
 4. README の「確認すること」を確かめる（Playwright で iPhone 15 の大きさ 393×852 にして見るのが便利）
 5. `main` に push する
 6. ユーザーには「反映まで最大10分。アプリを完全に閉じてから開き直す」と伝える
+
+## 7. ふたりの記録とチェキの更新
+- ベル → 設定の「ふたりの記録」。Supabase Auth の共有アカウントの user_metadata に shishiSince（開始日、当日を1日目とする）と shishiPick_ + URLエンコードした名前（今年の選択）を保存。名前変更時は別人扱い。認可には使わない。
+- 地図は位置付き写真だけを端末内で投影。land.json は Natural Earth 1:50m Physical Land の輪郭を丸めて変換したもの（public domain、https://www.naturalearthdata.com/）。天気取得の処理は従来どおり。
+- letters.crop に seen（既読）、thread（最初の手紙のID）、trace と rearTrace（筆順）、sticky.trace（付箋の筆順）を保存。既存データへの書き戻しは受信者が開いた際の既読だけ。過去の筆順や返信元は推測しない。
+- ゴミ箱で完全削除する際、手紙で使用中の写真は letter_only に切り替える。手紙や写真から参照中の手書き画像は削除しない。
+- 追加確認項目はチェキPNG保存、返事と既読、手書き再生、地図、ベストチェキ、記念日。送信時は手書き・シール・位置調整も393×852で確認。

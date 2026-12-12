@@ -8,7 +8,7 @@
 - `app.js`：動き（Supabase とのやりとり、各画面の表示）
 - `sw.js`：電波がなくてもアプリを開けるようにするキャッシュ
 - `bump.sh`：更新のたびにバージョンを上げるスクリプト
-- 画像：`frame.webp`（チェキの台紙）、`back.webp`（チェキの裏面）、`post.png`、`new.png`、`wx/`（天気）、`bg/`（季節の背景）、`stickers/`
+- 画像：`frame.webp`（チェキの台紙）、`back.webp`（チェキの裏面）、`post-shishi.png`、`new.png`、`wx/`（天気）、`bg/`（季節の背景）、`stickers/`
 
 ## 更新するときの手順
 1. 変更したら、push する前に `./bump.sh` を実行する
