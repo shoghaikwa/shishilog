@@ -1,6 +1,6 @@
 {
-const BUILD='202612121005';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='6.2';
+const BUILD='202612121236';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='6.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1607,10 +1607,21 @@ function roomActs(){if(!roomStarted||!roomSeen)return;const fresh=acts.filter(a=
   const add=fresh.find(a=>a.kind==='add'),rx=fresh.find(a=>a.kind==='reaction'&&a.actor!==myName);
   if(add){const ids=add.photo_ids||[];if(ids.length)roomNewPhoto(ids[0],add.actor===myName);else roomCelebrate(null,add.actor===myName)}
   else if(rx&&!roomBusy){roomBusy=true;roomPose(rp(['wave','letter']));roomHearts();roomSay('リアクション ありがとう！',2800);setTimeout(()=>{roomBusy=false},3000)}}
+function roomGenLoad(){
+  try{
+    fetch('roomgen/latest.json?t='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(j=>{
+      if(!j||!j.img)return;
+      const f=document.getElementById('roomFrame');
+      if(f){f.style.backgroundImage=`url('${j.img}')`;f.hidden=false}
+      if(j.line&&typeof ROOM_LINES!=='undefined'&&ROOM_LINES.idle&&!ROOM_LINES.idle.includes(j.line))ROOM_LINES.idle.push(j.line);
+    }).catch(()=>{});
+  }catch(e){}
+}
 function roomStart(){let r=$('#room');
-  if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸郵便局');r.innerHTML='<div class="roomWin"><i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><i class="winRain"></i><span class="winSeason"><i></i><i></i><i></i><i></i><i></i></span></div><div class="roomWall" id="roomWall"></div><div id="roomDecor"></div><div class="roomCounter"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/pm-idle.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
+  if(!r){r=document.createElement('section');r.id='room';r.setAttribute('aria-label','しし丸郵便局');r.innerHTML='<div class="roomWin"><i class="roomOrb"></i><i class="roomCloud c1"></i><i class="roomCloud c2"></i><i class="winRain"></i><span class="winSeason"><i></i><i></i><i></i><i></i><i></i></span></div><div id="roomFrame" hidden></div><div class="roomWall" id="roomWall"></div><div id="roomDecor"></div><div class="roomCounter"></div><div class="roomPet" id="roomPet"><div class="roomBubble" id="roomBubble" hidden></div><img id="roomPetImg" src="stickers/pm-idle.webp" alt="しし丸"><div class="roomGift" id="roomGift" hidden></div></div><div class="roomHearts" id="roomHearts"></div><div class="roomGround"></div>';const m=$('#main');if(m&&m.parentNode)m.parentNode.insertBefore(r,m)}
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   try{roomSky();roomWall();roomWeather()}catch(e){}
+  try{roomGenLoad();setInterval(roomGenLoad,18e5)}catch(e){}
   const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
   const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
   if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
