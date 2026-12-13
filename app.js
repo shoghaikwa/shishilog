@@ -1,6 +1,6 @@
 {
-const BUILD='20261213100039';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='7.6';
+const BUILD='20261213221926';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='7.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -23,7 +23,7 @@ const monthLabel=s=>{const [y,m]=String(s).split('-');return `${y}年${+m}月`};
 const thumbOf=p=>p.thumb?(local.get(p.thumb)||blobUrl(p.thumb)):srcOf(p);
 /* a copy saved on this phone that fails to open falls back to the online one */
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.closest('.ph'))return;if(i.dataset.net&&i.getAttribute('src')!==i.dataset.net){const k=[...local].find(([,v])=>v===i.getAttribute('src'));if(k)local.delete(k[0]);i.src=i.dataset.net}else i.classList.add('bad')},true);
-document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'){i.classList.remove('bad');if(i.closest('.ph'))i.classList.add('ready')}},true);
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'){i.classList.remove('bad');}},true);
 /* small copies kept on this phone (IndexedDB), so reopening the album shows them at once */
 const local=new Map();let idb=null;
 const idbReady=new Promise(res=>{
@@ -45,7 +45,7 @@ async function cacheThumbs(){
     }catch(e){}}}
   finally{caching=false}
 }
-const srcOf=p=>blobUrl(p.asset);
+const srcOf=p=>p.preview||blobUrl(p.asset);
 
 /* ---------- Supabase backend (the same small interface the album used before) ---------- */
 const SB_URL='https://pvoyjkuykovvqroouzxm.supabase.co',SB_KEY='sb_publishable_aSaGmDExCSzBSFIc5RK8dw_nnAdCBG8';
@@ -97,11 +97,11 @@ const sbDb={collection:()=>({
   }
 })};
 const sbAssets={
-  upload:async blob=>{
+  upload:async (blob,sign=true)=>{
     const ext=/png/.test(blob.type)?'png':'jpg';
     const path=`${new Date().toISOString().slice(0,7)}/${crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}.${ext}`;
     chk(await sb.storage.from(BUCKET).upload(path,blob,{contentType:blob.type||'image/jpeg',cacheControl:'31536000',upsert:false}));
-    await ensureUrls([path]);
+    if(sign)await ensureUrls([path]);
     return {id:path,url:null};
   },
   delete:async path=>{if(path)chk(await sb.storage.from(BUCKET).remove([path]))}
@@ -162,7 +162,7 @@ async function loadWx(){
 const topHtml=p=>`<div class="top">${marker(penDate(p.date),(p.id||'x')+'d',840,95,62,.032,'#0a0a0b')}${p.date&&!p.nowx&&!/^e$/.test(p.id||'')?`<span class="wx" data-wk="${esc(wxKey(p))}"></span>`:''}</div>`;
 function mgHtml(p){
   const ink=INK.includes(p.ink)?p.ink:'k',memo=String(p.memo||'').slice(0,MAXLEN),n=[...memo].length;
-  if(p.memoImg)return `<div class="mg"><img class="hand" src="${esc(blobUrl(p.memoImg))}" alt="${esc(memo||'手書き')}"></div>`;
+  if(p.memoImg)return `<div class="mg"><img class="hand" src="${esc(p.hand?p.memoImg:blobUrl(p.memoImg))}" alt="${esc(memo||'手書き')}"></div>`;
   return `<div class="mg">${memo?marker(memo,(p.id||'x')+'m',900,200,104,.038,INK_FG[ink]):''}</div>`;
 }
 const cropOf=p=>{const c=p.crop||{};const n=(v,d,lo,hi)=>Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;return{x:n(c.x,50,0,100),y:n(c.y,50,0,100),z:n(c.z,1,1,3)}};
@@ -309,16 +309,7 @@ function render(){
     if(img&&want)swapSrc(img,want);
     n.replaceWith(o)}}
   $('#main').replaceChildren(t.content);
-  afterCards();
   if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
-}
-/* ---------- the print comes out, then develops ---------- */
-const ejected=new Set();let knownIds=null;
-function afterCards(){
-  for(const n of document.querySelectorAll('#main .cheki[data-tmp]')){const id=n.dataset.tmp;if(!ejected.has(id)){ejected.add(id);n.classList.add('eject')}}
-  if(knownIds)for(const n of document.querySelectorAll('#main .cheki[data-id]'))if(!knownIds.has(n.dataset.id)){knownIds.add(n.dataset.id);n.classList.add('develop')}
-  if(loaded&&!knownIds)knownIds=new Set(photos.map(p=>p.id));
-  if(knownIds)for(const p of photos)knownIds.add(p.id);
 }
 /* ---------- calendar ---------- */
 function renderCal(groups,shown){
@@ -345,7 +336,6 @@ function renderCal(groups,shown){
         :`<span class="cday${isT}" data-k="${ds}"><span class="dn">${d}</span></span>`}
     return `<section class="calcard"><h2 data-mk="${esc(k)}"><span class="cy">${y}年</span><b>${m}月</b><em>${list.length}枚</em></h2><div class="cal">${cells}</div></section>`}).join('');
   $('#main').innerHTML=html;
-  if(loaded&&!knownIds)knownIds=new Set(photos.map(p=>p.id));if(knownIds)for(const p of photos)knownIds.add(p.id);
   if(Math.abs(window.scrollY-keepY)>2)window.scrollTo(0,keepY);
 }
 function setView(v){viewMode=v;try{localStorage.setItem('shishi-view',v)}catch(e){}$('#calBtn').setAttribute('aria-pressed',v==='cal');$('#calBtn').setAttribute('aria-label',v==='cal'?'写真の一覧に戻す':'カレンダー表示');lastKey='';render();window.scrollTo({top:0});if(typeof selUI==='function')selUI()}
@@ -417,14 +407,41 @@ async function exifGeo(file){
 }
 
 /* ---------- shrink before upload ---------- */
-async function shrink(file,max=1800,q=.86){
-  let src;
-  try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
-  catch(e){src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
-  const w=src.width||src.naturalWidth,h=src.height||src.naturalHeight,k=Math.min(1,max/Math.max(w,h));
-  const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-  return await new Promise(res=>c.toBlob(res,'image/jpeg',q));
+// Decode each selected image once. Keep only one full-size bitmap alive on iPhone.
+async function resizePhoto(file,sizes){
+  let src,url;
+  const canvas=document.createElement('canvas');
+  try{
+    try{src=await createImageBitmap(file,{imageOrientation:'from-image'})}
+    catch{
+      url=URL.createObjectURL(file);
+      src=new Image();src.src=url;await src.decode();
+    }
+    const w=src.width,h=src.height,out=[];
+    for(const [max,quality] of sizes){
+      const k=Math.min(1,max/Math.max(w,h));
+      canvas.width=Math.max(1,Math.round(w*k));canvas.height=Math.max(1,Math.round(h*k));
+      canvas.getContext('2d').drawImage(src,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+      if(!blob)throw Error('image conversion failed');
+      out.push(blob);
+    }
+    return out;
+  }finally{
+    src?.close?.();if(url)URL.revokeObjectURL(url);canvas.width=canvas.height=0;
+  }
+}
+async function shrink(file,max=1800,q=.86){return (await resizePhoto(file,[[max,q]]))[0]}
+const preparations=new WeakMap();
+let resizeTail=Promise.resolve();
+function preparePhoto(file){
+  if(!preparations.has(file)){
+    const headers=Promise.all([exifDate(file),exifGeo(file)]);
+    const images=resizeTail.then(()=>resizePhoto(file,[[1800,.86],[640,.8]]));
+    resizeTail=images.then(()=>{},()=>{});
+    preparations.set(file,{headers,images});
+  }
+  return preparations.get(file);
 }
 
 /* ---------- photos added without signal wait on this phone, then upload by themselves ---------- */
@@ -436,24 +453,39 @@ const qDel=async k=>{await qReady;try{await qTx('readwrite',st=>st.delete(k))}ca
 const qAll=async()=>{await qReady;try{return await qTx('readonly',(st,set)=>{const out=[];const c=st.openCursor();c.onsuccess=()=>{const x=c.result;if(x){out.push([x.key,x.value]);x.continue()}else set(out)}})||[]}catch(e){return []}};
 async function loadQueue(){
   const items=await qAll();
-  for(const p of pending.filter(p=>p.queued))URL.revokeObjectURL(p.preview);
-  pending=pending.filter(p=>!p.queued).concat(items.map(([k,it])=>({id:'q'+k,qk:k,busy:true,queued:true,date:it.meta.date,tilt:it.meta.tilt||0,at:it.meta.at,preview:URL.createObjectURL(it.small)})));
+  for(const p of pending.filter(p=>p.queued))releasePrint(p);
+  pending=pending.filter(p=>!p.queued).concat(items.map(([k,it])=>({id:'q'+k,qk:k,busy:true,queued:true,...it.meta,...(it.hand?{hand:it.hand,memoImg:URL.createObjectURL(it.hand)}:{}),preview:URL.createObjectURL(it.small)})));
   render();return items.length;
 }
 let flushing=false;
 async function flushQueue(){
   if(flushing||!db||!navigator.onLine)return;flushing=true;const ids=[];
   try{for(const [k,it] of await qAll()){
-      try{const id=await uploadOne(it.blob,it.small,it.meta);await qDel(k);if(id)ids.push(id)}catch(e){console.error(e);break}}}
+      try{const id=await uploadOne(it.blob,it.small,it.meta,it.hand);await qDel(k);if(id)ids.push(id)}catch(e){console.error(e);break}}}
   finally{flushing=false}
   if(ids.length){await loadQueue();toast(`待機中だった${ids.length}枚を追加しました`,3500);logAct('add',ids,'')}
 }
 addEventListener('online',()=>setTimeout(flushQueue,1500));
 setInterval(()=>{if(!document.hidden)flushQueue()},30e3);
-async function uploadOne(blob,small,meta){
-  const up=await assets.upload(blob);let th=null;try{th=(await assets.upload(small)).id}catch(e){}
-  const ad=await db.collection('photos').add({...meta,asset:up.id,url:up.url,thumb:th});
-  return ad&&ad.id;
+async function uploadOne(blob,small,meta,hand){
+  // Originals and thumbnails are independent. The snapshot signs all paths together.
+  const results=await Promise.allSettled([
+    assets.upload(blob,false),assets.upload(small,false),...(hand?[assets.upload(hand,false)]:[])
+  ]);
+  if(results[0].status==='rejected'||results[2]?.status==='rejected'){
+    for(const r of results)if(r.status==='fulfilled')void discard(r.value.id);
+    throw Error('photo upload failed');
+  }
+  const asset=results[0].value.id,thumb=results[1].value?.id||null;
+  const row={...meta,asset,thumb,...(hand?{memoImg:results[2].value.id}:{})};
+  if(meta.letterOnly)await ensureUrls([asset,thumb]);
+  const {id}=await db.collection('photos').add(row);
+  if(!id)throw Error('missing photo id');
+  if(thumb&&!local.has(thumb)){
+    local.set(thumb,URL.createObjectURL(small));
+    try{idb?.transaction('t','readwrite').objectStore('t').put(small,thumb)}catch{}
+  }
+  return id;
 }
 /* ---------- shutter sound (made on the fly, no file to load) ---------- */
 let actx=null;
@@ -474,64 +506,107 @@ function shutter(){
     o.connect(lp).connect(g).connect(actx.destination);o.start(t+.22);o.stop(t+1.02);  /* ジー（フィルムが出てくる音） */
   }catch(e){}}
 $('#fab').addEventListener('click',unlockAudio);
-async function addFiles(files,opt={}){
-  const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
-  if(!list.length)return;
-  let done=0,failed=0,queued=0;const newIds=[];
-  const asDraft=!!opt.edit;toast(asDraft?`準備中… 0/${list.length}`:`アップロード中… 0/${list.length}`);
-  for(const f of list){
-    const tmp={id:'tmp'+Math.random(),busy:true,at:Date.now(),date:today(),tilt:0,preview:URL.createObjectURL(f)};
-    if(!asDraft){pending.push(tmp);render();shutter()}
-    let blob=null,small=null,meta=null;
-    try{
-      const date=opt.date||(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today());
-      tmp.date=date;render();
-      const geo=await exifGeo(f);
-      blob=await shrink(f,1800,.86);small=await shrink(f,640,.8);
-      meta={date,memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),...(geo?{geo}:{}),...(asDraft?{letterOnly:true}:{})};
-      const id=await uploadOne(blob,small,meta);if(id){newIds.push(id);if(asDraft)addDraft(id)}
-    }catch(e){console.error(e);
-      if(!asDraft&&blob&&small&&meta&&await qPut({blob,small,meta}))queued++;else failed++}
-    pending=pending.filter(p=>p!==tmp);URL.revokeObjectURL(tmp.preview);done++;
-    toast(asDraft?`準備中… ${done}/${list.length}`:`アップロード中… ${done}/${list.length}`);render();
-  }
-  if(asDraft){
-    if(!newIds.length){toast('写真を読み込めませんでした。電波の良い所でもう一度お試しください。',4000);return}
-    toast(failed?`${failed}枚を読み込めませんでした`:'加工してから「アルバムに載せる」を押してください',3000);
-    openDraft(newIds[0]);return}
-  if(queued)await loadQueue();
-  toast(queued?`電波が弱いため${queued}枚を待機中です。電波が戻ったら自動で追加します。`:failed?`${failed}枚を追加できませんでした。もう一度お試しください。`:`${list.length}枚追加しました`,queued?5000:3500);
-  if(newIds.length){logAct('add',newIds,'');focusPhoto(newIds[0]);
-    if(opt.note||opt.edit){const id=newIds[0],t0=Date.now();const go=()=>{const p=photos.find(x=>x.id===id);if(p){cur=p;setLite(false);showView();if(!dlg.open)dlg.showModal();if(opt.note)showNote();return}if(Date.now()-t0<8000)setTimeout(go,250)};setTimeout(go,300)}}
+// Previews stay visible until the server snapshot replaces them.
+function newPrint(file,date,preview){
+  return {id:'tmp'+Math.random(),file,preview:preview||URL.createObjectURL(file),
+    date:date||(file.lastModified?ymd(new Date(file.lastModified)):today()),fixedDate:!!date,
+    at:Date.now(),memo:'',ink:'k',tags:tagF?[tagF]:[],tilt:Math.round((Math.random()*5-2.5)*10)/10};
 }
-/* ---------- drafts: "加工してから載せる" uploads hidden (letter_only) rows, edited in the viewer,
-   and only shown in the album (and announced) when "アルバムに載せる" is pressed ---------- */
+function releasePrint(p){
+  URL.revokeObjectURL(p.preview);
+  if(p.hand)URL.revokeObjectURL(p.memoImg);
+}
+function removePending(p){
+  pending=pending.filter(x=>x!==p);
+  releasePrint(p);
+}
+function settlePending(){
+  for(const p of pending)if(p.posted&&photos.some(x=>x.id===p.posted))removePending(p);
+}
+async function postBatch(list){
+  const ids=[];let queued=0,failed=0,index=0,done=0;
+  const started=Date.now();
+  const progress=()=>toast(list.length===1?'投稿中…':`投稿中… ${done} / ${list.length}枚`,0);
+  progress();
+  let frame;
+  function preview(){if(!frame)frame=requestAnimationFrame(()=>{frame=null;render()})}
+  async function worker(){
+    while(index<list.length){
+      const i=index++,p=list[i];
+      p.busy=true;p.at=started-i;pending.push(p);preview();shutter();
+      let item;
+      try{
+        const {headers,images}=preparePhoto(p.file);
+        const [exif,geo]=await headers;
+        if(!p.fixedDate&&exif&&p.date!==exif){p.date=exif;preview()}
+        const [blob,small]=await images;
+        const {date,memo,ink,tags,tilt,at,crop,stickers,hand}=p;
+        const meta={date,memo,ink,tags,tilt,at,crop,stickers,...(geo?{geo}:{})};
+        item={blob,small,meta,hand};
+        if(!navigator.onLine)throw Error('offline');
+        const id=await uploadOne(blob,small,meta,hand);
+        p.posted=id;ids[i]=id;
+        settlePending();
+      }catch(e){
+        if(item&&await qPut(item))queued++;else failed++;
+        removePending(p);
+      }
+      preparations.delete(p.file);p.file=null;
+      done++;if(done<list.length)progress();
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(2,list.length)},worker));
+  if(frame)cancelAnimationFrame(frame);
+  if(queued)await loadQueue();else render();
+  const added=ids.filter(Boolean);
+  if(added.length){logAct('add',added,'');if(!dlg.open)focusPhoto(added[0])}
+  toast([added.length&&`${added.length}枚追加しました`,queued&&`${queued}枚は電波が戻ったら追加します`,failed&&`${failed}枚を追加できませんでした`].filter(Boolean).join('。'),queued||failed?5000:2200);
+}
+
+// Editing is entirely local until the user chooses to publish.
 let drafts=[];
-const DKEY='shishi-drafts';
-const keepDrafts=()=>{try{localStorage.setItem(DKEY,JSON.stringify(drafts))}catch(e){}};
-const addDraft=id=>{drafts.push(String(id));keepDrafts()};
-const isDraft=p=>!!p&&drafts.includes(String(p.id));
-function openDraft(id){const t0=Date.now();const go=()=>{const p=photos.find(x=>x.id===id)||letterPhotos.find(x=>x.id===id);
-  if(p){cur=p;setLite(false);showView();if(!dlg.open)dlg.showModal();return}if(Date.now()-t0<8000)setTimeout(go,250)};go()}
-const nextDraft=()=>{const id=drafts[0];if(id)openDraft(id);else if(dlg.open)dlg.close()};
-async function publishDraft(){const p=cur;if(!isDraft(p))return;
-  try{await db.collection('photos').doc(p.id).update({letterOnly:false});}catch(e){toast('載せられませんでした。もう一度お試しください。',3500);return}
-  drafts=drafts.filter(x=>x!==String(p.id));keepDrafts();p.letterOnly=false;shutter();logAct('add',[p.id],'');toast('アルバムに載せました',2500);
-  if(drafts.length)nextDraft();else{dlg.close();focusPhoto(p.id)}}
-async function dropDraft(id){drafts=drafts.filter(x=>x!==String(id));keepDrafts();const p=letterPhotos.find(x=>String(x.id)===String(id))||(cur&&String(cur.id)===String(id)?cur:null);
-  try{if(p)await purgePhoto(p);else await db.collection('photos').doc(String(id)).delete()}catch(e){}}
-async function dropAllDrafts(){const ids=[...drafts];for(const id of ids)await dropDraft(id)}
-/* left over from a closed app: throw away */
-async function sweepDrafts(){let old=[];try{old=JSON.parse(localStorage.getItem(DKEY)||'[]')}catch(e){}
-  old=old.filter(id=>!drafts.includes(id));if(!old.length)return;
-  for(const id of old){const p=letterPhotos.find(x=>String(x.id)===id);if(p&&!letters.some(l=>String(l.photo_id)===id)){try{await purgePhoto(p)}catch(e){}}}
-  try{localStorage.setItem(DKEY,JSON.stringify(drafts))}catch(e){}}
+const isDraft=p=>!!p&&drafts.includes(p);
+function nextDraft(){
+  if(!drafts.length){cur=null;dlg.close();return}
+  const p=cur=drafts[0];
+  p.preview ||= URL.createObjectURL(p.file);
+  NAV.stack=[];NAV.cur=null;
+  showView();sheet.scrollTop=0;
+  preparePhoto(p.file).headers.then(([date])=>{
+    if(!date||p.fixedDate||cur!==p||!isDraft(p))return;
+    p.date=date;
+    const top=sheet.querySelector('.cheki .top');
+    if(top)top.outerHTML=topHtml(p);
+  });
+}
+function publishDraft(){
+  if(!isDraft(cur))return;
+  const p=drafts.shift();
+  nextDraft();
+  postBatch([p]);
+}
+function dropAllDrafts(){
+  for(const p of drafts)if(p.preview)releasePrint(p);
+  drafts=[];cur=null;
+}
+// Clean up abandoned server drafts made by older versions only.
+async function sweepDrafts(){
+  const key='shishi-drafts';let old=[];
+  try{old=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+  if(!Array.isArray(old)||!old.length)return;
+  for(const id of old){
+    const p=letterPhotos.find(x=>String(x.id)===id);
+    if(p&&!letters.some(l=>String(l.photo_id)===id)){try{await purgePhoto(p)}catch{}}
+  }
+  try{localStorage.removeItem(key)}catch{}
+}
 /* ---------- ask before posting: into the album, or as a cheki for the other one ---------- */
 let upList=[],upUrls=[];
 function clearUp(){for(const u of upUrls)URL.revokeObjectURL(u);upUrls=[];upList=[]}
 function confirmUpload(files){
   const list=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));if(!list.length)return;
   clearUp();upList=list;upUrls=list.slice(0,9).map(f=>URL.createObjectURL(f));room(0);
+  preparePhoto(list[0]);
   sheet.innerHTML=`<div class="act upc"><h3 id="upQ">この写真をアルバムに載せますか？</h3>
   <div class="upgrid n${Math.min(upUrls.length,3)}">${upUrls.map((u,i)=>`<span><img src="${u}" alt="">${i===8&&list.length>9?`<b>+${list.length-9}</b>`:''}</span>`).join('')}</div>
   <p class="me" style="margin:6px 0 2px">${list.length}枚の写真</p>
@@ -577,7 +652,7 @@ function stepPhoto(d,card){
   return true;
 }
 {let sx=0,sy=0,card=null,dir=0;
-sheet.addEventListener('touchstart',e=>{if(card&&e.touches.length>1)card.style.transform='';card=null;if(!inView()||e.touches.length!==1)return;const c=e.target.closest('#sheet > .cheki');if(!c||(c.dataset.zs&&+c.dataset.zs>1.02))return;card=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dir=0;c.style.transition='none'},{passive:true});
+sheet.addEventListener('touchstart',e=>{if(card&&e.touches.length>1)card.style.transform='';card=null;if(!inView()||isDraft(cur)||e.touches.length!==1)return;const c=e.target.closest('#sheet > .cheki');if(!c||(c.dataset.zs&&+c.dataset.zs>1.02))return;card=c;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dir=0;c.style.transition='none'},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(!card)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
   if(!dir){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;dir=Math.abs(dx)>Math.abs(dy)*1.2?1:-1}
   if(dir!==1){card=null;return}
@@ -799,16 +874,27 @@ function paint(){
     const W=Math.round(r.width*d),H=Math.round(r.height*d);if(c.width!==W)c.width=W;if(c.height!==H)c.height=H;drawInk(c,W,H,col)}
 }
 async function savePen(){
-  const old=cur.memoImg;
+  const target=cur,old=cur.memoImg;
   if(!strokes.length){if(!old)return showView();if(await save({memoImg:null,memo:'',ink:draft.ink},'書き込みを消しました'))void releaseInk(old);return}
   const c=document.createElement('canvas');c.width=1000;c.height=222;drawInk(c,1000,222,INK_FG[draft.ink]||'#1d1d1f');
-  toast('保存中…');
-  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const up=await assets.upload(blob);
+  if(!isDraft(target))toast('保存中…');
+  try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    if(cur!==target||!dlg.open)return;
+    if(isDraft(target)){
+      if(old)URL.revokeObjectURL(old);
+      return save({hand:blob,memoImg:URL.createObjectURL(blob),memo:'',ink:draft.ink},'書き込みました');
+    }
+    const up=await assets.upload(blob);
     if(!await save({memoImg:up.id,memo:'',ink:draft.ink,note:null},'書き込みました'))return;logAct('memo',[cur.id],'');
     if(old)void releaseInk(old)}
   catch(e){toast('保存できませんでした。もう一度お試しください。',3500)}
 }
 async function save(patch,msg){
+  if(isDraft(cur)){
+    if(patch.date)cur.fixedDate=true;
+    if(patch.memoImg===null)cur.hand=null;
+    Object.assign(cur,patch);showView();return true;
+  }
   const id=cur.id;
   try{await db.collection('photos').doc(id).update(patch);if(cur?.id===id){Object.assign(cur,patch);toast(msg,2000);showView()}return true}
   catch(e){toast('保存できませんでした。もう一度お試しください。',3500)}
@@ -818,7 +904,7 @@ sheet.addEventListener('click',async e=>{
   if(a==='close'||a==='back')back();
   else if(a==='view'){if(NAV.stack.length)back();else showView()}
   else if(a==='pubdraft')publishDraft();
-  else if(a==='dropdraft'){const id=cur.id;await dropDraft(id);toast(drafts.length?'この写真はやめました':'加工をやめました',2200);nextDraft()}
+  else if(a==='dropdraft'&&isDraft(cur)){releasePrint(drafts.shift());toast(drafts.length?'この写真はやめました':'加工をやめました',2200);nextDraft()}
   else if(a==='ask')showAsk();
   else if(a==='date')showDate();
   else if(a==='note')showNote();
@@ -924,7 +1010,7 @@ async function bulkDelete(){
 let lpT=null,lpFired=false,lpXY=null;
 const lpTarget=e=>posDraft&&sheet.querySelector('#zIn')?null:(e.target.closest('#sheet .flip, #sheet .lbox, #sheet .send, #sheet .stedit')?null:e.target.closest('#main .cheki[data-id], #sheet .ph'));
 document.addEventListener('pointerdown',e=>{
-  const t=lpTarget(e);if(!t||selMode)return;
+  const t=lpTarget(e);if(!t||selMode||isDraft(cur))return;
   lpFired=false;lpXY=[e.clientX,e.clientY];clearTimeout(lpT);
   lpT=setTimeout(()=>{
     if(t.dataset.id){const p=photos.find(x=>x.id===t.dataset.id);if(!p)return;cur=p}
@@ -1033,7 +1119,7 @@ let myName=localStorage.getItem('shishi-name')||'';
 let acts=[],actT=null;
 const seenAt=()=>localStorage.getItem('shishi-seen')||'';
 async function logAct(kind,ids,memo){
-  ids=ids.filter(i=>!drafts.includes(String(i)));if(!ids.length)return;
+  ids=ids.filter(i=>!drafts.some(p=>p.id===i));if(!ids.length)return;
   if(kind==='add'||kind==='memo')queueRoom(kind,ids[0]);
   try{const {error}=await sb.from('activity').insert({actor:myName||'だれか',kind,photo_ids:ids.map(String),memo:memo||''});if(error)throw error;loadActs()}catch(e){console.error(e)}
 }
@@ -1426,7 +1512,10 @@ sheet.addEventListener('click',e=>{const u=e.target.closest('[data-up]');if(!u)r
   if(k==='cancel'){sendFiles=null;back()}
   else if(k==='dmode'){const on=u.getAttribute('aria-pressed')!=='true';u.setAttribute('aria-pressed',on);u.textContent=on?'日付を指定する':'写真の日付のまま';$('#upDate').hidden=!on;if(on)$('#upDate').focus()}
   else if(k==='yes'||k==='no'){const y=k==='yes';$('#up1').hidden=y;$('#up2').hidden=!y;$('#upQ').textContent=y?'加工しますか？':'この写真をアルバムに載せますか？'}
-  else if(k==='album'||k==='albumnote'||k==='albumedit'){const d=$('#upDate'),date=d&&!d.hidden&&/^\d{4}-\d\d-\d\d$/.test(d.value)?d.value:'';const l=upList;upList=[];dlg.close();clearUp();addFiles(l,{date,note:k==='albumnote',edit:k==='albumedit'})}
+  else if(k==='album'||k==='albumnote'||k==='albumedit'){const d=$('#upDate'),date=d&&!d.hidden&&/^\d{4}-\d\d-\d\d$/.test(d.value)?d.value:'';const list=upList.map((file,i)=>newPrint(file,date,upUrls[i]));
+    upList=[];upUrls=[];
+    if(k==='albumedit'){drafts=list;nextDraft()}
+    else{dlg.close();postBatch(list)}}
   else if(k==='letter'){replyTo=null;showSend(upList)}});
 $('#boxBtn').addEventListener('click',()=>{if(!myName){askName(()=>showBox('in'));return}showBox('in')});
 sheet.addEventListener('click',async e=>{
@@ -1451,7 +1540,7 @@ sheet.addEventListener('click',async e=>{
       const original=replyTo,{pl,fx}=await bothPay(),ex=lExtra(fx);sendFiles=null;afterSend();
       for(const f of files){toast(`送っています… ${ok+1}/${files.length}`);
         try{const date=(await exifDate(f))||(f.lastModified?ymd(new Date(f.lastModified)):today()),geo=await exifGeo(f);
-          const blob=await shrink(f,1800,.86),small=await shrink(f,640,.8);
+          const [blob,small]=await resizePhoto(f,[[1800,.86],[640,.8]]);
           const id=await uploadOne(blob,small,{date,memo:'',ink:'k',tags:[],tilt:Math.round((Math.random()*5-2.5)*10)/10,at:Date.now(),letterOnly:true,...(geo?{geo}:{})});
           if(!id)throw new Error('no id');
           const row=original?{sender:myName,photo_id:String(id),msg:'',ink:pl.ink||'k',crop:{x:50,y:50,z:1,thread:threadId(original),sticky:{t:pl.msg||'',ink:pl.ink||'k',...(pl.msg_img?{img:pl.msg_img,trace:pl.trace}:{})}},stickers:[],deliver_on:on}:{sender:myName,photo_id:String(id),...pl,...ex,deliver_on:on};
@@ -1535,7 +1624,8 @@ async function start(){
     const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null,deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
     photos=allP.filter(p=>!p.letterOnly&&!p.deleted);letterPhotos=allP.filter(p=>p.letterOnly);trash=allP.filter(p=>!p.letterOnly&&p.deleted).sort((a,b)=>b.deleted.localeCompare(a.deleted));
     if(!snap.metadata.fromCache){if(!loaded)setTimeout(sweepDrafts,1500);clearTimeout(timer);loaded=true;$('#status').textContent=''}
-    if(cur&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id)||(isDraft(cur)?letterPhotos.find(p=>p.id===cur.id):null);if(!n)dlg.close();else cur=n}
+    settlePending();
+    if(cur&&!isDraft(cur)&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
     roomWall();
     if(!launchStarted)finishLaunch(dailyPick());
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
@@ -1822,6 +1912,7 @@ async function discard(path){
   toast('画像の整理が完了しませんでした',3200);
 }
 async function releaseInk(path){
+  if(path.startsWith('blob:')){URL.revokeObjectURL(path);return}
   try{
     const rows=await pages(()=>sb.from('letters').select('id,msg_img,crop'));
     if(rows.data.some(l=>inkPaths(l).includes(path)))return;
