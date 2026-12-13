@@ -1446,3 +1446,82 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .send .stage .lpanel,.send .stage .sttray{min-width:0;max-width:100%}
 .send .stage:has(#lpStk:not([hidden])) .faces{width:min(168px,calc((100cqh - 187px)/1.622))}
 .send .stage:has(#lpPos:not([hidden])) .faces{width:min(168px,calc((100cqh - 150px)/1.622))}
+
+/* v7.5 — しし丸郵便局 */
+#room{
+  isolation:isolate;container-type:inline-size;aspect-ratio:2.32;height:auto;
+  max-width:740px;cursor:pointer;touch-action:pan-y;
+  background:#835133 url(bg/post-day.webp) center/100% 100% no-repeat;
+  box-shadow:0 4px 14px #15130f40,inset 0 0 1px #fff9;
+}
+@media(min-width:765px){#room{margin-inline:auto}}
+#room.evening{background:#895035 url(bg/post-evening.webp) center/100% 100% no-repeat}
+#room.night{background:#392836 url(bg/post-night.webp) center/100% 100% no-repeat}
+#room > .roomWin[class]:first-child{
+  inset:8% auto auto 4.4%;width:22%;height:46%;border-radius:50% 50% 0 0/40% 40% 0 0;
+  background:transparent;border:none;box-shadow:none;pointer-events:none
+}
+#room .roomWin::before,#room .roomWin::after{content:none}
+#room:is(.wx-rain,.wx-cloud,.wx-fog,.wx-snow) .roomWin[class]{background:#9ab6c060;backdrop-filter:saturate(.45)}
+#room .roomWin .rd.snowfall{inset:0;width:100%;height:100%}
+#room .roomSpot{position:absolute;background:none;border:none;padding:0;cursor:pointer;z-index:2}
+.viewOutside{inset:3% auto auto 1%;width:26%;height:55%}
+.sortMail{inset:17% 12% auto auto;width:16%;height:55%}
+.redPost{inset:24% 0 auto auto;width:12%;height:55%}
+#room:has(~.boxfab.has) .redPost::before{
+  content:'';display:block;position:absolute;width:2.6cqw;height:2.6cqw;right:12%;top:4%;
+  border-radius:50%;background:#ff9225;border:2px solid #fff;box-shadow:0 0 12px #ffd778
+}
+#roomDecor i{position:absolute;width:7cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  background:radial-gradient(#fffadcdd 0,#ffdf7690 16%,transparent 70%);animation:postLight 4s ease-in-out infinite alternate}
+@keyframes postLight{from{opacity:.05}to{opacity:1}}
+#roomFrame{
+  top:12%;width:17.5%;height:auto;aspect-ratio:1;rotate:0deg;cursor:pointer;
+  background-color:#eac587;box-shadow:0 0 0 1px #754023,0 0 0 2px #d9994c,0 3px 5px 2px #48260c80;
+  border:.7cqw solid #855032;border-radius:2px;padding:0;z-index:2;
+}
+#roomFrame::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 .55cqw #fff2ce}
+#roomFrame:active{scale:.95}
+#room .roomWall{
+  display:block;inset:19% 31.5% auto;height:28%;background:none;
+  padding:0;border:none;box-shadow:none;pointer-events:none
+}
+#room .roomWall i{
+ position:absolute;left:0;width:22%;height:auto;aspect-ratio:.75;
+ border-radius:1px;padding:.55cqw .55cqw 1.35cqw;rotate:-7deg
+}
+#room .roomWall i:nth-child(even){left:auto;right:0;rotate:7deg}
+#room .roomWall i::before{content:'';position:absolute;top:-7%;width:54%;height:14%;left:23%;background:#eec286ed;rotate:-6deg}
+#room .roomWall[data-groups="2"] i,#room .roomWall[data-groups="3"] i{opacity:0;animation:postPair var(--period) var(--delay) infinite}
+#room .roomWall[data-groups="3"] i{animation-name:postTrio}
+@keyframes postPair{0%,47%{opacity:1}50%,100%{opacity:0}}
+@keyframes postTrio{0%,31%{opacity:1}33.33%,100%{opacity:0}}
+#roomPet{left:25%;bottom:4%;width:27%;margin-left:-13.5%}
+#roomPet::before{content:'';position:absolute;bottom:2%;left:8%;width:84%;height:12%;background:radial-gradient(ellipse,#32190ac4,transparent 70%)}
+#roomPetImg{position:relative;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #331a1140)}
+#room .roomBubble{font-size:clamp(10px,3.05cqw,15px);padding:5px 9px;background:#fffbef;pointer-events:none;box-shadow:0 2px 5px #44201340}
+#room .roomBubble::after{border-top-color:#fffbef}
+#room .roomHearts{pointer-events:none;position:absolute;inset:0;z-index:4}
+#room .roomHearts i{color:#ff9129;text-shadow:0 1px 2px white}
+#room .roomGift{width:12cqw}
+.postDiary{display:grid;justify-items:center;gap:12px;text-align:center}
+.postDiary h3,.postDiary p{margin:0}
+.postDiary img{width:min(100%,46dvh,430px);aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 5px 16px #0003}
+.postDiary p{font-size:15px;line-height:1.65;min-height:5em;max-width:26em;text-wrap:pretty;line-break:strict}
+.postDiary time{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.postDiary>div{display:flex;align-items:center;justify-content:center;gap:16px}
+.postDiary button[aria-label]{width:46px;height:46px;border-radius:50%;border:none;background:#ffffff18;color:var(--ink);font-size:28px}
+.postDiary button:disabled{opacity:.3}
+.postDiary .btn{min-width:120px}
+@media(prefers-reduced-motion:reduce){
+ #room #roomPetImg,#roomDecor i,#room .roomWall i,#room .roomHearts i{animation:none}
+ #room .roomWall i:nth-child(-n+2){opacity:1}
+}
+#room .roomSpot:focus-visible{outline-offset:-3px;border-radius:12px}
+#room .roomSpot:active{background:radial-gradient(#ffecab55,transparent 70%)}
+#room .roomBubble{max-width:90cqw;white-space:normal;width:max-content;text-wrap:balance}
+#room .roomWall[data-groups] i:only-child{left:auto;right:0;rotate:6deg}
+@media(prefers-reduced-motion:reduce){
+ #room .winRain,#room .winSeason i,#room .snowfall i{animation:none}
+ #room .roomHearts{display:none}
+}
