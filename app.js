@@ -1,6 +1,6 @@
 {
-const BUILD='20261213221926';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='7.7';
+const BUILD='20261213223818';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='7.8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1695,11 +1695,112 @@ function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;x=Math.max(16,Mat
   const follow=()=>{if(p.classList.contains('walking')&&!$('#roomBubble').hidden){roomBubbleFit();requestAnimationFrame(follow)}};
   requestAnimationFrame(follow);clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>{p.classList.remove('walking');roomBubbleFit()},d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
+// Coordinates follow the glass in the three 1280px post-office backgrounds.
+function createRoomRain(canvas){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return ()=>{};
+  const W=canvas.width,H=canvas.height,random=Math.random;
+  const glass=new Path2D();
+  glass.moveTo(0,98);glass.bezierCurveTo(9,40,72,0,143,0);
+  glass.bezierCurveTo(212,0,273,38,W,98);glass.lineTo(W,H);
+  // Leave the cactus and the wooden dividers in front of the rain.
+  glass.lineTo(43,H);glass.quadraticCurveTo(64,225,34,224);
+  glass.quadraticCurveTo(61,187,16,204);glass.quadraticCurveTo(29,169,0,184);glass.closePath();
+  ctx.clip(glass);
+  const panes=new Path2D();
+  for(const [x,w] of [[0,70],[80,63],[153,62],[224,W-224]])
+    for(const [y,h] of [[0,83],[93,69],[171,H-171]])panes.rect(x,y,w,h);
+  ctx.clip(panes);
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=true,level=0,night=false,evening=false,frame=0,last=0,t=0;
+  let drops=[],rain=[],mist;
+  function streak(){
+    const depth=random();
+    return {x:random()*(W+60),y:random()*H,depth,
+      speed:(230+depth*430+random()*100)*(.78+level*.11)};
+  }
+  function bead(y=random()*H){
+    return {x:random()*W,y,r:1+random()**2*2.9,v:0,wait:random()*9,trail:0};
+  }
+  function draw(dt){
+    t+=dt;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle=mist;ctx.fillRect(0,0,W,H);
+    const wind=.1+.06*Math.sin(t*1.4)+.025*Math.sin(t*3.7);
+    ctx.lineCap='round';
+    for(const s of rain){
+      s.y+=dt*s.speed;s.x-=dt*s.speed*wind;
+      if(s.y>H+32)Object.assign(s,streak(),{y:-random()*18});
+      const length=s.speed*.027;
+      ctx.strokeStyle='rgba(218,239,255,'+(.17+.44*s.depth)+')';
+      ctx.lineWidth=.72+1.2*s.depth;
+      ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+length*wind,s.y-length);ctx.stroke();
+    }
+    for(const d of drops){
+      d.wait-=dt;
+      if(d.wait<0){
+        d.r+=dt*level*.6;
+        if(d.r>3.6||d.v>0){
+          if(!d.v)d.r=4.2+random()*1.1;
+          d.v=Math.min(85,d.v+dt*115);
+          d.y+=dt*d.v;d.x+=Math.sin(d.y*.15)*dt*5;
+          d.trail=Math.min(46,d.trail+dt*d.v);
+          d.r-=dt*1.95;
+          if(d.r<=3.6){d.v=0;d.wait=1+random()*4;d.r=2.3}
+          if(d.y>H+6)Object.assign(d,bead());
+        }
+      }
+      d.trail=Math.max(0,d.trail-dt*6);
+      const {x,y,r}=d;
+      if(d.trail>2){
+        ctx.strokeStyle='rgba(207,235,255,.24)';ctx.lineWidth=1.9;
+        ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+2,y-d.trail*.6,x,y-d.trail);ctx.stroke();
+      }
+      // Dark upper rim, reflected sky at the foot and a tiny indoor glint.
+      ctx.fillStyle='rgba(8,26,48,.48)';
+      ctx.beginPath();ctx.ellipse(x,y,r,r+d.v*.024,0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(201,236,255,.84)';ctx.lineWidth=r*.47;
+      ctx.beginPath();ctx.arc(x,y+d.v*.024,r*.88,.38,2.62);ctx.stroke();
+      ctx.fillStyle='#fff5d9';ctx.beginPath();ctx.arc(x+r*.31,y-r*.37,r*.31,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function tick(now){
+    if(!last||now-last>=32){draw(last?Math.min(.06,(now-last)/1000):0);last=now}
+    frame=requestAnimationFrame(tick);
+  }
+  function sync(){
+    cancelAnimationFrame(frame);last=0;
+    if(!level||!visible||document.hidden)return;
+    draw(0);
+    if(!motion.matches)frame=requestAnimationFrame(tick);
+  }
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;sync();
+  }).observe(canvas);
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',sync);
+  return (code,period)=>{
+    level=code===null?0:[51,53,55,56,57,61,80].includes(code)?1:[65,82,95,96,99].includes(code)?3:2;
+    if(level){
+      night=period==='night';evening=period==='evening';
+      mist=ctx.createLinearGradient(0,0,0,H);
+      mist.addColorStop(0,night?'#233653e0':evening?'#49546aca':'#4c677ce0');
+      mist.addColorStop(.58,night?'#435c7b99':evening?'#89919dbc':'#91aabccc');
+      mist.addColorStop(1,night?'#162c4c55':'#7d99ae80');
+      rain=Array.from({length:[0,27,54,92][level]},streak);
+      drops=Array.from({length:level*23+20},()=>bead());
+    }else{rain=[];drops=[]}
+    sync();
+  };
+}
+let roomRain;
 function roomSky(){const r=$('#room');if(!r)return;const h=new Date().getHours();const sig=today()+'|'+h+'|'+(roomWx?roomWx.code+'/'+roomWx.isDay:'-');if(sig===roomSky.sig)return;roomSky.sig=sig;
   const per=h>=19||h<5?'night':h>=16?'evening':h<7&&roomWx?.isDay===0?'night':'day';
   r.classList.toggle('night',per==='night');r.classList.toggle('evening',per==='evening');
   const c=roomWx?roomWx.code:-1;const w=c<0?'':[71,73,75,77,85,86].includes(c)?'snow':[45,48].includes(c)?'fog':[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c)?'rain':c===3?'cloud':(c===1||c===2)?'pcloud':'clear';
   ['wx-clear','wx-pcloud','wx-cloud','wx-rain','wx-snow','wx-fog'].forEach(x=>r.classList.toggle(x,x==='wx-'+w));
+  if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
+  roomRain?.(w==='rain'?c:null,per);
   const mo=new Date().getMonth();r.classList.toggle('se-spring',mo>=2&&mo<=3);r.classList.toggle('se-autumn',mo>=9&&mo<=10)}
 // Each album milestone makes another bulb on the garland shimmer.
 const roomMilestones=[10,25,40,55,70,85,100,120,150,200,250];

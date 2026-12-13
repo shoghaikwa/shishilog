@@ -1547,3 +1547,8 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .cheki.busy:not(.queued) .ph img{opacity:1}
 .cheki.busy .ph::after{display:none;animation:none}
 .cheki.busy:not(.queued) .ph::before{content:"投稿中";position:absolute;z-index:2;bottom:5%;right:5%;padding:4px 8px;background:#242421b8;color:white;border-radius:20px;font:600 11px/1.3 system-ui}
+
+/* v7.8 — 窓の外の雨とガラスの水滴 */
+#room.wx-rain > .roomWin[class]:first-child{background:transparent;backdrop-filter:none;border-radius:0}
+#room .roomWin canvas.winRain{width:100%;height:100%;background:none;animation:none}
+#room.wx-rain .roomWin :is(.winSeason,.rd.snowfall){display:none}
