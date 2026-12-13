@@ -1,6 +1,6 @@
 {
-const BUILD='20261213093828';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='7.5';
+const BUILD='20261213100039';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='7.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1034,6 +1034,7 @@ let acts=[],actT=null;
 const seenAt=()=>localStorage.getItem('shishi-seen')||'';
 async function logAct(kind,ids,memo){
   ids=ids.filter(i=>!drafts.includes(String(i)));if(!ids.length)return;
+  if(kind==='add'||kind==='memo')queueRoom(kind,ids[0]);
   try{const {error}=await sb.from('activity').insert({actor:myName||'だれか',kind,photo_ids:ids.map(String),memo:memo||''});if(error)throw error;loadActs()}catch(e){console.error(e)}
 }
 async function loadActs(){
@@ -1081,6 +1082,7 @@ async function toggleRx(stamp){
     if(!mine||mine.memo!==stamp){
       const {data,error}=await sb.from('activity').insert({actor:myName,kind:'reaction',photo_ids:[String(rxTarget)],memo:stamp}).select();if(error)throw error;
       if(data&&data[0])reacts.unshift(data[0]);
+      queueRoom('reaction',rxTarget);
     }
     buildRxMap();rxOpen=false;renderRxBar();patchRxBadges();loadActs();
   }catch(e){console.error(e);toast('リアクションできませんでした',2600)}
@@ -1212,7 +1214,7 @@ async function loadLetters(){
   updMail();if(dlg.open&&sheet.querySelector('.lbox'))showBox(sheet.querySelector('.lbox').dataset.tab,true);
 }
 function waiting(){const o=opened();return letters.filter(l=>forMe(l)&&!l.hide_receiver&&arrived(l)&&!l.crop?.seen&&!o.has(String(l.id))).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on)||a.created_at.localeCompare(b.created_at))}
-function updMail(){const w=myName?waiting():[];const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
+function updMail(){const w=myName?waiting():[];roomInbox(w);const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
 function startMail(){
   loadLetters();
   sb.channel('letters-live').on('postgres_changes',{event:'*',schema:'public',table:'letters'},()=>{clearTimeout(mailT);mailT=setTimeout(loadLetters,500)}).subscribe();
@@ -1322,7 +1324,7 @@ async function insLetter(row){
   const {trace,...payload}=row;
   row=payload;
   if(trace)row.crop={...row.crop,rearTrace:trace};
-  let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}if(!r.error){try{await sb.from('activity').insert({actor:myName||'だれか',kind:'letter',photo_ids:[],memo:''});loadActs()}catch(e){}}return r}
+  let r=await sb.from('letters').insert(row);if(r.error&&('crop' in row||'stickers' in row)&&/42703|PGRST204|crop|stickers/.test((r.error.code||'')+(r.error.message||''))){const {crop,stickers,...rest}=row;r=await sb.from('letters').insert(rest)}if(!r.error){queueRoom('send');try{await sb.from('activity').insert({actor:myName||'だれか',kind:'letter',photo_ids:[],memo:''});loadActs()}catch(e){}}return r}
 /* the front margin of a sent cheki: kept with the letter (inside crop), never on the album photo */
 const lExtra=(fx={})=>$('#lmedit')?{crop:{x:posDraft.x,y:posDraft.y,z:posDraft.z,...fx},stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))}:{};
 async function frontPay(){if(!$('#lmedit'))return {};const F=WS.front;
@@ -1534,6 +1536,7 @@ async function start(){
     photos=allP.filter(p=>!p.letterOnly&&!p.deleted);letterPhotos=allP.filter(p=>p.letterOnly);trash=allP.filter(p=>!p.letterOnly&&p.deleted).sort((a,b)=>b.deleted.localeCompare(a.deleted));
     if(!snap.metadata.fromCache){if(!loaded)setTimeout(sweepDrafts,1500);clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id)||(isDraft(cur)?letterPhotos.find(p=>p.id===cur.id):null);if(!n)dlg.close();else cur=n}
+    roomWall();
     if(!launchStarted)finishLaunch(dailyPick());
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
   },err=>{finishLaunch(null);clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
@@ -1615,7 +1618,22 @@ let roomSnow=false;
 let roomWx=null;
 function roomWeather(){try{const c=JSON.parse(localStorage.getItem('shishi-room-wx')||'null');if(c&&Date.now()-c.t<30*60e3){roomSnow=c.s;roomWx=c.w||null;roomDecorKey='';roomDecor();roomSkyH=-1;roomSky();return}}catch(e){}
   fetch('https://api.open-meteo.com/v1/forecast?latitude=35.668&longitude=139.543&current=weather_code,is_day&daily=weather_code&timezone=Asia%2FTokyo&forecast_days=1').then(r=>r.json()).then(j=>{const snow=x=>[71,73,75,77,85,86].includes(x);const cur=j&&j.current?j.current:{};const sn=snow(cur.weather_code)||((j&&j.daily&&j.daily.weather_code)||[]).some(snow);roomSnow=sn;roomWx={code:cur.weather_code,isDay:cur.is_day};try{localStorage.setItem('shishi-room-wx',JSON.stringify({t:Date.now(),s:sn,w:roomWx}))}catch(e){}roomDecorKey='';roomDecor();roomSkyH=-1;roomSky()}).catch(()=>{})}
-function roomDecor(){const w=$('#roomDecor');if(!w)return;const n=photos.length;const key=n+'|'+(roomSnow?'s':'');if(key===roomDecorKey)return;roomDecorKey=key;const room=$('#room');if(room)room.classList.toggle('snowing',roomSnow);
+function roomDecor(){
+  const w=$('#roomDecor');if(!w)return;
+  const mail=letters.filter(l=>!l.to_self&&arrived(l)).length;
+  const n=photos.length+mail;
+  const since=profile.shishiSince;
+  const special=!!since&&since<today()&&since.slice(5)===today().slice(5);
+  const key=[n,mail,today(),special,roomSnow].join('|');if(key===roomDecorKey)return;roomDecorKey=key;const room=$('#room');if(room)room.classList.toggle('snowing',roomSnow);
+  const month=new Date().getMonth()+1;
+  const season=month>=3&&month<=5?3:month>=6&&month<=8?4:month>=9&&month<=11?5:month===12?6:8;
+  const shelf=$('#roomShelf');
+  const prop=(name,tile)=>`<span class="keepsake ${name}" style="background-position:${tile%3*50}% ${Math.floor(tile/3)*50}%"></span>`;
+  shelf.classList.toggle('party',special);
+  shelf.classList.toggle('carved',n>=25);
+  shelf.innerHTML=prop('seasonal',season)+prop('plant',n>=40?2:n>=10?1:0)
+    +(mail?prop('parcels',7):'')+(mail>=5?'<span class="drawers"></span>':'')
+    +(special?prop('bells',8)+'<span class="bunting"></span>':'');
   const count=roomMilestones.filter(limit=>n>=limit).length;
   const bulbs=[[32,5],[38.5,7],[44.5,5],[50,2],[56,6],[62,7],[68,4],[28.5,4],[71,3],[87,14],[96,44]];
   w.innerHTML=bulbs.slice(0,count).map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:-${i*1.7}s"></i>`).join('');
@@ -1625,7 +1643,7 @@ function roomDecor(){const w=$('#roomDecor');if(!w)return;const n=photos.length;
   try{
     const seen=Number(localStorage.getItem('shishi-room-decor'));
     if(seen&&roomMilestones.some(limit=>seen<limit&&limit<=n)){
-      afterLaunch(()=>{if(!dlg.open){roomHearts();roomSay('お部屋に明かりが増えたよ！',3000)}},1400);
+      queueRoom('grow');
     }
     if(n>seen)localStorage.setItem('shishi-room-decor',String(n));
   }catch{}
@@ -1645,7 +1663,7 @@ function roomWall(){
 let roomLast='';
 const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ'],phone:['お電話 ありがとうございます','はい、しし丸郵便局です'],till:['お会計 します','レジ 打ちます'],stack:['小包 積みます','たかく 積めた！'],salute:['敬礼！','本日も 安全に 配達'],yawn:['ふあぁ…','ねむい…'],stretch:['のび〜','朝の 体操中'],eat:['いただきます','おにぎり おいしい','ごはんの 時間'],bento:['お昼ごはん中','お弁当 おいしい','いただきます']};
 function roomPick(pool){let tot=0;pool.forEach(x=>tot+=x[1]);let k='',tries=0;do{let v=Math.random()*tot;k=pool[0][0];for(const x of pool){if((v-=x[1])<=0){k=x[0];break}}}while(k===roomLast&&++tries<3);roomLast=k;return k}
-function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open)return;const h=new Date().getHours(),night=h>=22||h<5;
+function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open||roomJobs.size)return;const h=new Date().getHours(),night=h>=22||h<5;
   const act=(k,ms)=>{roomPose(k);const L=ROOM_LINES[k];if(L)roomSay(rp(L),ms)};
   const goC=(dur,pose)=>{roomGo(12+(Math.random()+Math.random())/2*62,dur,pose)};
   if(night){const k=roomPick([['sleep',46],['tea',10],['write',9],['sort',7],['walk',7],['idle',9],['yawn',6],['phone',2]]);
@@ -1663,68 +1681,86 @@ function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||d
   if(k==='bike'){roomGo(roomX<50?76:6,2.3,'bike');roomSay('配達 いってきます！');return}
   if(k==='run'){roomGo(roomX<50?68+Math.random()*10:10+Math.random()*10,1.35,'run');roomSay('とっきゅう便！');return}
   act(k,k==='sort'?4200:undefined)}
-function roomCelebrate(p,mine){if(roomBusy)return;roomBusy=true;const g=$('#roomGift');
-  roomGo(44,1.5);roomPose('box');roomSay('新しい写真が 届いたよ！',2500);
-  if(p&&g){g.innerHTML=`<img src="${esc(thumbOf(p))}" alt="">`;g.hidden=false}
-  setTimeout(()=>{roomPose('letter');roomHearts();roomSay('たいせつに お届けするね',2600)},1650);
-  setTimeout(()=>{if(g)g.hidden=true;roomBusy=false;roomWall()},4700)}
-function roomNewPhoto(id,mine){let tries=0;const go=()=>{const p=photos.find(x=>String(x.id)===String(id));if(p){roomCelebrate(p,mine);return}if(++tries<=2){setTimeout(go,1300);return}roomCelebrate(null,mine)};go()}
-function roomGreet(){try{const a=acts.find(x=>x.kind==='add'&&x.actor!==myName&&(x.photo_ids||[]).length);if(!a)return;
-  const p=photos.find(x=>String(x.id)===String(a.photo_ids[0]));if(!p||p.date!==today())return;
-  if(localStorage.getItem('shishi-room-greet')===String(a.id))return;localStorage.setItem('shishi-room-greet',String(a.id));
-  setTimeout(()=>{if(!dlg.open)roomCelebrate(p,false)},2400)}catch(e){}}
-function roomActs(){if(!roomStarted||!roomSeen)return;const fresh=acts.filter(a=>a.id!=null&&!roomSeen.has(String(a.id)));if(!fresh.length)return;
-  fresh.forEach(a=>roomSeen.add(String(a.id)));roomWall();if(dlg.open)return;
-  const add=fresh.find(a=>a.kind==='add'),rx=fresh.find(a=>a.kind==='reaction'&&a.actor!==myName);
-  if(add){const ids=add.photo_ids||[];if(ids.length)roomNewPhoto(ids[0],add.actor===myName);else roomCelebrate(null,add.actor===myName)}
-  else if(rx&&!roomBusy){roomBusy=true;roomPose(rp(['wave','letter']));roomHearts();roomSay('リアクション ありがとう！',2800);setTimeout(()=>{roomBusy=false},3000)}}
-let roomEntry=null;
-const validEntry=item=>/^roomgen\/\d{8}-\d{4}\.webp$/.test(item?.img);
-async function roomGenLoad(){
-  try{
-    const res=await fetch('roomgen/latest.json',{cache:'no-cache'});
-    const entry=await res.json();
-    if(!validEntry(entry))return;
-    const f=$('#roomFrame');
-    if(roomEntry?.img!==entry.img){const image=new Image();image.src=entry.img;await image.decode()}
-    roomEntry=entry;
-    f.style.backgroundImage='url('+entry.img+')';
-    f.hidden=false;
-  }catch{}
+// Keep only the latest of each scene while an editor covers the room.
+const roomJobs=new Map();
+let roomJobTimer,roomLastDelivery='';
+function queueRoom(kind,id){
+  roomJobs.set(kind,id);
+  if(!roomJobTimer)roomJobTimer=setTimeout(playRoom,350);
 }
-async function roomDiary(){
-  if(!roomEntry||dlg.open)return;
-  const pages=[roomEntry];
-  let at=0;
-  room(0);setLite(true);
-  sheet.innerHTML=`<section class="postDiary">
-    <h3>しし丸の絵日記</h3>
-    <img alt=""><time></time><p aria-live="polite"></p>
-    <div><button type="button" aria-label="前の日記">‹</button>
-    <button type="button" class="btn" data-a="close">閉じる</button>
-    <button type="button" aria-label="次の日記">›</button></div></section>`;
-  const el=$('.postDiary'),[prev,,next]=el.querySelectorAll('button');
-  function paint(){
-    const entry=pages[at],img=el.querySelector('img');
-    img.src=entry.img;img.alt=entry.theme||'しし丸';
-    el.querySelector('time').textContent=entry.at.slice(0,16).replaceAll('-','.').replace('T','　');
-    el.querySelector('p').textContent=entry.line;
-    prev.disabled=at===pages.length-1;next.disabled=at===0;
+function roomInbox(unread){
+  if(!roomStarted)return;
+  roomDecor();
+  if(!unread.length){roomJobs.delete('receive');return}
+  const id=String(unread[unread.length-1].id);
+  if(roomLastDelivery===id)return;
+  roomLastDelivery=id;
+  try{if(localStorage.getItem('shishi-delivered')===id)return}catch{}
+  queueRoom('receive',id);
+}
+function roomActs(){
+  if(!roomStarted)return;
+  // Catch up on the partner's recent actions once, including after a cold start.
+  const key='shishi-room-activity-'+myName;
+  let last=0;
+  try{last=Number(localStorage.getItem(key))||0}catch{}
+  const cutoff=Math.max(last,Date.now()-DAY);
+  const fresh=acts.filter(a=>{
+    const time=Date.parse(a.created_at);
+    return roomSeen?!roomSeen.has(String(a.id))&&time>=cutoff:!!last&&time>cutoff;
+  });
+  const newest=Date.parse(acts[0]?.created_at);
+  if(newest>last)try{localStorage.setItem(key,String(newest))}catch{}
+  roomSeen=new Set(acts.map(a=>String(a.id)));
+  for(const a of fresh.reverse()){
+    if(a.actor===myName)continue;
+    if(['add','memo','reaction'].includes(a.kind))queueRoom(a.kind,a.photo_ids?.[0]);
+    if(a.kind==='letter'){clearTimeout(mailT);mailT=setTimeout(loadLetters,500)}
   }
-  prev.onclick=()=>{at++;paint()};
-  next.onclick=()=>{at--;paint()};
-  let startX;
-  el.ontouchstart=e=>{startX=e.touches[0].clientX};
-  el.ontouchend=e=>{
-    const dx=e.changedTouches[0].clientX-startX;
-    if(Math.abs(dx)>55)(dx>0?prev:next).click();
-  };
-  paint();dlg.showModal();
-  try{
-    const index=await (await fetch('roomgen/index.json',{cache:'no-cache'})).json();
-    pages.push(...index.items.filter(x=>validEntry(x)&&x.img!==pages[0].img));
-    if(el.isConnected)paint();
-  }catch{}
+}
+function playRoom(){
+  roomJobTimer=null;
+  if(!roomJobs.size)return;
+  const rect=$('#room').getBoundingClientRect();
+  if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
+  if(roomBusy||dlg.open||$('#askd').open||$('#splash')||$('#dailySplash')){
+    roomJobTimer=setTimeout(playRoom,600);return;
+  }
+  const [kind,id]=roomJobs.entries().next().value;
+  roomJobs.delete(kind);
+  const pet=$('#roomPet'),gift=$('#roomGift'),post=$('.redPost');
+  const photo=photos.find(p=>String(p.id)===String(id));
+  const pause=(ms,fn)=>setTimeout(fn,motionOK()?ms:0);
+  roomBusy=true;
+  if(kind==='add'){
+    roomGo(44,.85,'box');
+    roomSay('新しい写真、見せて！',1600);
+    if(photo){gift.innerHTML=`<img src="${esc(thumbOf(photo))}" alt="">`;gift.hidden=false}
+    setTimeout(()=>{roomPose('letter');roomHearts();roomSay('ふたりのアルバムにしまうね',1800)},1550);
+  }else if(kind==='memo'){
+    roomGo(51,.8);roomSay('ひとこと、書きとめておくね',3000);
+    pause(850,()=>roomPose('write'));
+  }else if(kind==='send'){
+    roomGo(54,.7,'letter');roomSay('かばんに入れて…',1250);
+    setTimeout(()=>{roomGo(17,1.6,'sack');roomSay('配達にいってきます！',1900)},1300);
+  }else if(kind==='receive'){
+    try{localStorage.setItem('shishi-delivered',id)}catch{}
+    roomGo(80,1.35,'letter');roomSay('おてがみが届いたよ！',3100);
+    pause(1400,()=>{
+      roomPose('salute');
+      post.classList.add('posting');
+    });
+  }else if(kind==='reaction'){
+    roomPose('wave');roomHearts();roomSay('気持ち、届いたよ！',2600);
+    if(motionOK())pet.animate([{translate:'0 0'},{translate:'0 -9px'},{translate:'0 0'}],{duration:480,iterations:2,easing:'ease-in-out'});
+  }else{
+    roomPose('wave');roomHearts();
+    roomSay(kind==='anniversary'?'ふたりの記念日、おめでとう！':'お部屋に明かりが増えたよ！',3100);
+  }
+  roomJobTimer=setTimeout(()=>{
+    gift.hidden=true;gift.replaceChildren();post.classList.remove('posting');
+    roomPose('idle');roomBusy=false;roomWall();playRoom();
+  },3500);
 }
 function roomVisit(x,pose,line){
   if(roomBusy||dlg.open)return;
@@ -1740,19 +1776,22 @@ function roomStart(){
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   try{roomSky();roomWall();roomWeather()}catch(e){}
-  roomGenLoad();
-  setInterval(()=>{if(!document.hidden){roomGenLoad();roomWeather()}},18e5);
+  setInterval(()=>{if(!document.hidden)roomWeather()},18e5);
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){roomSky();roomWeather();roomGenLoad()}
+    if(!document.hidden){roomSky();roomWeather()}
   });
+  const resume=()=>{
+    if(roomJobs.size&&!roomJobTimer)roomJobTimer=setTimeout(playRoom,100);
+  };
+  document.addEventListener('visibilitychange',resume);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(resume,{threshold:[0,.8,1]}).observe(r);
+  }else window.addEventListener('scroll',resume,{passive:true});
   window.addEventListener('resize',roomBubbleFit);
   const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
-  const snap=()=>{roomSeen=new Set(acts.map(a=>String(a.id)));roomGreet()};
-  if(acts.length)snap();else{let n=0;const iv=setInterval(()=>{if(acts.length||++n>12){clearInterval(iv);snap()}},600)}
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};
-  afterLaunch(()=>{if(!dlg.open&&!roomBusy){roomPose('wave');roomSay('いらっしゃいませ！',2200)}setTimeout(loop,3900)},800);
+  afterLaunch(()=>{if(!dlg.open&&!roomBusy&&!roomJobs.size){roomPose('wave');roomSay('いらっしゃいませ！',2200)}setTimeout(loop,3900)},800);
   r.addEventListener('click',e=>{
-    if(e.target.closest('#roomFrame'))return roomDiary();
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
     if(e.target.closest('.viewOutside')){
       const line=r.classList.contains('wx-rain')?'雨の音、きこえる？':roomSnow?'雪の足あと、だれのかな？':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
@@ -1918,13 +1957,11 @@ let profile={};
 function anniversary(){
   const since=profile.shishiSince;
   if(!since||since>=today()||since.slice(5)!==today().slice(5))return;
-  setTimeout(()=>{
-    if(!dlg.open){roomPose('wave');roomSay('ふたりの記念日、おめでとう！',5500);if(motionOK())roomHearts()}
-  },3300);
+  queueRoom('anniversary');
 }
 async function syncProfile(patch){
   const r=patch?await sb.auth.updateUser({data:patch}):await sb.auth.getUser();
-  chk(r);profile=r.data.user.user_metadata||{};
+  chk(r);profile=r.data.user.user_metadata||{};roomDecor();
 }
 const yearNow=()=>today().slice(0,4);
 const bestKey=()=> 'shishiPick_'+encodeURIComponent(myName);

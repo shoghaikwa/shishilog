@@ -1525,3 +1525,20 @@ html.locked #roomPetImg{animation-play-state:paused!important}
  #room .winRain,#room .winSeason i,#room .snowfall i{animation:none}
  #room .roomHearts{display:none}
 }
+
+/* v7.6 — ふたりで育てる郵便局 */
+#roomShelf{position:absolute;left:40%;width:20%;top:14%;height:35%;pointer-events:none;z-index:1}
+#roomShelf::before{content:'';position:absolute;inset:auto 0 0;height:9%;border-radius:2px;background:linear-gradient(#ffdb99,#bb7137 40%,#86421f 75%);box-shadow:0 .8cqw .9cqw #51220c66}
+#roomShelf.carved::after{content:'';position:absolute;inset:99% 9% auto;height:15%;background:linear-gradient(90deg,#7a381b,#ae662e 12%,transparent 12% 88%,#ae662e 88%,#7a381b);border-radius:0 0 4px 4px}
+#roomShelf .keepsake{position:absolute;background:url(bg/post-keepsakes.webp) 0 0/300% 300% no-repeat;aspect-ratio:1;filter:drop-shadow(.2cqw .6cqw .45cqw #5626135e)}
+#roomShelf .seasonal{width:59%;bottom:7%;left:-2%}
+#roomShelf .plant{width:52%;bottom:6%;right:-2%}
+#roomShelf .parcels{width:61%;top:132%;left:124%}
+#roomShelf .drawers{position:absolute;left:121%;top:210%;width:67%;height:21%;background:linear-gradient(90deg,#80411e,#b7763c 6% 48%,#803c1a 49% 51%,#b7763c 52% 93%,#853b18);border:.4cqw solid #854320;border-radius:.5cqw;box-shadow:0 .55cqw 0 #603115,0 .8cqw 1cqw #33120577}
+#roomShelf .drawers:before{content:'';position:absolute;left:20%;top:24%;width:.9cqw;height:.9cqw;border-radius:50%;background:#ffca73;box-shadow:6.1cqw 0 #ffca73}
+#roomShelf .bells{width:43%;left:28%;top:92%;z-index:1}
+#roomShelf.party:before{background:linear-gradient(#fff2b9,#f4ad32,#ba6019);box-shadow:0 0 3cqw #fff092}
+#roomShelf .bunting{position:absolute;top:-38%;left:-53%;width:206%;height:32%;background:repeating-linear-gradient(90deg,#cc4937 0 10%,#ffe6aa 10% 20%,#416658 20% 30%);clip-path:polygon(0 0,100% 0,95% 100%,90% 0,85% 100%,80% 0,75% 100%,70% 0,65% 100%,60% 0,55% 100%,50% 0,45% 100%,40% 0,35% 100%,30% 0,25% 100%,20% 0,15% 100%,10% 0,5% 100%)}
+#room .redPost.posting:after{content:'';position:absolute;top:31%;left:36%;width:56%;height:22%;background:linear-gradient(32deg, transparent 48%,#c08e58 49% 52%,transparent 53%) left/50% 100% no-repeat,linear-gradient(-32deg,transparent 48%,#c08e58 49% 52%,transparent 53%) right/50% 100% no-repeat,#fff5d5;border-radius:2px;box-shadow:0 1px 3px #54260088;animation:postDrop 1.2s ease-in-out both}
+@keyframes postDrop{0%{translate:-155% 165%;rotate:-16deg}50%{translate:0 -30%;rotate:0deg}100%{translate:0 0;scale:1 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){#room .redPost.posting:after{animation:none}}
