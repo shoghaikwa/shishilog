@@ -1352,13 +1352,12 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v57: today's one photo as a launch splash, right after the logo */
 #dailySplash{position:fixed;inset:0;z-index:2147483646;background:#3a3a38;display:grid;place-items:center;opacity:0;transition:opacity .28s ease;padding:20px}
-#dailySplash.in{opacity:1}
+#dailySplash:not(.out){opacity:1}
 #dailySplash.out{opacity:0;pointer-events:none}
 #dailySplash .ds-in{text-align:center}
 #dailySplash .ds-h{color:#fff;font-size:22px;margin:0 0 14px}
 #dailySplash .ds-h small{font-size:14px;margin-left:10px;opacity:.75}
 #dailySplash .ds-cheki .cheki{width:min(280px,74vw);margin:0 auto}
-#dailySplash .ds-hint{color:#fff;opacity:.55;font-size:12.5px;margin:14px 0 0}
 
 /* v58: at night (and dusk) the window must stay dark whatever the weather */
 #room.night.wx-pcloud .roomWin{background:linear-gradient(180deg,#31456f,#54688f)}

@@ -1,6 +1,6 @@
 {
-const BUILD='20261212191139';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='7.3';
+const BUILD='20261213092727';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='7.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -184,27 +184,52 @@ const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
 const byOrder=(a,b)=>(b.date||'').localeCompare(a.date||'')||ordOf(a)-ordOf(b)||(b.at||0)-(a.at||0);
 const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
 const dailyPick=()=>{const pool=photos.filter(p=>!p.busy);if(!pool.length)return null;const pickFor=ds=>{let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;return pool[h%pool.length]};const t=pickFor(today());if(pool.length<2)return t;const y=pickFor(ymd(new Date(Date.now()-864e5)));return y.id===t.id?pool[(pool.indexOf(t)+1)%pool.length]:t};
-let dailySplashDone=false;
-function showDailySplash(){
-  if(dailySplashDone)return;dailySplashDone=true;
-  let tries=0;
-  const attempt=()=>{
-    const dp=dailyPick();
-    if(!dp){if(++tries<=8)setTimeout(attempt,800);return}
-    if(dlg.open)return;
-    setTimeout(()=>{
-      if(dlg.open||document.getElementById('dailySplash'))return;
-      const el=document.createElement('div');el.id='dailySplash';
-      el.innerHTML=`<div class="ds-in"><h2 class="ds-h">今日の一枚<small>${esc(penDate(dp.date))}</small></h2><div class="ds-cheki">${chekiHtml({...dp,eager:true,src:thumbOf(dp),net:dp.thumb?blobUrl(dp.thumb):srcOf(dp)},'button',`aria-label="${esc(penDate(dp.date))}の写真"`)}</div><p class="ds-hint">タップでとじます</p></div>`;
-      document.body.appendChild(el);
-      requestAnimationFrame(()=>el.classList.add('in'));
-      let gone=false;
-      const hide=open=>{if(gone)return;gone=true;el.classList.add('out');setTimeout(()=>{el.remove();if(open)openPhoto(dp.id)},280)};
-      el.addEventListener('click',e=>hide(!!e.target.closest('.cheki')));
-      setTimeout(()=>hide(false),3000);
-    },Math.max(0,1750-performance.now()));
+// Install an opaque daily card behind the logo before fading the logo away.
+let launchStarted=false;
+function finishLaunch(dp){
+  if(launchStarted)return;
+  launchStarted=true;
+  const logo=$('#splash');
+  if(!logo)return;
+  let card=null;
+  const reveal=()=>{
+    if(!logo.isConnected||logo.classList.contains('out'))return;
+    if(card&&!dlg.open){
+      document.body.appendChild(card);
+      applyWx(card);
+      const hide=()=>{
+        if(card.classList.contains('out'))return;
+        card.classList.add('out');
+        setTimeout(()=>card.remove(),300);
+      };
+      card.addEventListener('click',hide);
+      setTimeout(hide,3250);
+    }
+    logo.classList.add('out');
+    setTimeout(()=>logo.remove(),300);
   };
-  attempt();
+  const ready=()=>setTimeout(reveal,Math.max(0,1500-performance.now()));
+  if(!dp||dlg.open)return ready();
+  card=document.createElement('div');
+  card.id='dailySplash';
+  card.innerHTML=`<div class="ds-in"><h2 class="ds-h">今日の一枚<small>${esc(penDate(dp.date))}</small></h2><div class="ds-cheki">${chekiHtml({...dp,eager:true,src:thumbOf(dp),net:dp.thumb?blobUrl(dp.thumb):srcOf(dp)},'button','aria-label="今日の一枚を閉じる"')}</div></div>`;
+  const img=card.querySelector('.ph img');
+  if(!img){card=null;return ready()}
+  img.onload=()=>{
+    if(img.naturalWidth<=1)card=null;
+    ready();
+  };
+  img.onerror=()=>{
+    if(img.dataset.net&&img.getAttribute('src')!==img.dataset.net){img.src=img.dataset.net;return}
+    card=null;ready();
+  };
+}
+function afterLaunch(fn,delay){
+  const attempt=()=>{
+    if($('#splash')||$('#dailySplash'))return setTimeout(attempt,150);
+    fn();
+  };
+  setTimeout(attempt,delay);
 }
 async function moveCur(d){
   const sb=sibsOf(cur),i=sb.findIndex(x=>x.id===cur.id),j=i+d;
@@ -1481,8 +1506,8 @@ function startActs(){
   sb.channel('activity-live').on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
-  if(!myName)setTimeout(()=>{if(!dlg.open)askName(null)},900);
-  else if(!localStorage.getItem('shishi-guide'))setTimeout(()=>{if(!dlg.open)showGuide(0)},1200);
+  if(!myName)afterLaunch(()=>{if(!dlg.open)askName(null)},900);
+  else if(!localStorage.getItem('shishi-guide'))afterLaunch(()=>{if(!dlg.open)showGuide(0)},1200);
 }
 
 let started=false;
@@ -1493,7 +1518,7 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&started)setTimeout(async()=
     let ses=null,err=null;try{const {data,error}=await sb.auth.getSession();ses=data&&data.session;err=error}catch(e){err=e}
     if(ses){keepStore();return start()}
     const r=await autoLogin();if(r===true)return start();
-    if(r!=='net'&&!isNet(err)&&navigator.onLine!==false){$('#login').hidden=false;$('#status').textContent='';return}
+    if(r!=='net'&&!isNet(err)&&navigator.onLine!==false){finishLaunch(null);$('#login').hidden=false;$('#status').textContent='';return}
     $('#status').textContent='電波を待っています…';
     await new Promise(res=>{const t=setTimeout(res,Math.min(15e3,3e3*(i+1)));addEventListener('online',()=>{clearTimeout(t);res()},{once:true})});
   }
@@ -1502,15 +1527,16 @@ async function start(){
   if(started)return;started=true;
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null;profile=data?.user?.user_metadata||{};anniversary()}catch(e){}
-  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();setTimeout(()=>{try{showDailySplash()}catch(e){}},400);setTimeout(()=>{try{if(!localStorage.getItem('shishi-lnote2')&&!dlg.open){localStorage.setItem('shishi-lnote2','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
+  $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();afterLaunch(()=>{try{if(!localStorage.getItem('shishi-lnote2')&&!dlg.open){localStorage.setItem('shishi-lnote2','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
     const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null,deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
     photos=allP.filter(p=>!p.letterOnly&&!p.deleted);letterPhotos=allP.filter(p=>p.letterOnly);trash=allP.filter(p=>!p.letterOnly&&p.deleted).sort((a,b)=>b.deleted.localeCompare(a.deleted));
     if(!snap.metadata.fromCache){if(!loaded)setTimeout(sweepDrafts,1500);clearTimeout(timer);loaded=true;$('#status').textContent=''}
     if(cur&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id)||(isDraft(cur)?letterPhotos.find(p=>p.id===cur.id):null);if(!n)dlg.close();else cur=n}
+    if(!launchStarted)finishLaunch(dailyPick());
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
-  },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
+  },err=>{finishLaunch(null);clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
 }
 
 /* ---------- screen history: 閉じる / やめる always go back to the screen (and scroll spot) you came from ---------- */
