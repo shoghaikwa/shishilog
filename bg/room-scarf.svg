@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 66">
+ <defs>
+  <linearGradient id="w" x2="0" y2="1">
+   <stop stop-color="#ff9573"/><stop offset=".22" stop-color="#df4431"/><stop offset=".65" stop-color="#b61b19"/><stop offset="1" stop-color="#651218"/>
+  </linearGradient>
+  <linearGradient id="s">
+   <stop stop-color="#86151c"/><stop offset=".3" stop-color="#ec4732"/><stop offset=".7" stop-color="#c32421"/><stop offset="1" stop-color="#81101a"/>
+  </linearGradient>
+  <pattern id="knit" width="4" height="5" patternUnits="userSpaceOnUse">
+   <path d="M0 0L2 3L4 0" stroke="#ffd2aa" opacity=".29" fill="none"/>
+  </pattern>
+  <path id="tail" d="M15 16Q16 38 5 52Q10 59 24 59Q35 41 32 21Z"/>
+  <path id="wrap" d="M7 2Q38 16 73 2Q80 3 78 13Q77 22 66 24Q39 32 10 23Q0 20 2 10Q2 4 7 2"/>
+ </defs>
+ <path d="M7 51l-5 7m9-5-5 8m9-7-4 9m8-8-4 9m8-8-3 8" stroke="#aa211c" stroke-width="3" stroke-linecap="round"/>
+ <use href="#tail" fill="url(#s)"/>
+ <path d="M10 44q6 6 18 6" stroke="#ffdfad" stroke-width="5" fill="none"/>
+ <use href="#tail" fill="url(#knit)"/>
+ <use href="#wrap" fill="url(#w)"/>
+ <path d="M51 8l2 19m5-20 2 18" stroke="#ffe6c3" stroke-width="3.7"/>
+ <use href="#wrap" fill="url(#knit)"/>
+ <path d="M4 13q30 12 71 1" stroke="#75151a" opacity=".5" fill="none" stroke-width="2"/>
+</svg>

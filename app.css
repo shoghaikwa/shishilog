@@ -1552,3 +1552,24 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room.wx-rain > .roomWin[class]:first-child{background:transparent;backdrop-filter:none;border-radius:0}
 #room .roomWin canvas.winRain{width:100%;height:100%;background:none;animation:none}
 #room.wx-rain .roomWin :is(.winSeason,.rd.snowfall){display:none}
+
+/* v7.9 — 東京の雲と防寒着 */
+#roomPetImg img{display:block;width:100%}
+#room.cold #roomPetImg:not([data-pose="pajama"])::after{
+  content:"";position:absolute;pointer-events:none;left:var(--neck-x,50%);top:var(--neck-y,49%);
+  width:var(--wrap,43%);aspect-ratio:80/66;transform:translateX(-50%) rotate(var(--tilt,0deg));
+  transform-origin:50% 20%;background:url(bg/room-scarf.svg) center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #38141099)
+}
+#room:is(.wx-cloud,.wx-pcloud,.wx-snow,.wx-fog) > .roomWin[class]:first-child{background:transparent;backdrop-filter:none;border-radius:0}
+.winCloud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#room:is(.wx-cloud,.wx-pcloud,.wx-snow,.wx-fog,.wx-rain):not(.night)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(100deg,#192d494d,transparent 57%),radial-gradient(ellipse at 18% 87%,#26334b66,transparent 30%)
+}
+#room.wx-pcloud::after{opacity:.48}
+/* Keep letters, parcels and mugs in front of the scarf. */
+#room.cold #roomPetImg:is([data-pose="tea"],[data-pose="eat"],[data-pose="box"],[data-pose="bento"],[data-pose="letter"],[data-pose="sort"],[data-pose="write"])::after{
+  clip-path:polygon(0 0,100% 0,89% 31%,79% 28%,21% 28%,11% 31%,0 45%)
+}
+#room.cold #roomPetImg[data-pose="stack"]::after{clip-path:polygon(0 0,77% 0,62% 35%,32% 41%,24% 100%,0 100%)}

@@ -1,6 +1,6 @@
 {
-const BUILD='20261213223818';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='7.8';
+const BUILD='20261215083501';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='7.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1679,8 +1679,25 @@ render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
 const ROOM_POSES={idle:'pm-idle',side:'pm-walk',run:'pm-run',carry:'pm-carry',sort:'pm-sort',letter:'pm-letter',write:'pm-write',tea:'pm-tea',sleep:'pm-sleep',wave:'pm-wave',sweep:'pm-sweep',box:'pm-box',phone:'pm-phone',till:'pm-till',sack:'pm-sack',bike:'pm-bike',salute:'pm-salute',yawn:'pm-yawn',stretch:'pm-stretch',stack:'pm-stack',eat:'pm-eat',bento:'pm-bento',pajama:'pm-pajama'};
 const rp=a=>a[Math.floor(Math.random()*a.length)];
-let roomSeen=null,roomBusy=false,roomX=25,roomStarted=false,roomSkyH=-1;
-function roomPose(k){const img=$('#roomPetImg');if(!img||!ROOM_POSES[k])return;img.src='stickers/'+ROOM_POSES[k]+'.webp';if(k!=='side'&&k!=='run'){const p=$('#roomPet');if(p)p.classList.remove('flip')}}
+let roomSeen=null,roomBusy=false,roomX=25,roomStarted=false;
+// Neck centre, collar top, width and angle in the original 180-unit pose layout.
+const roomNecks={
+  idle:[90,89,78],wave:[84,84,76,-6],till:[85,85,72,-4],side:[98,82,56,4],
+  run:[98,78,54,8],bike:[93,73,49,5],carry:[99,87,57,4],stack:[73,81,54,-6],
+  box:[90,77,76],letter:[90,79,74],sort:[90,80,74],write:[91,82,72],
+  tea:[90,82,72],eat:[91,81,73],bento:[89,83,74],sweep:[85,82,61,4],
+  sleep:[86,97,69,-12],stretch:[90,83,61],yawn:[91,83,69],
+  phone:[91,91,65],salute:[92,88,69],sack:[106,88,58,7]
+};
+function roomPose(k){
+  const wrap=$('#roomPetImg');if(!wrap||!ROOM_POSES[k])return;
+  const [x,y,width,angle=0]=roomNecks[k]||roomNecks.idle;
+  wrap.dataset.pose=k;
+  wrap.style.setProperty('--neck-x',x/1.8+'%');wrap.style.setProperty('--neck-y',y/1.8+'%');
+  wrap.style.setProperty('--wrap',width/1.8+'%');wrap.style.setProperty('--tilt',angle+'deg');
+  wrap.querySelector('img').src='stickers/'+ROOM_POSES[k]+'.webp';
+  if(k!=='side'&&k!=='run')$('#roomPet').classList.remove('flip');
+}
 function roomBubbleFit(){
   const b=$('#roomBubble'),pet=$('#roomPet'),r=$('#room');
   if(!b||!r||b.hidden)return;
@@ -1696,10 +1713,7 @@ function roomGo(x,dur,pose){const p=$('#roomPet');if(!p)return;x=Math.max(16,Mat
   requestAnimationFrame(follow);clearTimeout(roomGo.t);roomGo.t=setTimeout(()=>{p.classList.remove('walking');roomBubbleFit()},d*1000+60)}
 function roomHearts(){const w=$('#roomHearts');if(!w)return;for(let i=0;i<5;i++){const s=document.createElement('i');s.textContent='\u2665';s.style.left=(roomX+2+Math.random()*12)+'%';s.style.animationDelay=(i*0.13)+'s';w.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 // Coordinates follow the glass in the three 1280px post-office backgrounds.
-function createRoomRain(canvas){
-  const ctx=canvas.getContext('2d');
-  if(!ctx)return ()=>{};
-  const W=canvas.width,H=canvas.height,random=Math.random;
+function clipGlass(ctx,W,H){
   const glass=new Path2D();
   glass.moveTo(0,98);glass.bezierCurveTo(9,40,72,0,143,0);
   glass.bezierCurveTo(212,0,273,38,W,98);glass.lineTo(W,H);
@@ -1711,6 +1725,12 @@ function createRoomRain(canvas){
   for(const [x,w] of [[0,70],[80,63],[153,62],[224,W-224]])
     for(const [y,h] of [[0,83],[93,69],[171,H-171]])panes.rect(x,y,w,h);
   ctx.clip(panes);
+}
+function createRoomRain(canvas){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return ()=>{};
+  const W=canvas.width,H=canvas.height,random=Math.random;
+  clipGlass(ctx,W,H);
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=true,level=0,night=false,evening=false,frame=0,last=0,t=0;
   let drops=[],rain=[],mist;
@@ -1793,12 +1813,55 @@ function createRoomRain(canvas){
     sync();
   };
 }
+// The cloud layer is painted once per change, behind the wooden window bars.
+function drawClouds(canvas,weather,period,cover){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if(!['cloud','pcloud','snow','fog'].includes(weather))return;
+  ctx.save();clipGlass(ctx,W,H);
+  const partial=weather==='pcloud',night=period==='night',sunset=period==='evening';
+  const density=partial?Math.max(.25,Math.min(.8,(cover??50)/100)):1;
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  const palette=night?['#20273b','#56637a','#142134']:sunset?['#625e71','#d4b7a5','#826b66']:['#748599','#d7dee4','#738a9d'];
+  sky.addColorStop(0,palette[0]);sky.addColorStop(.47,palette[1]);sky.addColorStop(1,palette[2]);
+  ctx.globalAlpha=density;
+  const fade=ctx.createLinearGradient(0,0,0,H);
+  fade.addColorStop(0,'#000');fade.addColorStop(.39,'#000');
+  fade.addColorStop(.66,weather==='fog'?'#000d':'#0006');fade.addColorStop(1,'#0003');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Soft cloud texture at four scales, kept stable when the app resumes.
+  const noise=document.createElement('canvas'),brush=noise.getContext('2d');
+  let seed=41;
+  for(const scale of [5,10,20,40]){
+    noise.width=scale;noise.height=scale;
+    for(let i=0;i<scale*scale;i++){
+      seed=(seed*16807)%2147483647;
+      brush.fillStyle=seed/2147483647>.48?'white':'#1c334a';
+      brush.fillRect(i%scale,Math.floor(i/scale),1,1);
+    }
+    ctx.globalAlpha=density*(night ? .14 : .34)*Math.sqrt(5/scale);
+    ctx.drawImage(noise,0,0,W,H);
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='destination-in';ctx.fillStyle=fade;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
 let roomRain;
-function roomSky(){const r=$('#room');if(!r)return;const h=new Date().getHours();const sig=today()+'|'+h+'|'+(roomWx?roomWx.code+'/'+roomWx.isDay:'-');if(sig===roomSky.sig)return;roomSky.sig=sig;
-  const per=h>=19||h<5?'night':h>=16?'evening':h<7&&roomWx?.isDay===0?'night':'day';
+const tokyoHour=()=>new Date(Date.now()+9*3600e3).getUTCHours();
+function roomSky(){
+  const r=$('#room');if(!r)return;
+  const h=tokyoHour(),sig=JSON.stringify([today(),h,roomWx]);
+  if(sig===roomSky.sig)return;
+  roomSky.sig=sig;
+  const per=h>=19||h<5?'night':h>=16?(roomWx?.isDay===0&&h>=18?'night':'evening'):h<7&&roomWx?.isDay===0?'night':'day';
   r.classList.toggle('night',per==='night');r.classList.toggle('evening',per==='evening');
-  const c=roomWx?roomWx.code:-1;const w=c<0?'':[71,73,75,77,85,86].includes(c)?'snow':[45,48].includes(c)?'fog':[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(c)?'rain':c===3?'cloud':(c===1||c===2)?'pcloud':'clear';
-  ['wx-clear','wx-pcloud','wx-cloud','wx-rain','wx-snow','wx-fog'].forEach(x=>r.classList.toggle(x,x==='wx-'+w));
+  r.classList.toggle('cold',Number.isFinite(roomWx?.temp)&&roomWx.temp<=12);
+  const c=roomWx?.code??-1,cover=roomWx?.cover;
+  const w=c<0?'':isSnow(c)?'snow':[45,48].includes(c)?'fog':c>=51?'rain':
+    c===3||cover>=80?'cloud':c===1||c===2||cover>=25?'pcloud':'clear';
+  ['clear','pcloud','cloud','rain','snow','fog'].forEach(x=>r.classList.toggle('wx-'+x,x===w));
+  drawClouds(r.querySelector('.winCloud'),w,per,cover);
   if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
   roomRain?.(w==='rain'?c:null,per);
   const mo=new Date().getMonth();r.classList.toggle('se-spring',mo>=2&&mo<=3);r.classList.toggle('se-autumn',mo>=9&&mo<=10)}
@@ -1806,9 +1869,38 @@ function roomSky(){const r=$('#room');if(!r)return;const h=new Date().getHours()
 const roomMilestones=[10,25,40,55,70,85,100,120,150,200,250];
 let roomDecorKey='';
 let roomSnow=false;
-let roomWx=null;
-function roomWeather(){try{const c=JSON.parse(localStorage.getItem('shishi-room-wx')||'null');if(c&&Date.now()-c.t<30*60e3){roomSnow=c.s;roomWx=c.w||null;roomDecorKey='';roomDecor();roomSkyH=-1;roomSky();return}}catch(e){}
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.668&longitude=139.543&current=weather_code,is_day&daily=weather_code&timezone=Asia%2FTokyo&forecast_days=1').then(r=>r.json()).then(j=>{const snow=x=>[71,73,75,77,85,86].includes(x);const cur=j&&j.current?j.current:{};const sn=snow(cur.weather_code)||((j&&j.daily&&j.daily.weather_code)||[]).some(snow);roomSnow=sn;roomWx={code:cur.weather_code,isDay:cur.is_day};try{localStorage.setItem('shishi-room-wx',JSON.stringify({t:Date.now(),s:sn,w:roomWx}))}catch(e){}roomDecorKey='';roomDecor();roomSkyH=-1;roomSky()}).catch(()=>{})}
+let roomWx=null,weatherPending=false,weatherAt=0;
+const isSnow=c=>[71,73,75,77,85,86].includes(c);
+const wxKeyRoom='shishi-tokyo-wx',wxInterval=15*60e3;
+function applyRoomWeather(w,at){
+  weatherAt=at;roomWx=w;roomSnow=isSnow(w?.code);
+  roomSky();roomDecor();
+}
+async function roomWeather(){
+  if(weatherPending)return;
+  if(!weatherAt){
+    try{
+      const cached=JSON.parse(localStorage.getItem(wxKeyRoom));
+      if(cached&&Number.isFinite(cached.w?.code)&&Date.now()>=cached.t&&Date.now()-cached.t<3600e3)
+        applyRoomWeather(cached.w,cached.t);
+    }catch{}
+  }
+  if(weatherAt&&Date.now()-weatherAt<wxInterval)return;
+  if(weatherAt&&Date.now()-weatherAt>=3600e3)applyRoomWeather(null,0);
+  weatherPending=true;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+  try{
+    // Tokyo Station. No device coordinates, photos or account data leave the app.
+    const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.681&longitude=139.767&current=weather_code,temperature_2m,cloud_cover,is_day&timezone=Asia%2FTokyo&forecast_days=1',{cache:'no-store',signal:controller.signal});
+    if(!res.ok)return;
+    const {current:c}=await res.json();
+    if(!Number.isFinite(c?.weather_code)||!Number.isFinite(c.temperature_2m))return;
+    const w={code:c.weather_code,isDay:c.is_day,temp:c.temperature_2m,cover:c.cloud_cover};
+    applyRoomWeather(w,Date.now());
+    try{localStorage.setItem(wxKeyRoom,JSON.stringify({w,t:weatherAt}))}catch{}
+  }catch{/* Keep a recent reading during brief network failures. */}
+  finally{clearTimeout(timer);weatherPending=false}
+}
 function roomDecor(){
   const w=$('#roomDecor');if(!w)return;
   const mail=letters.filter(l=>!l.to_self&&arrived(l)).length;
@@ -1854,7 +1946,7 @@ function roomWall(){
 let roomLast='';
 const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ'],phone:['お電話 ありがとうございます','はい、しし丸郵便局です'],till:['お会計 します','レジ 打ちます'],stack:['小包 積みます','たかく 積めた！'],salute:['敬礼！','本日も 安全に 配達'],yawn:['ふあぁ…','ねむい…'],stretch:['のび〜','朝の 体操中'],eat:['いただきます','おにぎり おいしい','ごはんの 時間'],bento:['お昼ごはん中','お弁当 おいしい','いただきます']};
 function roomPick(pool){let tot=0;pool.forEach(x=>tot+=x[1]);let k='',tries=0;do{let v=Math.random()*tot;k=pool[0][0];for(const x of pool){if((v-=x[1])<=0){k=x[0];break}}}while(k===roomLast&&++tries<3);roomLast=k;return k}
-function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open||roomJobs.size)return;const h=new Date().getHours(),night=h>=22||h<5;
+function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open||roomJobs.size)return;const h=tokyoHour(),night=h>=22||h<5;
   const act=(k,ms)=>{roomPose(k);const L=ROOM_LINES[k];if(L)roomSay(rp(L),ms)};
   const goC=(dur,pose)=>{roomGo(12+(Math.random()+Math.random())/2*62,dur,pose)};
   if(night){const k=roomPick([['sleep',46],['tea',10],['write',9],['sort',7],['walk',7],['idle',9],['yawn',6],['phone',2]]);
@@ -1967,7 +2059,8 @@ function roomStart(){
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   try{roomSky();roomWall();roomWeather()}catch(e){}
-  setInterval(()=>{if(!document.hidden)roomWeather()},18e5);
+  setInterval(()=>{if(!document.hidden)roomWeather()},60000);
+  window.addEventListener('online',roomWeather);
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){roomSky();roomWeather()}
   });
@@ -1985,7 +2078,8 @@ function roomStart(){
   r.addEventListener('click',e=>{
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
     if(e.target.closest('.viewOutside')){
-      const line=r.classList.contains('wx-rain')?'雨の音、きこえる？':roomSnow?'雪の足あと、だれのかな？':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
+      const sky=r.classList.contains('wx-cloud')?'くもり':r.classList.contains('wx-pcloud')?'晴れ時々くもり':roomWx?WXN[wxName(roomWx.code)]:'';
+      const line=roomWx?'東京は'+sky+'、'+Math.round(roomWx.temp)+'℃だよ':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
       return roomVisit(17,'wave',line);
     }
     if(e.target.closest('.sortMail'))return roomVisit(76,'sort','おてがみ、ひとつずつ仕分け中');
