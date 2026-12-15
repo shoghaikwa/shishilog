@@ -73,3 +73,12 @@
 - letters.crop に seen（既読）、thread（最初の手紙のID）、trace と rearTrace（筆順）、sticky.trace（付箋の筆順）を保存。既存データへの書き戻しは受信者が開いた際の既読だけ。過去の筆順や返信元は推測しない。
 - ゴミ箱で完全削除する際、手紙で使用中の写真は letter_only に切り替える。手紙や写真から参照中の手書き画像は削除しない。
 - 追加確認項目はチェキPNG保存、返事と既読、手書き再生、地図、ベストチェキ、記念日。送信時は手書き・シール・位置調整も393×852で確認。
+
+## 起動時の案内（v8.5）
+- 認証後の start() で showBriefing() を一度だけ呼ぶ。写真一覧の応答を待たない。ガイドや部屋のあいさつは afterLaunch() で案内を閉じるまで待つ。
+- 天気は固定2地点の Open-Meteo 予報。日本時間で日付を照合し、現在値が30分以上前なら表示しない。
+- 鉄道の公式情報はブラウザから直接取得できない。Supabase の SQL Editor で下記を一度実行すると、認証済みの利用者に限り固定2サイトを照会できる。未設定でもアプリは利用可能。引数に任意の URL を受け付けないこと。応答は保存・公開せず端末で路線別に分類する。取得が失敗した場合や形式が不明な場合に平常と推測しない。
+
+```sql
+create extension if not exists http with schema extensions; create or replace function public.shishi_rail(line text) returns text language sql security definer set search_path='' as $$ select content from extensions.http_get(case line when 'T' then 'https://www.tokyometro.jp/library/common/operation/status.json' when 'SI' then 'https://www.seiburailway.jp/api/v1/travelinfo/raw/IDS2Web.xml' end) where status=200 $$; revoke all on function public.shishi_rail(text) from public,anon; grant execute on function public.shishi_rail(text) to authenticated;
+```

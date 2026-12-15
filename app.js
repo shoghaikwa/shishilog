@@ -1,6 +1,6 @@
 {
-const BUILD='20261215170301';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.4';
+const BUILD='20261215174526';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -183,50 +183,181 @@ let lastKey='';
 const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
 const byOrder=(a,b)=>(b.date||'').localeCompare(a.date||'')||ordOf(a)-ordOf(b)||(b.at||0)-(a.at||0);
 const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
-const dailyPick=()=>{const pool=photos.filter(p=>!p.busy);if(!pool.length)return null;const pickFor=ds=>{let h=0;for(let i=0;i<ds.length;i++)h=(h*31+ds.charCodeAt(i))>>>0;return pool[h%pool.length]};const t=pickFor(today());if(pool.length<2)return t;const y=pickFor(ymd(new Date(Date.now()-864e5)));return y.id===t.id?pool[(pool.indexOf(t)+1)%pool.length]:t};
-// Install an opaque daily card behind the logo before fading the logo away.
-let launchStarted=false;
-function finishLaunch(dp){
-  if(launchStarted)return;
-  launchStarted=true;
+/* ---------- しし丸の出発案内 (JST, fixed station areas only) ---------- */
+const forecastURL='https://api.open-meteo.com/v1/forecast?latitude=35.652,35.743&longitude=139.544,139.601&current=weather_code,temperature_2m,is_day&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability,weather_code,is_day&timezone=Asia%2FTokyo&forecast_days=2';
+const railLinks=[
+  ['T','東西線','東京メトロ','https://www.tokyometro.jp/unkou/history/touzai.html'],
+  ['SI','西武池袋線','西武鉄道','https://www.seiburailway.jp/railway/railwayinfo/']
+];
+const jstNow=()=>new Date(Date.now()+9*3600e3);
+function briefIcon(code,day){
+  const kind=code===1?'sunny':wxName(code);
+  const light=day
+    ? '<circle cx="24" cy="24" r="11" fill="#ffb524"/><path d="M24 4v4m0 32v4M4 24h4m32 0h4M10 10l3 3m22 22 3 3M10 38l3-3m22-22 3-3" stroke="#f69b13" stroke-width="3.4"/>'
+    : '<path d="M30 6a18 18 0 1 0 12 25A19 19 0 0 1 30 6" fill="#ffbe3e"/><path d="m37 9 1.8 5.2L44 16l-5.2 1.8L37 23l-1.8-5.2L30 16l5.2-1.8Z" fill="#ffa231"/>';
+  const cloud='<path d="M12 32a9 9 0 0 1-1-18 12.5 12.5 0 0 1 24.2 2.1A8 8 0 1 1 37 32Z" fill="#91a6be"/><path d="M12 29a7 7 0 1 1 .8-13.9A10.5 10.5 0 0 1 33.5 18 6 6 0 1 1 37 29Z" fill="#f9fcff"/>';
+  let art=kind==='sunny'?light:kind==='partly'?'<g transform="translate(14 -1) scale(.74)">'+light+'</g><g transform="translate(0 13) scale(.83)">'+cloud+'</g>':kind==='cloudy'?'<g transform="translate(0 5)">'+cloud+'</g>':cloud;
+  if(kind==='fog')art+='<path d="M7 37h34M15 43h18" stroke="#8198af" stroke-width="3"/>';
+  if(kind==='thunder')art+='<path d="M23 25h9l-6 8h5L17 47l5-10h-6Z" fill="#f39817"/>';
+  if(['drizzle','rain','heavy','sleet'].includes(kind))art+='<path d="M15 36l-3 6m14-6-3 6m14-6-3 6" stroke="#4588d4" stroke-width="4"/>';
+  if(kind==='snow')art+='<path d="M13 38h.1M24 42h.1M35 38h.1" stroke="#6e9bcb" stroke-width="6"/>';
+  return `<svg viewBox="0 0 48 48" stroke-linecap="round" role="img" aria-label="${WXN[kind]}">${art}</svg>`;
+}
+function stationForecast(data,now){
+  const {current:c,daily:d,hourly:h}=data||{};
+  const stamp=now.toISOString(),i=d?.time?.indexOf(stamp.slice(0,10)),j=h?.time?.indexOf(stamp.slice(0,13)+':00');
+  const age=Date.now()-Date.parse(c?.time+'+09:00');
+  const valid=n=>[0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].includes(n);
+  if(!(age>=-60000&&age<30*60e3&&i>=0&&j>=0)||!valid(c.weather_code)||!Number.isFinite(c.temperature_2m))return null;
+  const high=d.temperature_2m_max?.[i],low=d.temperature_2m_min?.[i];
+  const hours=[1,2,3].map(n=>{
+    const k=j+n,prob=h.precipitation_probability?.[k],code=h.weather_code?.[k];
+    return {hour:(now.getUTCHours()+n)%24,prob:Number.isFinite(prob)&&prob>=0&&prob<=100?prob:null,code:valid(code)?code:null,day:h.is_day?.[k]};
+  });
+  return {time:c.time.slice(11,16),temp:Math.round(c.temperature_2m),code:c.weather_code,day:c.is_day,high,low,hours};
+}
+function weatherPanel(name,w,pending){
+  const city=`<strong>${name}</strong>`;
+  if(!w)return city+`<div class="br-empty">${pending?'予報を取得中…':'天気を取得できません'}</div>`;
+  const deg=v=>Number.isFinite(v)?Math.round(v)+'°':'–';
+  const kind=wxName(w.code);
+  return `${city}<div class="br-now">${briefIcon(w.code,w.day)}<b>${w.temp}°</b></div>
+    <div class="br-range">${kind==='partly'?(w.code===1?'晴れ':'薄曇り'):WXN[kind]}<span aria-label="今日の最高と最低">↑${deg(w.high)} ↓${deg(w.low)}</span></div>
+    <div class="br-hours">${w.hours.map(x=>`<div>${x.hour}時${x.code===null?'<i>–</i>':briefIcon(x.code,x.day)}<b>${x.prob===null?'–':x.prob+'%'}</b></div>`).join('')}</div>`;
+}
+// Keep the operators' reports private. Only display a locally derived status and link.
+function railStatus(line,raw){
+  if(!raw)return null;
+  let status;
+  if(line==='T'){
+    const t=JSON.parse(raw)?.jp?.lines?.find(x=>x.line_name==='東西線');
+    if(!t)return null;
+    if(t.status===0&&t.status_icon==='heijou'&&t.status_info==='平常運転')return '平常運転';
+    status=t.status_info;
+  }else{
+    const xml=new DOMParser().parseFromString(raw.trim(),'application/xml');
+    const dif=xml.querySelector('IDS2Web > info > dif'),note=xml.querySelector('info > txt');
+    if(!dif||!note||xml.querySelector('parsererror'))return null;
+    const reports=[...dif.querySelectorAll('lif')];
+    if(!reports.length&&dif.getAttribute('all')==='0'&&!dif.children.length&&!note.textContent.trim()&&xml.querySelector('chk')?.textContent==='0')return '平常運転';
+    status=reports.filter(r=>/池袋線|西武線全線/.test(r.querySelector('lin nm')?.textContent))
+      .map(r=>r.querySelector('sts nm')?.textContent).filter(Boolean).join(' ');
+  }
+  if(!status)return null;
+  if(/見合|運転中止|不通/.test(status))return '運転見合わせ';
+  if(/運休/.test(status))return '運休あり';
+  if(/遅れ|遅延|ダイヤ乱れ/.test(status))return '遅延あり';
+  if(/再開見込/.test(status))return '再開見込み';
+  if(/再開/.test(status))return '運転再開';
+  return '運行情報あり';
+}
+function launchMessage(weather,rail){
+  if(rail.some(s=>s&&s!=='平常運転'))return '電車の運行情報を確認してね';
+  const places=weather.filter(Boolean);
+  if(weather.length&&!places.length)return '天気は今、確認できなかったよ';
+  if(places.some(w=>[w,...w.hours].some(x=>x.code>=95)))return '雷に気をつけてね';
+  if(places.some(w=>[w,...w.hours].some(x=>['snow','sleet'].includes(wxName(x.code)))))return '足もとに気をつけてね';
+  if(places.some(w=>w.code>=51||w.hours.some(x=>x.prob>=40||x.code>=51)))return 'お出かけには傘を忘れずにね';
+  if(places.some(w=>w.temp<=10))return '寒いから、暖かくしてね';
+  if(places.some(w=>w.temp>=30))return 'こまめに水分をとってね';
+  return 'ふたりの街の様子をお届け！';
+}
+function fadeLogo(){
   const logo=$('#splash');
   if(!logo)return;
-  let card=null;
-  const reveal=()=>{
-    if(!logo.isConnected||logo.classList.contains('out'))return;
-    if(card&&!dlg.open){
-      document.body.appendChild(card);
-      applyWx(card);
-      const hide=()=>{
-        if(card.classList.contains('out'))return;
-        card.classList.add('out');
-        setTimeout(()=>card.remove(),300);
-      };
-      card.addEventListener('click',hide);
-      setTimeout(hide,3250);
-    }
-    logo.classList.add('out');
-    setTimeout(()=>logo.remove(),300);
+  setTimeout(()=>{logo.classList.add('out');setTimeout(()=>logo.remove(),300)},Math.max(0,1500-performance.now()));
+}
+function showBriefing(){
+  const panel=document.createElement('div');
+  panel.id='briefing';
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','true');
+  panel.setAttribute('aria-label','しし丸の天気予報と運行情報');
+  panel.innerHTML=`<div class="br-wrap">
+    <div class="br-top"><img src="logo-w.png" alt="ししログ"><time></time></div>
+    <div class="br-host"><img src="stickers/pm-salute.webp" alt="しし丸"><div><strong></strong><span aria-live="polite"></span></div></div>
+    <div class="br-label">天気予報<small class="br-wtime"></small></div>
+    <div class="br-weather"><div></div><div></div></div>
+    <div class="br-credit">時間ごとの天気・降水確率 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
+    <div class="br-label">運行情報<small>タップで公式サイトへ</small></div>
+    <div class="br-rails">${railLinks.map(([line,name,company,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer"><i>${line}</i><div><small>${company}</small>${name}</div><span aria-live="polite"></span></a>`).join('')}</div>
+    <button type="button" data-enter-album>アルバムを開く</button>
+  </div>`;
+  const el=s=>panel.querySelector(s);
+  const behind=[...document.body.children].filter(node=>!node.inert&&!node.matches('script,style,#splash'));
+  behind.forEach(node=>node.inert=true);
+  document.body.appendChild(panel);
+  panel.tabIndex=-1;
+  panel.focus({preventScroll:true});
+  fadeLogo();
+  let weather=[],rail=[],request,updated=0;
+  function greet(){
+    const now=jstNow(),h=now.getUTCHours();
+    el('time').textContent=`${now.getUTCMonth()+1}月${now.getUTCDate()}日（${'日月火水木金土'[now.getUTCDay()]}） ${now.toISOString().slice(11,16)}`;
+    el('.br-host strong').textContent=h<5||h>=17?'こんばんは！':h<11?'おはよう！':'こんにちは！';
+    const message=launchMessage(weather,rail);
+    if(el('.br-host span').textContent!==message)el('.br-host span').textContent=message;
+  }
+  function drawWeather(pending){
+    const time=weather.find(Boolean)?.time;
+    el('.br-wtime').textContent=time?time+' 時点':pending?'確認中…':'取得できませんでした';
+    panel.querySelectorAll('.br-weather > div').forEach((card,i)=>card.innerHTML=weatherPanel(['調布市','石神井'][i],weather[i],pending));
+    greet();
+  }
+  function drawRail(i,pending){
+    const row=panel.querySelectorAll('.br-rails span')[i],status=rail[i];
+    row.className=status?status==='平常運転'?'normal':'alert':'';
+    row.innerHTML=`<b>${status||(pending?'確認中…':'公式で確認')}</b>${status?`<small>${jstNow().toISOString().slice(11,16)} 取得</small>`:''}`;
+    greet();
+  }
+  function refresh(){
+    if(document.hidden)return;
+    request?.abort();
+    request=new AbortController();
+    const controller=request,{signal}=controller;
+    const stale=Date.now()-updated>90000;
+    updated=Date.now();
+    // Update each source as it arrives. Drop stale data on resume or failure.
+    const timer=setTimeout(()=>controller.abort(),8000);
+    const run=async(load,draw)=>{
+      let value=null;
+      try{value=await load()}catch{}
+      if(request===controller)draw(signal.aborted?null:value);
+    };
+    if(stale){weather=[];rail=[];drawWeather(true)}
+    const forecast=run(async()=>{
+      const res=await fetch(forecastURL,{cache:'no-store',referrerPolicy:'no-referrer',signal});
+      if(!res.ok)return null;
+      const data=await res.json(),now=jstNow();
+      return [0,1].map(i=>stationForecast(data[i],now));
+    },data=>{weather=data||[null,null];drawWeather(false)});
+    const trains=railLinks.map(([line],i)=>{
+      if(stale)drawRail(i,true);
+      return run(async()=>{
+        const {data,error}=await sb.rpc('shishi_rail',{line}).abortSignal(signal);
+        return error?null:railStatus(line,data);
+      },value=>{rail[i]=value;drawRail(i,false)});
+    });
+    Promise.allSettled([forecast,...trains]).then(()=>clearTimeout(timer));
+  }
+  function resume(){if(!document.hidden&&Date.now()-updated>15000)refresh()}
+  const interval=setInterval(()=>{if(!document.hidden&&Date.now()-updated>=60000)refresh()},10000);
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('online',refresh);
+  el('button').onclick=()=>{
+    clearInterval(interval);
+    document.removeEventListener('visibilitychange',resume);
+    window.removeEventListener('online',refresh);
+    request?.abort();request=null;
+    panel.classList.add('out');
+    behind.forEach(node=>node.inert=false);
+    setTimeout(()=>panel.remove(),280);
   };
-  const ready=()=>setTimeout(reveal,Math.max(0,1500-performance.now()));
-  if(!dp||dlg.open)return ready();
-  card=document.createElement('div');
-  card.id='dailySplash';
-  card.innerHTML=`<div class="ds-in"><h2 class="ds-h">今日の一枚<small>${esc(penDate(dp.date))}</small></h2><div class="ds-cheki">${chekiHtml({...dp,eager:true,src:thumbOf(dp),net:dp.thumb?blobUrl(dp.thumb):srcOf(dp)},'button','aria-label="今日の一枚を閉じる"')}</div></div>`;
-  const img=card.querySelector('.ph img');
-  if(!img){card=null;return ready()}
-  img.onload=()=>{
-    if(img.naturalWidth<=1)card=null;
-    ready();
-  };
-  img.onerror=()=>{
-    if(img.dataset.net&&img.getAttribute('src')!==img.dataset.net){img.src=img.dataset.net;return}
-    card=null;ready();
-  };
+  refresh();
 }
 function afterLaunch(fn,delay){
   const attempt=()=>{
-    if($('#splash')||$('#dailySplash'))return setTimeout(attempt,150);
+    if($('#splash')||$('#briefing'))return setTimeout(attempt,150);
     fn();
   };
   setTimeout(attempt,delay);
@@ -1741,13 +1872,14 @@ sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&started)setTimeout(async()=
     let ses=null,err=null;try{const {data,error}=await sb.auth.getSession();ses=data&&data.session;err=error}catch(e){err=e}
     if(ses){keepStore();return start()}
     const r=await autoLogin();if(r===true)return start();
-    if(r!=='net'&&!isNet(err)&&navigator.onLine!==false){finishLaunch(null);$('#login').hidden=false;$('#status').textContent='';return}
+    if(r!=='net'&&!isNet(err)&&navigator.onLine!==false){fadeLogo();$('#login').hidden=false;$('#status').textContent='';return}
     $('#status').textContent='電波を待っています…';
     await new Promise(res=>{const t=setTimeout(res,Math.min(15e3,3e3*(i+1)));addEventListener('online',()=>{clearTimeout(t);res()},{once:true})});
   }
 })();
 async function start(){
   if(started)return;started=true;
+  showBriefing();
   db=sbDb;assets=sbAssets;downloads=sbDownloads;
   try{const {data}=await sb.auth.getUser();me=data&&data.user?data.user.id:null;profile=data?.user?.user_metadata||{};anniversary()}catch(e){}
   $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();afterLaunch(()=>{try{if(!localStorage.getItem('shishi-lnote2')&&!dlg.open){localStorage.setItem('shishi-lnote2','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
@@ -1761,9 +1893,8 @@ async function start(){
     if(box&&box.querySelector('.mailPrint .noimg'))showBox(box.dataset.tab,true);
     if(cur&&!isDraft(cur)&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
     roomWall();
-    if(!launchStarted)finishLaunch(dailyPick());
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
-  },err=>{finishLaunch(null);clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
+  },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
 }
 
 /* ---------- screen history: 閉じる / やめる always go back to the screen (and scroll spot) you came from ---------- */
@@ -2140,7 +2271,7 @@ function playRoom(){
   if(!roomJobs.size)return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
-  if(roomBusy||dlg.open||$('#askd').open||$('#splash')||$('#dailySplash')){
+  if(roomBusy||dlg.open||$('#askd').open||$('#splash')||$('#briefing')){
     roomJobTimer=setTimeout(playRoom,600);return;
   }
   const [kind,id]=roomJobs.entries().next().value;
