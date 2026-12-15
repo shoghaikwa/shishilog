@@ -1730,3 +1730,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 .mailHistory>[data-a=back]{position:sticky;bottom:0}
 .send .stage:has(.faces[data-side=back]) #ledit{display:none}
 .send .stage:has(#ledit) .faces[data-side=back]{width:min(202px,54vw,calc((100cqh - 6px)/1.622))}
+
+/* v8.2 — おてがみの表裏は同じ位置・角度で表示 */
+#flip{perspective:none}
+#flip .cheki,#flip .rear{rotate:none}

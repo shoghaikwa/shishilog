@@ -1,6 +1,6 @@
 {
-const BUILD='20261215165106';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.1';
+const BUILD='20261215165645';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1480,12 +1480,13 @@ sheet.addEventListener('click',e=>{
   const k=e.target.closest('#lInk [data-li]');if(k){lInk=k.dataset.li;for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b===k);lMode==='pen'?$('#lpad')?._paint():lWriteUI();return}
   const p=e.target.closest('[data-lp]');if(p){if(p.dataset.lp==='undo')lStrokes.pop();else lStrokes=[];$('#lpad')?._paint();return}
 });
-/* iOS Safari keeps a 3D (preserve-3d) layer and a full-size photo inside it as GPU textures for as long as the
-   letter stays open, and repeatedly runs out of memory (「問題が繰り返し起きました」). So: 3D only while turning,
-   and the open letter shows a screen-sized copy of the photo instead of the original. */
-function flipTo(){const f=$('#flip');if(!f)return;const inn=f.querySelector('.in');
-  inn.style.transition='none';f.classList.add('turning');void inn.offsetWidth;inn.style.transition='';
-  requestAnimationFrame(()=>{f.classList.toggle('back');clearTimeout(f._t);f._t=setTimeout(()=>f.classList.remove('turning'),900)})}
+// Keep the print fixed and switch faces without a 3D layer or delayed reset.
+function flipTo(){
+  const card=$('#flip');if(!card)return;
+  card.querySelector('.mailSleeve')?.remove();
+  card.classList.toggle('back');
+}
+// Use a screen-sized copy to limit Safari memory use.
 const dispCache=new Map();
 function shrinkFor(img){if(!img||!img.src||img.dataset.small)return;const src=img.src;img.dataset.small='1';
   if(dispCache.has(src)){img.src=dispCache.get(src);return}
@@ -1499,12 +1500,12 @@ function showLetter(l){
   const fresh=forMe(l)&&!l.crop?.seen&&!opened().has(String(l.id));
   markOpened(l.id);updMail();
   if(myName&&forMe(l)&&!l.to_self&&!l.crop?.seen)receipt(l);
-  const p=letterPhoto(l),r=Math.max(-3,Math.min(3,+(p&&p.tilt)||0));rxOpen=false;rxTarget=String(l.photo_id);room(150);
+  const p=letterPhoto(l);rxOpen=false;rxTarget=String(l.photo_id);room(150);
   const mine=l.sender===myName&&!l.to_self,canReply=!mine&&!l.to_self&&p;
   const hasBack=l.msg||l.msg_img;
   sheet.innerHTML=`<header class="mailHead readHead"><button class="mailCircle" data-ma="keep" aria-label="戻る">${mailIcon('M15 5l-7 7 7 7')}</button>
     <div><h3>${mine?(l.crop?.thread?'送った返事':'送ったチェキ'):esc(fromName(l))+' から'}</h3><time>${esc(mailDate(l))}${mine?' ・ '+(l.crop?.seen?'既読':arrived(l)?'お届け済み':'配達中'):''}</time></div></header>
-  <div class="flip" id="flip" style="--r:${r}deg"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${rearMsg(l)}</div></div></div>
+  <div class="flip" id="flip"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${rearMsg(l)}</div></div></div>
   <button class="mailTurn" type="button" data-ma="flip">${mailIcon('M3 8l4-4M3 8l4 4M3 8h12a6 6 0 0 1 0 12h-4',17)}<span>${hasBack?'うらのひとことを読む':'うらを見る'}</span><span>おもてに戻す</span></button>
   ${p?`<div class="rxbar" id="rxbar">${rxBarHtml(true)}</div>`:''}
   <div class="mailActions">
@@ -2334,7 +2335,6 @@ function letterTools(l,fresh){
     sleeve.className='mailSleeve';sleeve.setAttribute('aria-hidden','true');
     sleeve.innerHTML=postalSeal;flip.append(sleeve);
     sleeve.animate([{transform:'translateY(0)'},{transform:'translateY(125%)',opacity:0}],{delay:110,duration:480,easing:'ease-in',fill:'forwards'}).onfinish=()=>sleeve.remove();
-    flip.animate([{transform:'translateY(26%) rotate(-6deg) scale(.63)'},{transform:'translateY(-1%) rotate(1deg) scale(1.01)',offset:.84},{transform:'none'}],{duration:630,easing:'ease-out'});
   }
   const tools=document.createElement('button');tools.className='btn';tools.textContent='その他';
   sheet.querySelector('.readHead').append(tools);
