@@ -1,6 +1,6 @@
 {
-const BUILD='20261215164740';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.0';
+const BUILD='20261215165106';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1524,6 +1524,7 @@ const mailDate=l=>{
   const date=ymd(d),time=d.toTimeString().slice(0,5);
   return (date===today()?'今日':(date.slice(0,4)===today().slice(0,4)?'':date.slice(0,4)+'年')+md(date))+'  '+time;
 };
+const postalSeal='<span class="seal" aria-hidden="true"><svg style="width:49%;height:auto" viewBox="0 0 24 24" fill="currentColor"><path d="M2 3h20v3.5H2zm0 6.5h20V13h-8.2v9h-3.6v-9H2z"/></svg></span>';
 const postage=`<span class="postage" aria-hidden="true"><img src="stamp.png" alt=""><svg viewBox="0 0 110 60" fill="none" stroke="currentColor" stroke-width="1.4">
   <circle cx="76" cy="30" r="26"/><circle cx="76" cy="30" r="22" stroke-dasharray="2 2"/>
   <path d="M1 25q13 -8 26 0t26 0m-52 7q13 -8 26 0t26 0m-52 7q13 -8 26 0t26 0M67 23h18m-18 6h18m-9 0v10" stroke-width="2"/></svg></span>`;
@@ -1533,7 +1534,7 @@ function mailItem(l,i,inbox,unread){
   const state=unread?'未開封':inbox?(reply?'お返事':''):c.seen?'既読':arrived(l)?'お届け済み':'配達中';
   const message=c.sticky?.t||(c.sticky?.img?'手書きのお返事':l.msg||(l.msg_img?'手書きのメッセージ':c.fm||(c.fimg?'手書きのひとこと':'')));
   const hero=i===0;
-  const photo=unread?'<span class="seal" aria-hidden="true">♥</span>':`<span class="mailPrint">${letterCheki(l)}</span>`;
+  const photo=unread?postalSeal:`<span class="mailPrint">${letterCheki(l)}</span>`;
   return `<button type="button" class="mailItem ${hero?'featured':''} ${unread?'sealed':''}" data-open-l="${esc(String(l.id))}">
     ${hero?postage:''}${photo}
     <span class="mailCopy"><span class="mailFrom"><b>${esc(sender)}</b>${state?`<small class="mailStatus">${state}</small>`:''}</span>
@@ -2331,7 +2332,7 @@ function letterTools(l,fresh){
     pulse();
     const sleeve=document.createElement('span');
     sleeve.className='mailSleeve';sleeve.setAttribute('aria-hidden','true');
-    sleeve.innerHTML='<i class="seal">♥</i>';flip.append(sleeve);
+    sleeve.innerHTML=postalSeal;flip.append(sleeve);
     sleeve.animate([{transform:'translateY(0)'},{transform:'translateY(125%)',opacity:0}],{delay:110,duration:480,easing:'ease-in',fill:'forwards'}).onfinish=()=>sleeve.remove();
     flip.animate([{transform:'translateY(26%) rotate(-6deg) scale(.63)'},{transform:'translateY(-1%) rotate(1deg) scale(1.01)',offset:.84},{transform:'none'}],{duration:630,easing:'ease-out'});
   }
