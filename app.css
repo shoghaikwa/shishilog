@@ -1546,7 +1546,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 
 /* v7.9 — 東京の雲と防寒着 */
 #roomPetImg img{display:block;width:100%}
-#room.cold #roomPetImg:not([data-pose="pajama"])::after{
+#room.cold #roomPetImg.scarf::after{
   content:"";position:absolute;pointer-events:none;left:var(--neck-x,50%);top:var(--neck-y,49%);
   width:var(--wrap,43%);aspect-ratio:80/66;transform:translateX(-50%) rotate(var(--tilt,0deg));
   transform-origin:50% 20%;background:url(bg/room-scarf.svg) center/contain no-repeat;

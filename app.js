@@ -1,6 +1,6 @@
 {
-const BUILD='20261215230228';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.0';
+const BUILD='20261215231837';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1936,7 +1936,12 @@ function tryFocus(){if(!focusId)return;const el=$('#main').querySelector(`.cheki
   el.classList.add('flash');setTimeout(()=>{const e=$('#main').querySelector(`.cheki[data-id="${CSS.escape(id)}"]`);if(e)e.classList.remove('flash')},1800)}
 render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
-const ROOM_POSES={idle:'pm-idle',side:'pm-walk',run:'pm-run',carry:'pm-carry',sort:'pm-sort',letter:'pm-letter',write:'pm-write',tea:'pm-tea',sleep:'pm-sleep',wave:'pm-wave',sweep:'pm-sweep',box:'pm-box',phone:'pm-phone',till:'pm-till',sack:'pm-sack',bike:'pm-bike',salute:'pm-salute',yawn:'pm-yawn',stretch:'pm-stretch',stack:'pm-stack',eat:'pm-eat',bento:'pm-bento',pajama:'pm-pajama'};
+const ROOM_POSES={run:'stickers/pm-run',wave:'stickers/pm-wave'};
+for(const pose of ['bento','bike','box','carry','eat','idle','letter','pajama','phone','sack','salute','mirror',
+  'sleep','sort','stack','stretch','sweep','tea','till','side','write','yawn','water','toast',
+  'alarm','brush','stamp','cart','map','ribbon','post','lantern','book','quilt','moon','pillow']){
+  ROOM_POSES[pose]='room-poses/'+pose;
+}
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=25,roomStarted=false;
 // Neck centre, collar top, width and angle in the original 180-unit pose layout.
@@ -1946,7 +1951,7 @@ const roomNecks={
   box:[90,77,76],letter:[90,79,74],sort:[90,80,74],write:[91,82,72],
   tea:[90,82,72],eat:[91,81,73],bento:[89,83,74],sweep:[85,82,61,4],
   sleep:[86,97,69,-12],stretch:[90,83,61],yawn:[91,83,69],
-  phone:[91,91,65],salute:[92,88,69],sack:[106,88,58,7]
+  phone:[91,91,65],salute:[92,88,69],sack:[117,88,58,7],cart:[67,92,58,5],lantern:[97,93,70],mirror:[86,92,68]
 };
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
 const outfitNumber=()=>1+(Math.floor(jstNow().getTime()/DAY)*13+7)%32;
@@ -1982,10 +1987,11 @@ function roomPose(k){
   const wrap=$('#roomPetImg');if(!wrap||!ROOM_POSES[k])return;
   const [x,y,width,angle=0]=roomNecks[k]||roomNecks.idle;
   wrap.dataset.pose=k;
+  wrap.classList.toggle('scarf',!!roomNecks[k]);
   wrap.style.setProperty('--neck-x',x/1.8+'%');wrap.style.setProperty('--neck-y',y/1.8+'%');
   wrap.style.setProperty('--wrap',width/1.8+'%');wrap.style.setProperty('--tilt',angle+'deg');
-  wrap.querySelector('img').src='stickers/'+ROOM_POSES[k]+'.webp';
-  if(k!=='side'&&k!=='run')$('#roomPet').classList.remove('flip');
+  wrap.querySelector('img').src=ROOM_POSES[k]+'.webp';
+  if(!['side','run','cart','sack','carry','bike'].includes(k))$('#roomPet').classList.remove('flip');
 }
 function roomBubbleFit(){
   const b=$('#roomBubble'),pet=$('#roomPet'),r=$('#room');
@@ -2232,27 +2238,58 @@ function roomWall(){
   w.style.setProperty('--period',Math.ceil(ps.length/2)*6+'s');
   w.dataset.groups=Math.ceil(ps.length/2);
 }
-let roomLast='';
 const ROOM_LINES={sort:['しわけ中…','おてがみ しわけ','まちがえないように'],write:['きろく つけます','かきかき…','台帳 チェック'],tea:['いっぷく中','おちゃ おいしい','ちょっと 休憩'],sweep:['おそうじ中','きれいに します','しゃかしゃか'],letter:['おてがみ お預かりします','たいせつに 運びます'],idle:['いらっしゃいませ','郵便局 へ ようこそ','きょうも 元気に 営業中'],sleep:['当直中… すやすや','Zzz','おやすみ中'],wave:['いらっしゃいませ！','ようこそ しし丸郵便局へ'],phone:['お電話 ありがとうございます','はい、しし丸郵便局です'],till:['お会計 します','レジ 打ちます'],stack:['小包 積みます','たかく 積めた！'],salute:['敬礼！','本日も 安全に 配達'],yawn:['ふあぁ…','ねむい…'],stretch:['のび〜','朝の 体操中'],eat:['いただきます','おにぎり おいしい','ごはんの 時間'],bento:['お昼ごはん中','お弁当 おいしい','いただきます']};
-function roomPick(pool){let tot=0;pool.forEach(x=>tot+=x[1]);let k='',tries=0;do{let v=Math.random()*tot;k=pool[0][0];for(const x of pool){if((v-=x[1])<=0){k=x[0];break}}}while(k===roomLast&&++tries<3);roomLast=k;return k}
-function roomAct(){if(document.hidden)return;roomSky();roomWall();if(roomBusy||dlg.open||roomJobs.size)return;const h=tokyoHour(),night=h>=22||h<5;
-  const act=(k,ms)=>{roomPose(k);const L=ROOM_LINES[k];if(L)roomSay(rp(L),ms)};
-  const goC=(dur,pose)=>{roomGo(12+(Math.random()+Math.random())/2*62,dur,pose)};
-  if(night){const k=roomPick([['sleep',46],['tea',10],['write',9],['sort',7],['walk',7],['idle',9],['yawn',6],['phone',2]]);
-    if(k==='walk'){goC(4.5);return}
-    if(k==='sleep'){roomPose(h>=23||h<5?'pajama':'sleep');roomSay(rp(ROOM_LINES.sleep),5200);return}
-    act(k,undefined);return}
-  if(((h>=7&&h<9)||h===12||h===18)&&Math.random()<.38){act(h===12?'bento':'eat',4600);return}
-  const pool=[['walk',16],['carry',13],['sort',15],['write',9],['tea',7],['sweep',6],['letter',7],['idle',8],['run',3],['wave',3],['phone',6],['till',5],['stack',5],['salute',3],['sack',6],['bike',3]];
-  if(h>=5&&h<11)pool.push(['stretch',6]);
-  if(h>=17&&h<22)pool.push(['yawn',5]);
-  const k=roomPick(pool);
-  if(k==='walk'){goC();if(Math.random()<.4)roomSay(rp(['見まわり中','郵便局の 中を パトロール']));return}
-  if(k==='carry'){goC(3.8,'carry');if(Math.random()<.5)roomSay(rp(['お荷物 お運びします','小包 とどけるよ']));return}
-  if(k==='sack'){goC(4.6,'sack');if(Math.random()<.5)roomSay(rp(['集荷 いってきます','郵袋 かついで 配達']));return}
-  if(k==='bike'){roomGo(roomX<50?76:6,2.3,'bike');roomSay('配達 いってきます！');return}
-  if(k==='run'){roomGo(roomX<50?68+Math.random()*10:10+Math.random()*10,1.35,'run');roomSay('とっきゅう便！');return}
-  act(k,k==='sort'?4200:undefined)}
+Object.assign(ROOM_LINES,{
+  box:['お荷物 お預かりします'],alarm:['おはよう… もう朝？'],brush:['歯みがき シャカシャカ'],mirror:['帽子 よし！'],toast:['焼きたてだよ'],water:['お水を どうぞ'],
+  stamp:['消印 ぽん！'],map:['配達ルートを 確認中'],ribbon:['リボンを きゅっ'],post:['おてがみ 出すね'],lantern:['戸締まり よし！'],
+  book:['寝る前に もう１ページ'],pajama:['おやすみなさい'],quilt:['すやすや…'],moon:['いい夢 みてね'],pillow:['Zzz…'],
+  carry:['お荷物 お運びします'],cart:['小包が いっぱい！'],sack:['集荷 いってきます'],bike:['配達 いってきます！'],run:['とっきゅう便！']
+});
+// JST start hour, activities in order, trips between them. No trips while asleep.
+const roomShifts=[
+  [5, ['alarm','brush','stretch','mirror','toast'], ['side']],
+  [7, ['toast','mirror','water','sweep','salute','map'], ['side','carry','side']],
+  [9, ['sort','stamp','phone','letter','map','stack','wave','till','ribbon','idle'], ['side','cart','sack','run','carry','bike']],
+  [12,['bento','eat','tea','sleep'], ['side']],
+  [13,['stamp','stack','map','post','write','sort','till','box','phone','ribbon'], ['cart','side','bike','carry','run','sack']],
+  [17,['post','write','stack','sweep','lantern'], ['side','carry','cart']],
+  [19,['eat','tea','letter','write','lantern'], ['side']],
+  [21,['lantern','yawn','brush','book'], ['side']],
+  [22,['book','pajama','moon','quilt','pillow'], []],
+  [23,['quilt','moon','pillow'], []]
+];
+function roomShift(){
+  const h=tokyoHour();
+  return roomShifts.find((s,i)=>h>=s[0]&&h<(roomShifts[i+1]?.[0]??24))||roomShifts.at(-1);
+}
+let currentShift,taskIndex,tripIndex,nextTrip,restUntil;
+function roomAct(){
+  if(document.hidden||roomBusy||dlg.open||$('#briefing')||$('#splash'))return;
+  if(roomJobs.size&&!roomJobTimer)playRoom();
+  if(roomBusy)return;
+  const shift=roomShift(),[,tasks,trips]=shift;
+  if(shift!==currentShift){
+    currentShift=shift;
+    taskIndex=Math.floor(Math.random()*tasks.length);
+    tripIndex=Math.floor(Math.random()*trips.length);
+    nextTrip=false;
+    restUntil=0;
+  }
+  if(nextTrip){
+    const k=trips[tripIndex++%trips.length];
+    const x=roomX<50?72+Math.random()*9:17+Math.random()*10;
+    roomGo(x,k==='run'?1.6:k==='bike'?2.2:3.4,k);
+    if(ROOM_LINES[k])roomSay(rp(ROOM_LINES[k]),2300);
+    nextTrip=false;
+  }else{
+    if(!trips.length&&Date.now()<restUntil&&tasks.includes($('#roomPetImg').dataset.pose))return;
+    const k=tasks[taskIndex++%tasks.length];
+    roomPose(k);
+    roomSay(rp(ROOM_LINES[k]),3500);
+    nextTrip=trips.length>0;
+    restUntil=Date.now()+45000;
+  }
+}
 // Keep only the latest of each scene while an editor covers the room.
 const roomJobs=new Map();
 let roomJobTimer,roomLastDelivery='';
@@ -2347,7 +2384,7 @@ function roomStart(){
   const r=$('#room');
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
-  roomPose('idle');scheduleAlbumDay();
+  roomPose(roomShift()[1][0]);scheduleAlbumDay();
   try{roomSky();roomWall();roomWeather()}catch(e){}
   setInterval(()=>{if(!document.hidden)roomWeather()},60000);
   window.addEventListener('online',roomWeather);
@@ -2362,9 +2399,20 @@ function roomStart(){
     new IntersectionObserver(resume,{threshold:[0,.8,1]}).observe(r);
   }else window.addEventListener('scroll',resume,{passive:true});
   window.addEventListener('resize',roomBubbleFit);
-  const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
-  const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};
-  afterLaunch(()=>{if(!dlg.open&&!roomBusy&&!roomJobs.size){roomPose('wave');roomSay('いらっしゃいませ！',2200)}setTimeout(loop,3900)},800);
+  const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src=id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
+  let timer;
+  const loop=()=>{
+    clearTimeout(timer);
+    if(document.hidden)return;
+    timer=setTimeout(loop,4500+Math.random()*1400);
+    roomAct();
+    roomSky();roomWall();
+  };
+  afterLaunch(()=>{
+    document.addEventListener('visibilitychange',loop);
+    window.addEventListener('pageshow',loop);
+    loop();
+  },100);
   r.addEventListener('click',e=>{
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
     if(e.target.closest('.viewOutside')){
