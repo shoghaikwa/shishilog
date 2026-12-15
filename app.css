@@ -1838,3 +1838,21 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 .mapNote span::before{content:'';width:9px;height:9px;border-radius:50%;background:#aaa}
 .mapNote .gpsCount::before{background:#ef8c0c;box-shadow:0 0 0 1px #fff}
 .mapNote .placeCount::before{background:#dfb264;border-radius:2px}
+
+/* v8.8 / 思い出の開閉と日替わり衣装 */
+#main .memh{margin-bottom:6px}
+#main .memh::after{display:none}
+.memh button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;letter-spacing:inherit}
+.memh button small{font-size:13px;order:1}
+.memh button:before{content:'';flex:1;height:1px;background:rgb(255 255 255/.24);order:2}
+.memh button:after{content:'';order:3;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(225deg);margin:5px 7px 0}
+.memh button[aria-expanded=false]:after{transform:rotate(45deg);margin-top:-4px}
+#memories[hidden]{display:none}
+#room.cold #roomPetImg[data-outfit]::after{top:57%;left:50%;width:35%;transform:translateX(-50%);clip-path:none}
+#room.cold #roomPetImg[data-outfit="16"]::after{display:none}
+#roomPetImg[data-outfit]:is([data-pose="sleep"],[data-pose="pajama"]) img{transform-origin:center bottom;transform:rotate(-7deg) scale(.94);transition:transform .7s}
+@media(prefers-reduced-motion:no-preference){
+  #roomPetImg[data-outfit]:is([data-pose="wave"],[data-pose="salute"]){animation:roomdance .5s ease-in-out 2}
+  #roomPetImg[data-outfit]:is([data-pose="sort"],[data-pose="write"],[data-pose="sweep"]){animation:roomWork 1.3s ease-in-out 3;transform-origin:50% 95%}
+  @keyframes roomWork{0%,100%{transform:rotate(0)}35%{transform:rotate(5deg) scaleY(.95)}75%{transform:rotate(-3deg)}}
+}
