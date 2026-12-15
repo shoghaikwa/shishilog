@@ -69,7 +69,7 @@
 
 ## 7. ふたりの記録とチェキの更新
 - ベル → 設定の「ふたりの記録」。Supabase Auth の共有アカウントの user_metadata に shishiSince（開始日、当日を1日目とする）と shishiPick_ + URLエンコードした名前（今年の選択）を保存。名前変更時は別人扱い。認可には使わない。
-- 地図は位置付き写真だけを端末内で投影。land.json は Natural Earth 1:50m Physical Land の輪郭を丸めて変換したもの（public domain、https://www.naturalearthdata.com/）。天気取得の処理は従来どおり。
+- 地図は端末内で投影。撮影地点と推定の地域を区別する（下記参照）。land.json は Natural Earth 1:50m Physical Land の輪郭を丸めて変換したもの（public domain、https://www.naturalearthdata.com/）。天気取得の処理は従来どおり。
 - letters.crop に seen（既読）、thread（最初の手紙のID）、trace と rearTrace（筆順）、sticky.trace（付箋の筆順）を保存。既存データへの書き戻しは受信者が開いた際の既読だけ。過去の筆順や返信元は推測しない。
 - ゴミ箱で完全削除する際、手紙で使用中の写真は letter_only に切り替える。手紙や写真から参照中の手書き画像は削除しない。
 - 追加確認項目はチェキPNG保存、返事と既読、手書き再生、地図、ベストチェキ、記念日。送信時は手書き・シール・位置調整も393×852で確認。
@@ -82,3 +82,10 @@
 ```sql
 create extension if not exists http with schema extensions; create or replace function public.shishi_rail(line text) returns text language sql security definer set search_path='' as $$ select content from extensions.http_get(case line when 'T' then 'https://www.tokyometro.jp/library/common/operation/status.json' when 'SI' then 'https://www.seiburailway.jp/api/v1/travelinfo/raw/IDS2Web.xml' end) where status=200 $$; revoke all on function public.shishi_rail(text) from public,anon; grant execute on function public.shishi_rail(text) to authenticated;
 ```
+
+## 思い出と地図（v8.7）
+- 同じ写真が月別一覧と「思い出」に重複する。表示枠は `cardKey` で区別し、全選択・スワイプ用の写真IDは月別一覧から取る。暦日・検索条件も描画の判定に含む。
+- `readPhotoInfo` は画像の縮小前にEXIFを読み、撮影日と緯度経度を取得。新規分の座標は小数第3位で丸め、既存の photos.geo を使用する。iPhoneからアプリにGPSが渡されない場合、現在地で補わない。
+- `memory-map.js` はマップを開いた時のみ読み込む。過去のGPS欠落分は署名済みURLで画像の先頭16KiBを確認し、必要に応じて全体を取得する。成功結果をアセットごとに localStorage の shishi-map-v1 に保存し、通信失敗は次回再試行。復元分と地名からの推定はDBに書き戻さない。手紙専用・削除済みの写真は対象外。
+- `vendor/photo-exif.js` は exifr 7.1.3 のブラウザ用サブセット（MIT、vendor/exifr.LICENSE）。BlobReader、jpeg/heif/png/tiff、tiff-exif、ifd0/exif/gps のキーを使用。HEIF の iloc で base_offset を加算し、サイズ0のボックスで探索を終了するよう変更した。
+- `prefectures.json` は Natural Earth 1:10m Admin 1 States, Provinces（public domain、日本の47都道府県を抽出し簡略化）に、[気象庁の区域データ](https://www.jma.go.jp/bosai/common/const/area.json) の市区町村名を都道府県単位で加工して追加した。境界は概略。候補が複数のときは推定しない。GPSや写真を地図サービスに送らない。

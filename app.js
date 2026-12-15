@@ -1,6 +1,6 @@
 {
-const BUILD='20261215180002';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.6';
+const BUILD='20261215190552';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -372,7 +372,7 @@ async function moveCur(d){
 }
 const setHtml=(sel,h)=>{const el=$(sel);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
 function swapSrc(img,want){if(img.getAttribute('src')===want||img.dataset.want===want)return;img.dataset.want=want;const pre=new Image();pre.onload=()=>{if(img.dataset.want===want)img.src=want};pre.src=want}
-const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,JSON.stringify(p.crop||null),JSON.stringify(p.stickers||[])].join('|');
+const sig=p=>[p.date,p.memo,p.ink,p.memoImg,p.tilt,p.asset,p.geo?.lat,p.geo?.lon,JSON.stringify(p.crop||null),JSON.stringify(p.stickers||[])].join('|');
 let openY=null;
 {const j=document.getElementById('jump'),jt=document.getElementById('jTop'),jb=document.getElementById('jBot');
 const upd=()=>{if(document.documentElement.classList.contains('locked'))return;const max=document.documentElement.scrollHeight-innerHeight;j.hidden=document.getElementById('fab').hidden||max<innerHeight*.6;jt.disabled=scrollY<8;jb.disabled=scrollY>max-8};
@@ -393,6 +393,18 @@ const pick=()=>{if(document.documentElement.classList.contains('locked'))return;
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;pick()})},{passive:true});
 new MutationObserver(()=>pick()).observe(document.getElementById('main'),{childList:true});pick()}
 {const tb=document.getElementById('topbar');let st=false;const chk=()=>{if(document.documentElement.classList.contains('locked'))return;const v=window.scrollY>12;if(v!==st){st=v;tb.classList.toggle('stuck',v)}};addEventListener('scroll',chk,{passive:true});chk()}
+function memoryHtml(){
+  let memHtml='';
+  if(!tagF&&!q&&month==='all'){
+    const td=today(),md5=td.slice(5);
+    let mem=photos.filter(p=>!p.busy&&p.date&&p.date<td&&p.date.slice(5)===md5).sort((a,b)=>b.date.localeCompare(a.date));
+    let memLabel=mem.length?`${+td.slice(0,4)-+mem[0].date.slice(0,4)}年前の今日`:'';
+    if(!mem.length){const d=new Date();d.setMonth(d.getMonth()-1);const lm=ymd(d);if(lm.slice(-2)!==td.slice(-2))return '';mem=photos.filter(p=>!p.busy&&p.date===lm);memLabel=mem.length?'1か月前の今日':''}
+    if(mem.length){
+      memHtml=`<h2 class="memh">思い出<small style="font-size:13px">${memLabel}</small></h2><div class="memrow">${mem.slice(0,6).map(p=>chekiHtml({...p,src:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`}
+  }
+  return memHtml;
+}
 function render(){
   const all=[...pending,...photos].sort(byOrder);
   $('#count').textContent=photos.length?`${photos.length}枚`:'';
@@ -414,27 +426,20 @@ function render(){
   /* nothing on screen changed but lighter copies: swap those in place and leave the page alone */
   const vis=[...groups].flatMap(([k,list])=>list);
   if(viewMode==='cal'&&!selMode){renderCal(groups,shown);return}
-  const key=[tagF,month,selMode,...vis.map(p=>p.busy?'busy:'+p.id:p.id+'~'+sig(p)+'~'+(selMode&&sel.has(p.id)))].join('\n');
-  if(key===lastKey&&$('#main').querySelector('.cheki')){
-    for(const p of vis){if(p.busy)continue;const img=$('#main').querySelector(`.cheki[data-id="${CSS.escape(p.id)}"] .ph img`);if(img)swapSrc(img,thumbOf(p))}
+  const key=[today(),q,tagF,month,selMode,...vis.map(p=>p.busy?'busy:'+p.id+p.date+p.queued:p.id+'~'+sig(p)+'~'+(selMode&&sel.has(p.id)))].join('\n');
+  if(!selMode&&key===lastKey&&$('#main').querySelector('.cheki')){
+    for(const p of vis){if(p.busy)continue;for(const img of $('#main').querySelectorAll(`.cheki[data-id="${CSS.escape(p.id)}"] .ph img`))swapSrc(img,thumbOf(p))}
     return;
   }
-  /* memories: same month/day in earlier years, else the same day last month — list view, unfiltered only */
-  let memHtml='';
-  if(!tagF&&!q&&month==='all'){
-    const td=today(),md5=td.slice(5);
-    let mem=photos.filter(p=>!p.busy&&p.date&&p.date<td&&p.date.slice(5)===md5).sort((a,b)=>b.date.localeCompare(a.date));
-    let memLabel=mem.length?`${+td.slice(0,4)-+mem[0].date.slice(0,4)}年前の今日`:'';
-    if(!mem.length){const d=new Date();d.setMonth(d.getMonth()-1);const lm=ymd(d);mem=photos.filter(p=>!p.busy&&p.date===lm);memLabel=mem.length?'1か月前の今日':''}
-    if(mem.length){
-      memHtml=`<h2 class="memh">思い出<small style="font-size:13px">${memLabel}</small></h2><div class="memrow">${mem.slice(0,6).map(p=>chekiHtml({...p,src:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"`)).join('')}</div>`}
-  }
-  lastKey=key+'|mem:'+(memHtml.match(/data-id="[^"]+"/g)||[]).join(',');const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
+  const memHtml=memoryHtml();
+  lastKey=key;const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
   const html=memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
-  const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[n.dataset.id,n]));
+  // The same photo has two independent DOM nodes in memories and the monthly wall.
+  const cardKey=n=>(n.closest('.memrow')?'memory:':'wall:')+n.dataset.id;
+  const old=new Map([...document.querySelectorAll('#main .cheki[data-id]')].map(n=>[cardKey(n),n]));
   const t=document.createElement('template');t.innerHTML=html;
-  for(const n of t.content.querySelectorAll('.cheki[data-id]')){const o=old.get(n.dataset.id);if(o&&o.dataset.k===n.dataset.k){if(n.hasAttribute('aria-pressed'))o.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));else o.removeAttribute('aria-pressed');
+  for(const n of t.content.querySelectorAll('.cheki[data-id]')){const o=old.get(cardKey(n));if(o&&o.dataset.k===n.dataset.k){if(n.hasAttribute('aria-pressed'))o.setAttribute('aria-pressed',n.getAttribute('aria-pressed'));else o.removeAttribute('aria-pressed');
     /* a lighter copy arrived: load it first, then swap, so the print never goes blank */
     const want=n.querySelector('.ph img')?.getAttribute('src'),img=o.querySelector('.ph img');
     if(img&&want)swapSrc(img,want);
@@ -444,19 +449,10 @@ function render(){
 }
 /* ---------- calendar ---------- */
 function renderCal(groups,shown){
-  const key=['cal',tagF,month,...[...groups].flatMap(([k,l])=>l.map(p=>p.id+'~'+p.date+'~'+(p.thumb||p.asset||p.preview||'')))].join('\n');
+  const key=['cal',today(),q,tagF,month,...[...groups].flatMap(([k,l])=>l.map(p=>p.id+'~'+sig(p)+'~'+(p.thumb||p.asset||p.preview||'')))].join('\n');
   if(key===lastKey&&$('#main').querySelector('.cal'))return;
-  /* memories: same month/day in earlier years, else the same day last month — list view, unfiltered only */
-  let memHtml='';
-  if(!tagF&&!q&&month==='all'){
-    const td=today(),md5=td.slice(5);
-    let mem=photos.filter(p=>!p.busy&&p.date&&p.date<td&&p.date.slice(5)===md5).sort((a,b)=>b.date.localeCompare(a.date));
-    let memLabel=mem.length?`${+td.slice(0,4)-+mem[0].date.slice(0,4)}年前の今日`:'';
-    if(!mem.length){const d=new Date();d.setMonth(d.getMonth()-1);const lm=ymd(d);mem=photos.filter(p=>!p.busy&&p.date===lm);memLabel=mem.length?'1か月前の今日':''}
-    if(mem.length){
-      memHtml=`<h2 class="memh">思い出<small style="font-size:13px">${memLabel}</small></h2><div class="memrow">${mem.slice(0,6).map(p=>chekiHtml({...p,src:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"`)).join('')}</div>`}
-  }
-  lastKey=key+'|mem:'+(memHtml.match(/data-id="[^"]+"/g)||[]).join(',');const keepY=window.scrollY,td=today();
+  const memHtml=memoryHtml();
+  lastKey=key;const keepY=window.scrollY,td=today();
   const html=memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>{
     const [y,m]=k.split('-').map(Number);if(!y||!m)return '';
     const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),byDay=new Map();
@@ -487,54 +483,23 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-reload]'))hardR
 document.addEventListener('click',e=>{if(!e.target.closest('[data-clearf]'))return;q='';const qi=$('#q');if(qi)qi.value='';const qc=$('#qclear');if(qc)qc.hidden=true;month='all';tagF='';try{localStorage.setItem('shishi-month','all');localStorage.setItem('shishi-tag','')}catch(err){}lastKey='';render();window.scrollTo({top:0})});
 $('#months').addEventListener('click',e=>{if(e.target.closest('[data-tp]')){showTagPick();return}const b=e.target.closest('[data-m]');if(!b)return;month=b.dataset.m;try{localStorage.setItem('shishi-month',month)}catch(err){}render();window.scrollTo({top:0})});
 
-/* ---------- EXIF date (JPEG) ---------- */
-async function exifDate(file){
-  try{
-    const buf=await file.slice(0,262144).arrayBuffer(),v=new DataView(buf);
-    if(v.getUint16(0)!==0xFFD8)return null;
-    let o=2;
-    while(o<v.byteLength-4){
-      const mk=v.getUint16(o),len=v.getUint16(o+2);
-      if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){
-        const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
-        const ifd=(p)=>{const n=u16(p),out={};for(let i=0;i<n;i++){const e=p+2+i*12;out[u16(e)]={type:u16(e+2),count:u32(e+4),off:e+8}}return out};
-        const str=(e)=>{const p=e.count>4?u32(e.off):e.off;let s='';for(let i=0;i<e.count-1;i++)s+=String.fromCharCode(v.getUint8(t+p+i));return s};
-        const i0=ifd(u32(4));let s=null;
-        if(i0[0x8769]){const ex=ifd(u32(i0[0x8769].off));if(ex[0x9003])s=str(ex[0x9003]);else if(ex[0x9004])s=str(ex[0x9004])}
-        if(!s&&i0[0x0132])s=str(i0[0x0132]);
-        const m=s&&s.match(/^(\d{4}):(\d{2}):(\d{2})/);
-        return m&&m[1]!=='0000'?`${m[1]}-${m[2]}-${m[3]}`:null;
-      }
-      if((mk&0xFF00)!==0xFF00)break;
-      o+=2+len;
-    }
-  }catch(e){}
-  return null;
+/* Read the original before canvas re-encoding strips EXIF. No location lookup or upload here. */
+function validGeo(value){
+  if(typeof value==='string'){try{value=JSON.parse(value)}catch{return null}}
+  const number=v=>typeof v==='string'&&/^[+-]?\d+(\.\d+)?$/.test(v.trim())?Number(v):v;
+  const lat=number(value?.lat??value?.latitude),lon=number(value?.lon??value?.lng??value?.longitude);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||(!lat&&!lon))return null;
+  return {lat,lon};
 }
-
-async function exifGeo(file){
-  try{
-    const buf=await file.slice(0,262144).arrayBuffer(),v=new DataView(buf);
-    if(v.getUint16(0)!==0xFFD8)return null;
-    let o=2;
-    while(o<v.byteLength-4){
-      const mk=v.getUint16(o),len=v.getUint16(o+2);
-      if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){
-        const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
-        const ifd=(p)=>{const n=u16(p),out={};for(let i=0;i<n;i++){const e=p+2+i*12;out[u16(e)]={type:u16(e+2),count:u32(e+4),off:e+8}}return out};
-        const i0=ifd(u32(4));if(!i0[0x8825])return null;
-        const g=ifd(u32(i0[0x8825].off));
-        const deg=e=>{if(!e)return NaN;const p=u32(e.off),r=k=>u32(p+k*8)/(u32(p+k*8+4)||1);return r(0)+r(1)/60+r(2)/3600};
-        const ref=e=>e?String.fromCharCode(v.getUint8(e.off)):'';
-        let lat=deg(g[2]),lon=deg(g[4]);if(!Number.isFinite(lat)||!Number.isFinite(lon)||(!lat&&!lon))return null;
-        if(ref(g[1])==='S')lat=-lat;if(ref(g[3])==='W')lon=-lon;
-        return {lat:Math.round(lat*100)/100,lon:Math.round(lon*100)/100};
-      }
-      if((mk&0xFF00)!==0xFF00)break;
-      o+=2+len;
-    }
-  }catch(e){}
-  return null;
+async function readPhotoInfo(file){
+  const {parse}=await import('./vendor/photo-exif.js');
+  const info=await parse(file,{gps:true,reviveValues:false,translateValues:false,ihdr:false,jfif:false});
+  const stamp=info?.DateTimeOriginal||info?.CreateDate||info?.ModifyDate;
+  const m=stamp?.match?.(/^(\d{4}):(\d{2}):(\d{2})/);
+  const date=m&&m[1]!=='0000'&&+m[2]>=1&&+m[2]<=12&&+m[3]>=1&&+m[3]<=new Date(+m[1],+m[2],0).getDate()?
+    `${m[1]}-${m[2]}-${m[3]}`:null;
+  const g=['N','S'].includes(info?.GPSLatitudeRef)&&['E','W'].includes(info?.GPSLongitudeRef)?validGeo(info):null;
+  return [date,g?validGeo({lat:+g.lat.toFixed(3),lon:+g.lon.toFixed(3)}):null];
 }
 
 /* ---------- shrink before upload ---------- */
@@ -567,7 +532,7 @@ const preparations=new WeakMap();
 let resizeTail=Promise.resolve();
 function preparePhoto(file){
   if(!preparations.has(file)){
-    const headers=Promise.all([exifDate(file),exifGeo(file)]);
+    const headers=readPhotoInfo(file).catch(()=>[null,null]);
     const images=resizeTail.then(()=>resizePhoto(file,[[1800,.86],[640,.8]]));
     resizeTail=images.then(()=>{},()=>{});
     preparations.set(file,{headers,images});
@@ -774,7 +739,7 @@ function showView(){
   ${isDraft(cur)?`<div class="vacts draft"><button type="button" class="btn" data-a="dropdraft">やめる</button><button type="button" class="btn pri" data-a="pubdraft">アルバムに載せる${drafts.length>1?`<small>あと${drafts.length-1}枚</small>`:''}</button></div>`:`<div class="vacts"><button type="button" class="vic del" data-a="ask" aria-label="削除"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>${downloads?'<button type="button" class="btn" data-a="dl"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>保存</button>':''}<button type="button" class="btn pri" data-ma="give"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>送る</button><button type="button" class="vic" data-a="close" aria-label="閉じる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`}`;
 }
 /* ---------- swipe left/right between photos in the big view (follows the album's visible order) ---------- */
-const viewIds=()=>viewMode==='cal'&&!selMode?photos.filter(p=>(month==='all'||(p.date||'').slice(0,7)===month)&&(!tagF||(p.tags||[]).includes(tagF))).sort(byOrder).map(p=>p.id):[...document.querySelectorAll('#main .cheki[data-id]')].map(e=>e.dataset.id).filter(id=>photos.some(p=>p.id===id));
+const viewIds=()=>viewMode==='cal'&&!selMode?photos.filter(p=>(month==='all'||(p.date||'').slice(0,7)===month)&&(!tagF||(p.tags||[]).includes(tagF))).sort(byOrder).map(p=>p.id):visibleIds().filter(id=>photos.some(p=>p.id===id));
 const inView=()=>dlg.open&&!lite&&!!sheet.querySelector('[data-a=pos]');
 function stepPhoto(d,card){
   const ids=viewIds(),i=ids.indexOf(cur&&cur.id),j=i+d;
@@ -1082,7 +1047,7 @@ dlg.addEventListener('close',()=>{setLite(false);if(document.activeElement)docum
     setTimeout(back,acted?60:120)};
   back();requestAnimationFrame(back)});
 $('#main').addEventListener('click',e=>{const cd=e.target.closest('.cday[data-id]');if(cd){openPhoto(cd.dataset.id);return}const b=e.target.closest('.cheki[data-id]');if(!b)return;if(lpFired){lpFired=false;return}
-  if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.setAttribute('aria-pressed',sel.has(id));selUI();return}
+  if(selMode){const id=b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);for(const card of $('#main').querySelectorAll(`.cheki[data-id="${CSS.escape(id)}"]`))card.setAttribute('aria-pressed',sel.has(id));selUI();return}
   openPhoto(b.dataset.id)});
 
 /* ---------- select & bulk delete ---------- */
@@ -1096,7 +1061,7 @@ function selUI(){
   $('#selDel').disabled=!sel.size;$('#selTag').disabled=!sel.size;$('#selDate').disabled=!sel.size;$('#selSave').disabled=!sel.size;
   $('#selAll').textContent=sel.size&&sel.size===visibleIds().length?'解除':'全選択';
 }
-const visibleIds=()=>[...document.querySelectorAll('#main .cheki[data-id]')].map(b=>b.dataset.id);
+const visibleIds=()=>[...document.querySelectorAll('#main .wall .cheki[data-id]')].map(b=>b.dataset.id);
 function setSel(on){selMode=on;sel.clear();render();selUI()}
 $('#selBtn').addEventListener('click',()=>setSel(!selMode));
 $('#selAll').addEventListener('click',()=>{const ids=visibleIds();if(sel.size===ids.length)sel.clear();else ids.forEach(i=>sel.add(i));render();selUI()});
@@ -1217,7 +1182,7 @@ async function importOld(){
       const cp=async(src,dst)=>{const {error}=await imp.copy(src,dst,{destinationBucket:BUCKET});if(error&&!/exist|duplicate/i.test(error.message||''))throw error};
       await cp(`${IMPORT_DIR}/${it.asset}.jpg`,path);
       let mi=null;if(it.memoImg){mi=`old/${it.memoImg}.png`;await cp(`${IMPORT_DIR}/${it.memoImg}.png`,mi)}
-      chk(await sb.from('photos').insert(toRow({asset:path,memoImg:mi,date:it.date,memo:it.memo,ink:it.ink,crop:it.crop||null,tags:it.tags||[],tilt:it.tilt,ord:Number.isFinite(it.ord)?it.ord:null,at:it.at})));
+      chk(await sb.from('photos').insert(toRow({asset:path,...(validGeo(it.geo)?{geo:validGeo(it.geo)}:{}),memoImg:mi,date:it.date,memo:it.memo,ink:it.ink,crop:it.crop||null,tags:it.tags||[],tilt:it.tilt,ord:Number.isFinite(it.ord)?it.ord:null,at:it.at})));
     }
     const {data:left}=await imp.list(IMPORT_DIR,{limit:1000});
     if(left&&left.length)await imp.remove(left.map(f=>IMPORT_DIR+'/'+f.name));
@@ -1885,7 +1850,7 @@ async function start(){
   $('#fab').hidden=false;$('#selBtn').hidden=false;$('#calBtn').hidden=false;$('#calBtn').setAttribute('aria-pressed',viewMode==='cal');startActs();afterLaunch(()=>{try{if(!localStorage.getItem('shishi-lnote2')&&!dlg.open){localStorage.setItem('shishi-lnote2','1');showLetterNotice()}}catch(e){}},1200);loadQueue().then(n=>{if(n)setTimeout(flushQueue,2500)});
   const timer=setTimeout(()=>{$('#status').textContent=photos.length?'最新の状態を確認できていません。少し待つと更新されます。':'まだアルバムに接続できていません…'},10000);
   db.collection('photos').onSnapshot(snap=>{
-    const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:v.geo&&Number.isFinite(v.geo.lat)?v.geo:null,deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
+    const allP=snap.docs.map(s=>{const v=s.data()||{};return{letterOnly:v.letterOnly===true,wall:v.wall===true,stickers:Array.isArray(v.stickers)?v.stickers.filter(x=>x&&typeof x.s==='string').slice(0,12):[],id:s.id,asset:v.asset,url:v.url,date:typeof v.date==='string'?v.date:'',memo:typeof v.memo==='string'?v.memo:(v.note&&typeof v.note.t==='string'?v.note.t:''),ink:typeof v.ink==='string'?v.ink:(v.note&&v.note.i)||'k',memoImg:typeof v.memoImg==='string'&&v.memoImg?v.memoImg:null,thumb:typeof v.thumb==='string'&&v.thumb?v.thumb:null,crop:v.crop&&typeof v.crop==='object'?v.crop:null,tags:Array.isArray(v.tags)?v.tags.filter(t=>typeof t==='string'&&t).map(cleanTag).filter(Boolean):[],tilt:v.tilt,ord:Number.isFinite(v.ord)?v.ord:undefined,at:+v.at||0,geo:validGeo(v.geo),deleted:typeof v.deleted==='string'&&v.deleted?v.deleted:null}});
     photos=allP.filter(p=>!p.letterOnly&&!p.deleted);letterPhotos=allP.filter(p=>p.letterOnly);trash=allP.filter(p=>!p.letterOnly&&p.deleted).sort((a,b)=>b.deleted.localeCompare(a.deleted));
     if(!snap.metadata.fromCache){if(!loaded)setTimeout(sweepDrafts,1500);clearTimeout(timer);loaded=true;$('#status').textContent=''}
     settlePending();
@@ -1893,6 +1858,7 @@ async function start(){
     if(box&&box.querySelector('.mailPrint .noimg'))showBox(box.dataset.tab,true);
     if(cur&&!isDraft(cur)&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
     roomWall();
+    if(dlg.open&&$('#mapBody'))updateMap();
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
   },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
 }
@@ -2525,14 +2491,13 @@ let showDuo=navWrap('showDuo',(page='home')=>{
   const year=yearNow(),pool=photos.filter(p=>p.date?.startsWith(year+'-')).sort(byOrder);
   const since=profile.shishiSince;
   const days=since?Math.floor((Date.parse(today())-Date.parse(since))/DAY)+1:0;
-  const spots=photos.filter(p=>Number.isFinite(p.geo?.lon)&&Number.isFinite(p.geo?.lat));
   room(0);
   let body='';
   if(page==='home'){
     const picks=Object.entries(profile).filter(([k,v])=>k.startsWith('shishiPick_')&&v?.year===year);
     body='<div class="duoHero"><img src="mascot.webp" alt=""><div><small>ふたりの記録</small><h3>'+(days?'一緒に '+days.toLocaleString()+' 日目':'はじまりの日')+'</h3>'+
       duoButton('date',days?esc(since.replaceAll('-','.'))+' から ›':'交際開始日を設定 ›')+'</div></div>'+
-      duoButton('map','思い出マップ　'+spots.length+' 枚 ›')+
+      duoButton('map','思い出マップ　›')+
       duoButton('year',year+' 年のししログ　'+pool.length+' 枚 ›')+
       '<h4>ふたりのベストチェキ</h4><div class="picks">'+
       picks.map(([,v])=>{
@@ -2545,7 +2510,7 @@ let showDuo=navWrap('showDuo',(page='home')=>{
     body='<h3>今年の1枚を選ぶ</h3><div class="duoGrid">'+pool.map(p=>'<button data-choice="'+esc(p.id)+'">'+duoThumb(p)+'</button>').join('')+'</div>';
     if(!pool.length)body+='<p>今年の写真がまだありません</p>';
   }else if(page==='map'){
-    body='<h3>思い出マップ</h3>'+(spots.length?'<canvas id="atlas" width="900" height="700"></canvas><small>点をタップすると近くの写真を表示します</small><div class="duoGrid" id="near"></div><small>地形データ © Natural Earth</small>':'<p>位置情報のある写真がここに並びます。</p>');
+    body=`<h3>思い出マップ</h3><div id="mapBody"></div><small>地形・境界 Natural Earth ／ 地名 気象庁「予報区等の一覧」を加工</small>`;
   }else{
     const dates=new Set(pool.map(p=>p.date)),months=new Set(pool.map(p=>+p.date.slice(5,7)));
     body='<h3>'+year+' 年のししログ</h3><p>写真を撮った日 '+dates.size+' 日　合計 '+pool.length+' 枚</p>'+
@@ -2556,7 +2521,7 @@ let showDuo=navWrap('showDuo',(page='home')=>{
   }
   sheet.innerHTML='<section class="act duo">'+body+(page==='home'?'<button class="btn" data-a="back">閉じる</button>':duoButton('home','戻る'))+'</section>';
   sheet.scrollTop=0;
-  if($('#atlas'))atlas($('#atlas'),spots);
+  if(page==='map')updateMap();
 });
 sheet.addEventListener('click',async e=>{
   const btn=e.target.closest('[data-duo],[data-choice]');if(!btn)return;
@@ -2577,36 +2542,19 @@ sheet.addEventListener('click',async e=>{
   }catch{toast('保存できませんでした。通信を確認してください',3200)}
   finally{btn.disabled=false}
 });
-async function atlas(canvas,spots){
-  const ctx=canvas.getContext('2d'),near=$('#near');
-  const xs=spots.map(p=>p.geo.lon),ys=spots.map(p=>p.geo.lat);
-  const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
-  const ratio=Math.max(.28,Math.cos(y*Math.PI/180));
-  const scale=Math.min(150,790/((Math.max(...xs)-Math.min(...xs))*ratio),580/(Math.max(...ys)-Math.min(...ys)));
-  const X=v=>450+(v-x)*scale*ratio,Y=v=>350-(v-y)*scale;
-  const list=ps=>near.innerHTML=ps.map(p=>'<button data-op="'+esc(p.id)+'">'+duoThumb(p)+'</button>').join('');
-  list(spots);
-  ctx.fillStyle='#26393e';ctx.fillRect(0,0,900,700);
+async function updateMap(){
+  const body=$('#mapBody');
+  const entries=photos.map(p=>({id:p.id,asset:p.asset,date:p.date,geo:p.geo,tags:p.tags,memo:p.memo,thumb:thumbOf(p),url:srcOf(p)}));
+  const signature=JSON.stringify(entries);
+  if(body.mapKey===signature)return;
+  body.mapKey=signature;
+  const root=document.createElement('div');
+  root.className='mapContents';
+  root.innerHTML='<canvas id="atlas" width="900" height="700" hidden aria-label="思い出マップ"></canvas><small class="mapNote">地図を読み込み中…</small><small class="mapProgress"></small><div class="duoGrid" id="near"></div>';
+  body.replaceChildren(root);
   try{
-    const rings=await (await fetch('land.json')).json();
-    if(!canvas.isConnected)return;
-    ctx.beginPath();
-    for(const [w,s,e,n,points] of rings){
-      if(X(e)<0||X(w)>900||Y(n)>700||Y(s)<0)continue;
-      ctx.moveTo(X(points[0][0]),Y(points[0][1]));
-      for(const [lon,lat] of points)ctx.lineTo(X(lon),Y(lat));
-      ctx.closePath();
-    }
-    ctx.fillStyle='#7e9783';ctx.fill('evenodd');
-  }catch{toast('地形を読み込めませんでした',2500)}
-  for(const {geo:g} of spots){
-    ctx.beginPath();ctx.arc(X(g.lon),Y(g.lat),13,0,7);ctx.fillStyle='#ef8c0c';ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
-  }
-  canvas.onclick=e=>{
-    const r=canvas.getBoundingClientRect();
-    const ps=spots.filter(({geo:g})=>Math.hypot(X(g.lon)-(e.clientX-r.left)*900/r.width,Y(g.lat)-(e.clientY-r.top)*700/r.height)<52);
-    list(ps.length?ps:spots);
-  };
+    const {renderMap}=await import('./memory-map.js');
+    await renderMap(root,entries,readPhotoInfo);
+  }catch{body.mapKey=null;root.textContent='地図を読み込めませんでした。もう一度開いてください。'}
 }
 }
