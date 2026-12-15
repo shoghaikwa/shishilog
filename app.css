@@ -1855,3 +1855,8 @@ body:has(#room.cold) .br-mascot[data-outfit]:not([data-outfit="16"])::after{
   content:"";position:absolute;top:57%;left:32.5%;width:35%;aspect-ratio:80/66;
   background:url(bg/room-scarf.svg) center/contain no-repeat;filter:drop-shadow(0 1px 1px #38141099)
 }
+
+/* Keep the wooden feet planted on the rug, including between sleep poses. */
+#roomPet.inBed{width:38%;margin-left:-19%;bottom:5%}
+#roomPet.inBed #roomPetImg{animation:none;aspect-ratio:488/350}
+#roomPet.inBed::before{left:0;width:100%;bottom:-4%}
