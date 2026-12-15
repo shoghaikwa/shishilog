@@ -1,6 +1,6 @@
 {
-const BUILD='20261215225540';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.9';
+const BUILD='20261215230228';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -285,7 +285,7 @@ function showBriefing(){
   </div>`;
   const el=s=>panel.querySelector(s);
   const mascot=el('.br-mascot');
-  dressMascot(mascot);
+  dressBriefingMascot(mascot);
   const behind=[...document.body.children].filter(node=>!node.inert&&!node.matches('script,style,#splash'));
   behind.forEach(node=>node.inert=true);
   document.body.appendChild(panel);
@@ -294,7 +294,7 @@ function showBriefing(){
   fadeLogo();
   let weather=[],rail=[],request,updated=0;
   function greet(){
-    dressMascot(mascot);
+    dressBriefingMascot(mascot);
     const now=jstNow(),h=now.getUTCHours();
     el('time').textContent=`${now.getUTCMonth()+1}月${now.getUTCDate()}日（${'日月火水木金土'[now.getUTCDay()]}） ${now.toISOString().slice(11,16)}`;
     el('.br-host strong').textContent=h<5||h>=17?'こんばんは！':h<11?'おはよう！':'こんにちは！';
@@ -1950,7 +1950,7 @@ const roomNecks={
 };
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
 const outfitNumber=()=>1+(Math.floor(jstNow().getTime()/DAY)*13+7)%32;
-function dressMascot(wrap){
+function dressBriefingMascot(wrap){
   const img=wrap.querySelector('img');
   const outfit=String(outfitNumber());
   if(wrap.dataset.outfit===outfit)return;
@@ -1962,22 +1962,20 @@ function dressMascot(wrap){
   };
   img.src='wardrobe/'+outfit+'.webp';
 }
-function scheduleRoomDay(){
+function scheduleAlbumDay(){
   let day=memoryDay(),timer;
   const check=()=>{
     clearTimeout(timer);
     if(!document.hidden&&day!==memoryDay()){
       day=memoryDay();
       const mascot=$('.br-mascot');
-      if(mascot)dressMascot(mascot);
-      roomPose('idle');
+      if(mascot)dressBriefingMascot(mascot);
       render();
     }
     timer=setTimeout(check,DAY-jstNow().getTime()%DAY+100);
   };
   document.addEventListener('visibilitychange',check);
   window.addEventListener('pageshow',check);
-  window.addEventListener('online',()=>{if(!roomBusy)dressMascot($('#roomPetImg'))});
   check();
 }
 function roomPose(k){
@@ -1986,14 +1984,7 @@ function roomPose(k){
   wrap.dataset.pose=k;
   wrap.style.setProperty('--neck-x',x/1.8+'%');wrap.style.setProperty('--neck-y',y/1.8+'%');
   wrap.style.setProperty('--wrap',width/1.8+'%');wrap.style.setProperty('--tilt',angle+'deg');
-  // Keep the daily outfit during normal walks, greetings and rest.
-  // Retain the illustrated job poses for short photo and letter deliveries.
-  if(roomBusy&&['box','letter','write','sort','sack'].includes(k)){
-    delete wrap.dataset.outfit;
-    const img=wrap.querySelector('img');
-    img.onerror=null;
-    img.src='stickers/'+ROOM_POSES[k]+'.webp';
-  }else dressMascot($('#roomPetImg'));
+  wrap.querySelector('img').src='stickers/'+ROOM_POSES[k]+'.webp';
   if(k!=='side'&&k!=='run')$('#roomPet').classList.remove('flip');
 }
 function roomBubbleFit(){
@@ -2356,7 +2347,7 @@ function roomStart(){
   const r=$('#room');
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
-  roomPose('idle');scheduleRoomDay();
+  roomPose('idle');scheduleAlbumDay();
   try{roomSky();roomWall();roomWeather()}catch(e){}
   setInterval(()=>{if(!document.hidden)roomWeather()},60000);
   window.addEventListener('online',roomWeather);
@@ -2371,7 +2362,7 @@ function roomStart(){
     new IntersectionObserver(resume,{threshold:[0,.8,1]}).observe(r);
   }else window.addEventListener('scroll',resume,{passive:true});
   window.addEventListener('resize',roomBubbleFit);
-  const prePoses=()=>['pm-box','pm-letter','pm-write','pm-sort','pm-sack'].forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
+  const prePoses=()=>Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src='stickers/'+id+'.webp'});if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
   const loop=()=>{roomAct();setTimeout(loop,4200+Math.random()*3200)};
   afterLaunch(()=>{if(!dlg.open&&!roomBusy&&!roomJobs.size){roomPose('wave');roomSay('いらっしゃいませ！',2200)}setTimeout(loop,3900)},800);
   r.addEventListener('click',e=>{
