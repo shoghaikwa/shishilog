@@ -1,6 +1,6 @@
 {
-const BUILD='20261215224400';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.8';
+const BUILD='20261215225540';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -275,7 +275,7 @@ function showBriefing(){
   panel.setAttribute('aria-label','しし丸の天気予報と運行情報');
   panel.innerHTML=`<div class="br-wrap">
     <div class="br-top"><img src="logo-w.png" alt="ししログ"><time></time></div>
-    <div class="br-host"><img src="stickers/pm-salute.webp" alt="しし丸"><div><strong></strong><span aria-live="polite"></span></div></div>
+    <div class="br-host"><picture class="br-mascot"><img alt="しし丸"></picture><div><strong></strong><span aria-live="polite"></span></div></div>
     <div class="br-label">天気予報<small class="br-wtime"></small></div>
     <div class="br-weather"><div></div><div></div></div>
     <div class="br-credit">時間ごとの天気・降水確率 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
@@ -284,6 +284,8 @@ function showBriefing(){
     <button type="button" data-enter-album>アルバムを開く</button>
   </div>`;
   const el=s=>panel.querySelector(s);
+  const mascot=el('.br-mascot');
+  dressMascot(mascot);
   const behind=[...document.body.children].filter(node=>!node.inert&&!node.matches('script,style,#splash'));
   behind.forEach(node=>node.inert=true);
   document.body.appendChild(panel);
@@ -292,6 +294,7 @@ function showBriefing(){
   fadeLogo();
   let weather=[],rail=[],request,updated=0;
   function greet(){
+    dressMascot(mascot);
     const now=jstNow(),h=now.getUTCHours();
     el('time').textContent=`${now.getUTCMonth()+1}月${now.getUTCDate()}日（${'日月火水木金土'[now.getUTCDay()]}） ${now.toISOString().slice(11,16)}`;
     el('.br-host strong').textContent=h<5||h>=17?'こんばんは！':h<11?'おはよう！':'こんにちは！';
@@ -1947,8 +1950,8 @@ const roomNecks={
 };
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
 const outfitNumber=()=>1+(Math.floor(jstNow().getTime()/DAY)*13+7)%32;
-function dressRoom(){
-  const wrap=$('#roomPetImg'),img=wrap.querySelector('img');
+function dressMascot(wrap){
+  const img=wrap.querySelector('img');
   const outfit=String(outfitNumber());
   if(wrap.dataset.outfit===outfit)return;
   wrap.dataset.outfit=outfit;
@@ -1965,6 +1968,8 @@ function scheduleRoomDay(){
     clearTimeout(timer);
     if(!document.hidden&&day!==memoryDay()){
       day=memoryDay();
+      const mascot=$('.br-mascot');
+      if(mascot)dressMascot(mascot);
       roomPose('idle');
       render();
     }
@@ -1972,7 +1977,7 @@ function scheduleRoomDay(){
   };
   document.addEventListener('visibilitychange',check);
   window.addEventListener('pageshow',check);
-  window.addEventListener('online',()=>{if(!roomBusy)dressRoom()});
+  window.addEventListener('online',()=>{if(!roomBusy)dressMascot($('#roomPetImg'))});
   check();
 }
 function roomPose(k){
@@ -1988,7 +1993,7 @@ function roomPose(k){
     const img=wrap.querySelector('img');
     img.onerror=null;
     img.src='stickers/'+ROOM_POSES[k]+'.webp';
-  }else dressRoom();
+  }else dressMascot($('#roomPetImg'));
   if(k!=='side'&&k!=='run')$('#roomPet').classList.remove('flip');
 }
 function roomBubbleFit(){

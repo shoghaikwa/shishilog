@@ -1761,7 +1761,7 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 .br-top{padding:0 4px;color:#efeae3;font-size:14px;letter-spacing:.03em}
 .br-top img{width:105px}
 .br-host{margin:clamp(10px,2.4dvh,26px) 0 2px}
-.br-host img{width:32%;max-width:118px;filter:drop-shadow(0 5px 6px #160a0140)}
+.br-mascot{width:32%;max-width:118px;filter:drop-shadow(0 5px 6px #160a0140)}
 .br-host>div{position:relative;width:67%;border-radius:21px;background:#fffbf1;color:#3a3129;padding:13px 6px;text-align:center;box-shadow:0 4px 14px #1f110d29}
 .br-host>div:before{content:"";position:absolute;right:99%;bottom:26%;width:13px;height:16px;background:inherit;clip-path:polygon(100% 0,0 90%,100% 100%)}
 .br-host strong{display:block;font-family:zatsuA,zatsuB,cursive;font-size:26px;letter-spacing:.055em;line-height:1.15;margin:2px 0 6px}
@@ -1800,7 +1800,7 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 /* Adapt to the space left after both safe areas, including in standalone mode. */
 @container briefing (max-height:735px){
   .br-host{margin-top:6px}
-  .br-host img{max-width:clamp(84px,100cqh - 585px,118px)}
+  .br-mascot{max-width:clamp(84px,100cqh - 585px,118px)}
   .br-label{margin-top:10px}
   [data-enter-album]{margin-top:18px}
 }
@@ -1809,7 +1809,7 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 }
 @container briefing (max-height:670px){
   .br-host{margin:6px 0 0;justify-content:center;gap:15px}
-  .br-host img{width:83px}
+  .br-mascot{width:83px}
   .br-host>div{padding:9px 5px}
   .br-label{margin:8px 3px 6px}
   .br-weather>div{padding:8px}
@@ -1855,4 +1855,13 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
   #roomPetImg[data-outfit]:is([data-pose="wave"],[data-pose="salute"]){animation:roomdance .5s ease-in-out 2}
   #roomPetImg[data-outfit]:is([data-pose="sort"],[data-pose="write"],[data-pose="sweep"]){animation:roomWork 1.3s ease-in-out 3;transform-origin:50% 95%}
   @keyframes roomWork{0%,100%{transform:rotate(0)}35%{transform:rotate(5deg) scaleY(.95)}75%{transform:rotate(-3deg)}}
+}
+
+
+/* v8.9 / 起動画面も部屋と同じ日替わり衣装・防寒設定 */
+.br-mascot{position:relative;aspect-ratio:1}
+.br-mascot img{display:block;width:100%}
+body:has(#room.cold) .br-mascot[data-outfit]:not([data-outfit="16"])::after{
+  content:"";position:absolute;top:57%;left:32.5%;width:35%;aspect-ratio:80/66;
+  background:url(bg/room-scarf.svg) center/contain no-repeat;filter:drop-shadow(0 1px 1px #38141099)
 }
