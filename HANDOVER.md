@@ -70,9 +70,9 @@
 ## 7. ふたりの記録とチェキの更新
 - ベル → 設定の「ふたりの記録」。Supabase Auth の共有アカウントの user_metadata に shishiSince（開始日、当日を1日目とする）と shishiPick_ + URLエンコードした名前（今年の選択）を保存。名前変更時は別人扱い。認可には使わない。
 - 地図は端末内で投影。撮影地点と推定の地域を区別する（下記参照）。land.json は Natural Earth 1:50m Physical Land の輪郭を丸めて変換したもの（public domain、https://www.naturalearthdata.com/）。天気取得の処理は従来どおり。
-- letters.crop に seen（既読）、thread（最初の手紙のID）、trace と rearTrace（筆順）、sticky.trace（付箋の筆順）を保存。既存データへの書き戻しは受信者が開いた際の既読だけ。過去の筆順や返信元は推測しない。
+- letters.crop に thread（最初の手紙のID）、trace と rearTrace（筆順）、sticky.trace（付箋の筆順）を保存。開封は受信端末の shishi-opened にのみ保存。旧 seen は受信側の未開封判定にだけ使い、返信時は除く。過去の筆順や返信元は推測しない。
 - ゴミ箱で完全削除する際、手紙で使用中の写真は letter_only に切り替える。手紙や写真から参照中の手書き画像は削除しない。
-- 追加確認項目はチェキPNG保存、返事と既読、手書き再生、地図、ベストチェキ、記念日。送信時は手書き・シール・位置調整も393×852で確認。
+- 追加確認項目はチェキPNG保存、返事と既読非表示、手書き再生、地図、ベストチェキ、記念日。送信時は手書き・シール・位置調整も393×852で確認。
 
 ## 起動時の案内（v8.5）
 - 認証後の start() で showBriefing() を一度だけ呼ぶ。写真一覧の応答を待たない。ガイドや部屋のあいさつは afterLaunch() で案内を閉じるまで待つ。

@@ -1,6 +1,6 @@
 {
-const BUILD='20261215233144';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.2';
+const BUILD='20261215233741';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1430,6 +1430,7 @@ const dayN=s=>Math.round(Date.parse(s+'T00:00:00')/864e5);
 const SLOT_H={morning:6,night:20},SLOT_W={morning:'朝',night:'夜'};
 const arriveAt=l=>{const d=new Date(l.deliver_on+'T00:00:00');d.setHours(SLOT_H[l.deliver_slot]||0);return +d};
 const arrived=l=>Date.now()>=arriveAt(l);
+const deliveryLabel=l=>arrived(l)?'お届け済み':'配達中';
 const whenW=l=>`${dayN(l.deliver_on)===dayN(today())?'今日':md(l.deliver_on)}${SLOT_W[l.deliver_slot]?'の'+SLOT_W[l.deliver_slot]:''}`;
 const forMe=l=>l.to_self?l.sender===myName:l.sender!==myName;
 const fromName=l=>l.to_self?'あの日の自分':l.sender;
@@ -1438,6 +1439,7 @@ async function loadLetters(){
   try{const {data,error}=await pages(()=>sb.from('letters').select('*',{count:'exact'}).order('created_at',{ascending:false}));if(error)throw error;letters=data||[];await ensureUrls(letters.flatMap(l=>[l.crop?.fimg,l.crop?.sticky?.img])).catch(()=>{})}catch(e){console.error(e);return}
   updMail();if(dlg.open&&sheet.querySelector('.lbox'))showBox(sheet.querySelector('.lbox').dataset.tab,true);
 }
+// Only honor legacy crop.seen on the receiving side so old letters stay open.
 function waiting(){const o=opened();return letters.filter(l=>forMe(l)&&!l.hide_receiver&&arrived(l)&&!l.crop?.seen&&!o.has(String(l.id))).sort((a,b)=>a.deliver_on.localeCompare(b.deliver_on)||a.created_at.localeCompare(b.created_at))}
 function updMail(){const w=myName?waiting():[];roomInbox(w);const bb=$('#boxBtn');bb.classList.toggle('has',w.length>0);$('#postN').hidden=!w.length;$('#postN').textContent=w.length;$('#postL').textContent=w.length?'届いてます':'おてがみ';bb.setAttribute('aria-label',w.length?`おてがみ（チェキが${w.length}枚届いています）`:'おてがみ')}
 function startMail(){
@@ -1638,13 +1640,12 @@ function shrinkFor(img){if(!img||!img.src||img.dataset.small)return;const src=im
   o.src=src}
 function showLetter(l){
   const fresh=forMe(l)&&!l.crop?.seen&&!opened().has(String(l.id));
-  markOpened(l.id);updMail();
-  if(myName&&forMe(l)&&!l.to_self&&!l.crop?.seen)receipt(l);
+  if(fresh){markOpened(l.id);updMail()}
   const p=letterPhoto(l);rxOpen=false;rxTarget=String(l.photo_id);room(150);
   const mine=l.sender===myName&&!l.to_self,canReply=!mine&&!l.to_self&&p;
   const hasBack=l.msg||l.msg_img;
   sheet.innerHTML=`<header class="mailHead readHead"><button class="mailCircle" data-ma="keep" aria-label="戻る">${mailIcon('M15 5l-7 7 7 7')}</button>
-    <div><h3>${mine?(l.crop?.thread?'送った返事':'送ったチェキ'):esc(fromName(l))+' から'}</h3><time>${esc(mailDate(l))}${mine?' ・ '+(l.crop?.seen?'既読':arrived(l)?'お届け済み':'配達中'):''}</time></div></header>
+    <div><h3>${mine?(l.crop?.thread?'送った返事':'送ったチェキ'):esc(fromName(l))+' から'}</h3><time>${esc(mailDate(l))}${mine?' ・ '+(deliveryLabel(l)):''}</time></div></header>
   <div class="flip" id="flip"><div class="in"><div class="face">${letterCheki(l,true)}</div><div class="face rear">${rearMsg(l)}</div></div></div>
   <button class="mailTurn" type="button" data-ma="flip">${mailIcon('M3 8l4-4M3 8l4 4M3 8h12a6 6 0 0 1 0 12h-4',17)}<span>${hasBack?'うらのひとことを読む':'うらを見る'}</span><span>おもてに戻す</span></button>
   ${p?`<div class="rxbar" id="rxbar">${rxBarHtml(true)}</div>`:''}
@@ -1672,7 +1673,7 @@ const postage=`<span class="postage" aria-hidden="true"><img src="stamp.png" alt
 function mailItem(l,i,inbox,unread){
   const c=l.crop||{},reply=!!c.thread;
   const sender=inbox?(l.to_self?'自分へ':fromName(l)+' から'):(reply?'送った返事':'送ったチェキ');
-  const state=unread?'未開封':inbox?(reply?'お返事':''):c.seen?'既読':arrived(l)?'お届け済み':'配達中';
+  const state=unread?'未開封':inbox?(reply?'お返事':''):deliveryLabel(l);
   const message=c.sticky?.t||(c.sticky?.img?'手書きのお返事':l.msg||(l.msg_img?'手書きのメッセージ':c.fm||(c.fimg?'手書きのひとこと':'')));
   const hero=i===0;
   const photo=unread?postalSeal:`<span class="mailPrint">${letterCheki(l)}</span>`;
@@ -1784,7 +1785,8 @@ async function dispatchMail(button){
           row.msg=same?original.msg||'':'';
           row.ink=same?original.ink||'k':'k';
           if(same&&original.msg_img)row.msg_img=original.msg_img;
-          row.crop={...(same?original.crop:{x:50,y:50,z:1}),seen:false,thread:threadId(original),sticky};
+          row.crop={...(same?original.crop:{x:50,y:50,z:1}),thread:threadId(original),sticky};
+          delete row.crop.seen;
           row.stickers=same&&Array.isArray(original.stickers)?original.stickers:[];
         }else{
           Object.assign(row,pl);
@@ -2527,13 +2529,6 @@ async function printCard(p){
   return new File([blob],'ししログ_'+p.date+'.png',{type:'image/png'});
 }
 
-async function receipt(l){
-  try{
-    const crop={...l.crop,seen:true};
-    const r=await sb.from('letters').update({crop}).eq('id',l.id);
-    if(!r.error)l.crop=crop;
-  }catch{}
-}
 const threadId=l=>String(l.crop?.thread||l.id);
 const conversation=l=>letters.filter(x=>threadId(x)===threadId(l)&&(forMe(x)?arrived(x)&&!x.hide_receiver:!x.hide_sender)).reverse();
 function packInk(lines){
