@@ -1860,3 +1860,19 @@ body:has(#room.cold) .br-mascot[data-outfit]:not([data-outfit="16"])::after{
 #roomPet.inBed{width:38%;margin-left:-19%;bottom:5%}
 #roomPet.inBed #roomPetImg{animation:none;aspect-ratio:488/350}
 #roomPet.inBed::before{left:0;width:100%;bottom:-4%}
+
+/* Dim the room behind the bed, leaving the window and mail indicator visible. */
+#room #roomWall{z-index:1}
+#room::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse 24% 78% at 14% 35%,#10193614 18%,#10193688 70%,#0b1128b8 100%);
+  opacity:0;transition:opacity 1.2s ease-in-out
+}
+#room.sleeping::before{opacity:.45}
+#room.night.sleeping::before{opacity:1}
+#roomPetImg img{transition:filter 1.2s ease-in-out}
+#room.sleeping #roomPetImg img{filter:brightness(.88)}
+#room.night.sleeping #roomPetImg img{filter:brightness(.72) saturate(.86)}
+@media(prefers-reduced-motion:reduce){
+  #room::before,#roomPetImg img{transition:none}
+}
