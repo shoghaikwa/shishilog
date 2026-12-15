@@ -1734,3 +1734,20 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v8.2 — おてがみの表裏は同じ位置・角度で表示 */
 #flip{perspective:none}
 #flip .cheki,#flip .rear{rotate:none}
+
+/* v8.4 — めくる間だけ、印画紙の厚みと光を見せる */
+#flip.turning .in{position:relative;transition:none}
+#flip.turning .face:not(.rear){transform:translateZ(.6px)}
+#flip.turning .rear{transform:rotateY(180deg) translateZ(.6px)}
+#flip.turning .in::after{
+  content:"";position:absolute;top:0;right:-.6px;width:1.2px;height:100%;
+  transform:rotateY(90deg);background:linear-gradient(#fcf9ed,#c3bfb4);pointer-events:none
+}
+#flip.turning .face::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,#160e0026,transparent 55%,#fff6db42);
+  animation:printGlint .57s cubic-bezier(.38,.04,.24,1) both
+}
+#flip.turning:not(.back) .face::after{animation-direction:reverse}
+@keyframes printGlint{0%,100%{opacity:0}50%{opacity:1}}
+#flip .face{transition-property:none}

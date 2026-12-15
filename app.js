@@ -1,6 +1,6 @@
 {
-const BUILD='20261215165645';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='8.2';
+const BUILD='20261215170301';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='8.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -1480,11 +1480,27 @@ sheet.addEventListener('click',e=>{
   const k=e.target.closest('#lInk [data-li]');if(k){lInk=k.dataset.li;for(const b of sheet.querySelectorAll('#lInk [data-li]'))b.setAttribute('aria-pressed',b===k);lMode==='pen'?$('#lpad')?._paint():lWriteUI();return}
   const p=e.target.closest('[data-lp]');if(p){if(p.dataset.lp==='undo')lStrokes.pop();else lStrokes=[];$('#lpad')?._paint();return}
 });
-// Keep the print fixed and switch faces without a 3D layer or delayed reset.
+// Only keep a 3D layer while the print is moving (Safari texture budget).
 function flipTo(){
   const card=$('#flip');if(!card)return;
   card.querySelector('.mailSleeve')?.remove();
-  card.classList.toggle('back');
+  const toBack=card.classList.toggle('back');
+  const print=card.querySelector('.in');
+  if(!motionOK()||!print.animate){card.turn?.cancel();card.turn=null;card.classList.remove('turning');return}
+  if(card.turn){card.turn.reverse();return}
+  card.classList.add('turning');
+  const pose=(angle,lift,depth)=>'perspective(1900px) translateY('+lift+'px) translateZ('+depth+'px) rotateY('+angle+'deg)';
+  const turn=card.turn=print.animate([
+    {transform:pose(0,0,0)},
+    {transform:pose(-90,-5,24)},
+    {transform:pose(-180,0,0)}
+  ],{duration:570,easing:'cubic-bezier(.38,.04,.24,1)',direction:toBack?'normal':'reverse',fill:'both'});
+  turn.onfinish=turn.oncancel=()=>{
+    if(card.turn!==turn)return;
+    card.turn=null;
+    card.classList.remove('turning');
+    turn.cancel();
+  };
 }
 // Use a screen-sized copy to limit Safari memory use.
 const dispCache=new Map();
