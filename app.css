@@ -1746,7 +1746,10 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v8.5 / しし丸の天気と運行情報 */
 #briefing{
   position:fixed;inset:0;z-index:2147483646;overflow:auto;overscroll-behavior:contain;
-  display:flex;padding:calc(env(safe-area-inset-top) + 16px) max(18px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 18px);
+  /* Keep the logo and date below the iOS status bar's fading edge. */
+  --br-safe:env(safe-area-inset-top);
+  container:briefing / size;
+  display:flex;padding:calc(var(--br-safe) + clamp(16px,var(--br-safe),44px)) max(18px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 18px);
   background:radial-gradient(ellipse at 17% 8%,#54483a70,transparent 51%),linear-gradient(#3a3937,#2e2e2d);
   color:#fffbf5;line-height:1.4;font-weight:600;transition:opacity .25s;
 }
@@ -1794,8 +1797,17 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 [data-enter-album]{position:relative;display:block;width:100%;border:0;border-radius:19px;background:linear-gradient(#ffac32,#f29210);color:#291903;padding:16px;margin-top:clamp(16px,3.2dvh,32px);font-weight:700;font-size:18px;letter-spacing:.065em;box-shadow:0 6px 16px #130f0924,inset 0 1px #ffdb8d}
 [data-enter-album]:after{position:absolute;top:calc(50% - 5px);right:24px}
 [data-enter-album]:active,.br-rails a:active{opacity:.76}
+/* Adapt to the space left after both safe areas, including in standalone mode. */
+@container briefing (max-height:735px){
+  .br-host{margin-top:6px}
+  .br-host img{max-width:clamp(84px,100cqh - 585px,118px)}
+  .br-label{margin-top:10px}
+  [data-enter-album]{margin-top:18px}
+}
 @media(max-height:760px){
-  #briefing{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+  #briefing{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
+}
+@container briefing (max-height:670px){
   .br-host{margin:6px 0 0;justify-content:center;gap:15px}
   .br-host img{width:83px}
   .br-host>div{padding:9px 5px}
