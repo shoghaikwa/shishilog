@@ -752,6 +752,7 @@ button,.cheki,.fab,.selbtn{touch-action:manipulation}
 .qrow button[hidden]{display:none}
 .memh{color:#fff}
 .memrow{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}
+.memrow.random{justify-content:center}
 .memrow::-webkit-scrollbar{display:none}
 .memrow .cheki{flex:none;width:118px}
 .sh::before{content:"";justify-self:center;width:44px;height:4px;border-radius:2px;background:rgb(30 30 30/.18)}

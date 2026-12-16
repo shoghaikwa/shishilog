@@ -1,6 +1,6 @@
 {
-const BUILD='20261217001659';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.9';
+const BUILD='20261217002158';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -438,8 +438,9 @@ function memoryHtml(){
   const pool=photos.filter(p=>!p.busy);
   if(!pool.length)return '';
   let mem=previous?pool.filter(p=>p.date===previous):[];
-  const label=mem.length?'1か月前の今日':'ランダムな1枚';
-  if(!mem.length){
+  const random=!mem.length;
+  const label=random?'ランダムな1枚':'1か月前の今日';
+  if(random){
     let pick=memoryPick?.day===day&&pool.find(p=>p.id===memoryPick.id);
     if(!pick){
       const choices=pool.length>1?pool.filter(p=>p.id!==memoryPick?.id):pool;
@@ -451,7 +452,7 @@ function memoryHtml(){
   }
   const cards=mem.slice(0,6).map(p=>chekiHtml({...p,src:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',
     `data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('');
-  return `<h2 class="memh"><button type="button" aria-controls="memories" aria-expanded="${!memoryClosed}">思い出<small>${label}</small></button></h2><div class="memrow" id="memories"${memoryClosed?' hidden':''}>${cards}</div>`;
+  return `<h2 class="memh"><button type="button" aria-controls="memories" aria-expanded="${!memoryClosed}">思い出<small>${label}</small></button></h2><div class="memrow${random?' random':''}" id="memories"${memoryClosed?' hidden':''}>${cards}</div>`;
 }
 $('#main').addEventListener('click',e=>{
   const toggle=e.target.closest('.memh button');
