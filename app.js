@@ -1,6 +1,6 @@
 {
-const BUILD='20261216210314';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.6';
+const BUILD='20261216211539';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -349,14 +349,40 @@ function showBriefing(){
   const interval=setInterval(()=>{if(!document.hidden&&Date.now()-updated>=60000)refresh()},10000);
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',refresh);
-  el('button').onclick=()=>{
+  // Each device sees this announcement once, independently of app version bumps.
+  const noticeKey='shishi-mail-camera-intro';
+  function needsNotice(){
+    try{return !localStorage.getItem(noticeKey)}catch{return false}
+  }
+  function enterAlbum(){
+    panel.classList.add('out');
+    behind.forEach(node=>node.inert=false);
+    setTimeout(()=>panel.remove(),280);
+  }
+  const next=el('[data-enter-album]');
+  if(needsNotice())next.textContent='次へ';
+  next.onclick=()=>{
     clearInterval(interval);
     document.removeEventListener('visibilitychange',resume);
     window.removeEventListener('online',refresh);
     request?.abort();request=null;
-    panel.classList.add('out');
-    behind.forEach(node=>node.inert=false);
-    setTimeout(()=>panel.remove(),280);
+    if(!needsNotice())return enterAlbum();
+    panel.setAttribute('aria-label','しし丸からのお知らせ');
+    panel.innerHTML=`<div class="br-wrap mailIntro">
+      <img src="mascot.webp" alt="カメラを持ったしし丸">
+      <p>しし丸郵便局からのお知らせ</p>
+      <h2>ふたりの「今」を送ろう</h2>
+      <div class="introPaper">
+        <p>これからは、おてがみもお返事も、ししログのカメラで<strong>今撮った写真だけ</strong>を送るよ。</p>
+        <p>左下の「おてがみ」を開いて、<strong>「撮って送る」</strong>をタップ。カメラの使用を求められたら、<span>「許可」</span>を選んでね。</p>
+        <p>何度でも撮り直せるよ。送ったチェキはアルバムには載らないよ。</p>
+      </div>
+      <button type="button" data-enter-album>アルバムを開く</button>
+    </div>`;
+    el('button').onclick=enterAlbum;
+    panel.scrollTop=0;
+    panel.focus({preventScroll:true});
+    try{localStorage.setItem(noticeKey,'1')}catch{}
   };
   refresh();
 }

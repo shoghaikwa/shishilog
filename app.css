@@ -1904,3 +1904,16 @@ button.composeMail{width:100%;border:0;flex:none}
   #mailCam footer{margin-top:5px}
   #mailCam .camFrame{aspect-ratio:4/3;width:min(100%,calc((100dvh - 150px)*4/3))}
 }
+
+/* One-time camera introduction after the forecast */
+.mailIntro{text-align:center}
+.mailIntro>img{display:block;height:clamp(76px,17dvh,148px);margin:0 auto 14px}
+.mailIntro>p{margin:0;color:#ffb44e;font-size:14px;letter-spacing:.06em}
+.mailIntro h2::after{content:none}
+.introPaper span,.introPaper strong{white-space:nowrap}
+.mailIntro h2{display:block;color:#fffbf5;font-weight:700;line-height:1.35;margin:7px 0 20px;font-size:clamp(21px,6vw,26px);letter-spacing:.03em}
+.introPaper{background:#fffbf1;border-radius:22px;color:#3b3229;text-align:left;padding:clamp(16px,5vw,24px);font-size:clamp(14px,4vw,16px);line-height:1.75;line-break:strict}
+.introPaper p{margin:0}
+.introPaper p+p{margin-top:12px}
+.introPaper strong{color:#9d4708;font-weight:800}
+.introPaper p:last-child{padding-top:12px;border-top:1px dashed #d6c7af;font-size:.9em;color:#645b51}
