@@ -1896,3 +1896,13 @@ button.composeMail{width:100%;border:0;flex:none}
 .introPaper p+p{margin-top:12px}
 .introPaper strong{color:#9d4708;font-weight:800}
 .introPaper p:last-child{padding-top:12px;border-top:1px dashed #d6c7af;font-size:.9em;color:#645b51}
+
+/* v10.3 — rainy-day visitor */
+#roomCompanion{padding:0;border:0;background:none;pointer-events:auto;transition:left ease-in-out}
+#roomCompanion[hidden]{display:none}
+#roomCompanion .roomBubble{left:50%;max-width:none;padding-inline:6px;font-size:clamp(9px,2.95cqw,15px)}
+@media(prefers-reduced-motion:no-preference){
+  #roomCompanion img:not([data-pose="bed"]){animation:roombreath 4.2s ease-in-out infinite;transform-origin:bottom}
+  #roomCompanion.walking img:not([data-pose="bed"]){animation:roombob .48s ease-in-out infinite}
+  html.locked #roomCompanion img{animation-play-state:paused}
+}
