@@ -1,6 +1,6 @@
 {
-const BUILD='20261216212610';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.8';
+const BUILD='20261217001659';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2063,15 +2063,6 @@ for(const pose of ['bento','bike','box','carry','eat','idle','letter','pajama','
 }
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=25,roomStarted=false;
-// Neck centre, collar top, width and angle in the original 180-unit pose layout.
-const roomNecks={
-  idle:[90,89,78],wave:[84,84,76,-6],till:[85,85,72,-4],side:[98,82,56,4],
-  run:[98,78,54,8],bike:[93,73,49,5],carry:[99,87,57,4],stack:[73,81,54,-6],
-  box:[90,77,76],letter:[90,79,74],sort:[90,80,74],write:[91,82,72],
-  tea:[90,82,72],eat:[91,81,73],bento:[89,83,74],sweep:[85,82,61,4],
-  sleep:[86,97,69,-12],stretch:[90,83,61],yawn:[91,83,69],
-  phone:[91,91,65],salute:[92,88,69],sack:[117,88,58,7],cart:[67,92,58,5],lantern:[97,93,70],mirror:[86,92,68]
-};
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
 const outfitNumber=()=>1+(Math.floor(jstNow().getTime()/DAY)*13+7)%32;
 function dressBriefingMascot(wrap){
@@ -2104,7 +2095,6 @@ function scheduleAlbumDay(){
 }
 function roomPose(k){
   const wrap=$('#roomPetImg');if(!wrap||!ROOM_POSES[k])return;
-  const [x,y,width,angle=0]=roomNecks[k]||roomNecks.idle;
   wrap.dataset.pose=k;
   const pet=$('#roomPet'),inBed=bedPoses.has(k);
   pet.classList.toggle('inBed',inBed);
@@ -2117,9 +2107,6 @@ function roomPose(k){
     roomX=43;
     pet.style.left=roomX+'%';
   }
-  wrap.classList.toggle('scarf',!inBed&&!!roomNecks[k]);
-  wrap.style.setProperty('--neck-x',x/1.8+'%');wrap.style.setProperty('--neck-y',y/1.8+'%');
-  wrap.style.setProperty('--wrap',width/1.8+'%');wrap.style.setProperty('--tilt',angle+'deg');
   wrap.querySelector('img').src=ROOM_POSES[k]+'.webp';
   if(!['side','run','cart','sack','carry','bike'].includes(k))$('#roomPet').classList.remove('flip');
 }
@@ -2281,7 +2268,6 @@ function roomSky(){
   roomSky.sig=sig;
   const per=h>=19||h<5?'night':h>=16?(roomWx?.isDay===0&&h>=18?'night':'evening'):h<7&&roomWx?.isDay===0?'night':'day';
   r.classList.toggle('night',per==='night');r.classList.toggle('evening',per==='evening');
-  r.classList.toggle('cold',Number.isFinite(roomWx?.temp)&&roomWx.temp<=12);
   const c=roomWx?.code??-1,cover=roomWx?.cover;
   const w=c<0?'':isSnow(c)?'snow':[45,48].includes(c)?'fog':c>=51?'rain':
     c===3||cover>=80?'cloud':c===1||c===2||cover>=25?'pcloud':'clear';
