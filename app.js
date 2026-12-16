@@ -1,6 +1,6 @@
 {
-const BUILD='20261216211539';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='9.7';
+const BUILD='20261216212610';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='9.8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -373,8 +373,8 @@ function showBriefing(){
       <p>しし丸郵便局からのお知らせ</p>
       <h2>ふたりの「今」を送ろう</h2>
       <div class="introPaper">
-        <p>これからは、おてがみもお返事も、ししログのカメラで<strong>今撮った写真だけ</strong>を送るよ。</p>
-        <p>左下の「おてがみ」を開いて、<strong>「撮って送る」</strong>をタップ。カメラの使用を求められたら、<span>「許可」</span>を選んでね。</p>
+        <p>これからは、おてがみもお返事も、スマホの標準カメラで<strong>今撮った写真だけ</strong>を送るよ。</p>
+        <p>左下の「おてがみ」を開いて、<strong>「撮って送る」</strong>をタップ。撮影したら写真を確認して「次へ」を押してね。</p>
         <p>何度でも撮り直せるよ。送ったチェキはアルバムには載らないよ。</p>
       </div>
       <button type="button" data-enter-album>アルバムを開く</button>
@@ -1527,96 +1527,104 @@ let wSide='front';const WS={front:{mode:'text',text:'',ink:'k',strokes:[]},back:
 const stash=()=>{WS[wSide]={mode:lMode,text:lText,ink:lInk,strokes:lStrokes}};
 const unstash=()=>{const t=WS[wSide];lMode=t.mode;lText=t.text;lInk=t.ink;lStrokes=t.strokes};
 const faceOf=k=>k===wSide?{mode:lMode,text:lText,ink:lInk,strokes:lStrokes}:WS[k];
-// Only files produced by the live camera can enter the mail composer.
+// Request one still per tap. The OS owns the camera and never streams video to the page.
 const mailShots=new WeakSet();
 const fromCamera=files=>files?.length&&files.every(file=>mailShots.has(file));
+async function currentShot(file,openedAt){
+  if(!file.size||!/^image\/(jpeg|png|heic|heif|webp)$/i.test(file.type))return false;
+  // capture is a hint. Reject stale files when the browser supplies usable timestamps.
+  const earliest=openedAt-2000;
+  if(file.lastModified&&file.lastModified<earliest)return false;
+  try{
+    const {parse}=await import('./vendor/photo-exif.js');
+    const tags=await parse(file,{gps:false,reviveValues:false,translateValues:false});
+    const stamp=tags?.DateTimeOriginal||tags?.CreateDate;
+    const m=stamp?.match(/^(\d{4}):(\d\d):(\d\d) (\d\d:\d\d:\d\d)/);
+    if(m&&m[1]!=='0000'){
+      const time=Date.parse(m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]);
+      if(time<earliest||time>Date.now()+2000)return false;
+    }
+  }catch{} // Some camera apps return JPEGs without EXIF.
+  return true;
+}
 function openMailCamera(original=null){
   if($('#mailCam'))return;
+  const input=document.createElement('input');
+  input.type='file';input.accept='image/*';input.setAttribute('capture','environment');input.hidden=true;
+  // Mobile Safari can honor the attribute without exposing an input.capture property.
+  const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!mobile){
+    mailNotice('標準カメラが使えるスマートフォンから開いてください');return;
+  }
   const cam=document.createElement('dialog');
   cam.id='mailCam';
-  cam.setAttribute('aria-label','チェキのカメラ');
+  cam.setAttribute('aria-label','撮った写真の確認');
   cam.innerHTML=`<header><button data-cancel-camera aria-label="閉じる">×</button>
-    <b>${original?'お返事のチェキ':'チェキを撮る'}</b><span></span></header>
-    <div class="camFrame"><video muted autoplay playsinline></video><img hidden alt="撮った写真">
-    <p role="status"></p></div>
-    <footer class="camLive"><span></span><button class="snap" aria-label="撮影" disabled></button>
-    <button class="switchLens" aria-label="カメラを切り替える">${mailIcon('M21 11a9 9 0 0 0-16-5L3 9m0-6v6h6M3 13a9 9 0 0 0 16 5l2-3m0 6v-6h-6')}</button></footer>
+    <b>${original?'お返事のチェキ':'チェキを確認'}</b><span></span></header>
+    <div class="camFrame"><img hidden alt="撮った写真"><p role="status"></p></div>
     <footer class="camReview" hidden><button class="again">撮り直す</button>
     ${original?'':'<button class="more">もう1枚</button>'}<button class="useShot">次へ</button></footer>
-    <footer class="camError" hidden><button class="retry">もう一度試す</button></footer>`;
-  document.body.append(cam);
-  const el=s=>cam.querySelector(s),video=el('video'),still=el('img'),status=el('p'),snap=el('.snap');
-  const files=[];
-  let lens='environment',generation=0,preview,stream;
-  function stop(){
-    generation++;
-    stream?.getTracks().forEach(track=>track.stop());
-    stream=null;video.srcObject=null;
-    if(preview)URL.revokeObjectURL(preview);
-    preview=null;still.removeAttribute('src');
-  }
+    <footer class="camError"><button class="retry">カメラを開く</button></footer>`;
+  cam.append(input);document.body.append(cam);
+  const el=s=>cam.querySelector(s),still=el('img'),status=el('p'),files=[];
+  let preview,openedAt,replace=false;
   function close(){
-    stop();cam.close();cam.remove();
-    document.removeEventListener('visibilitychange',pause);
+    if(preview)URL.revokeObjectURL(preview);
+    cam.close();cam.remove();
     window.removeEventListener('pagehide',close);
     dlg.removeEventListener('close',close);
   }
-  function pause(){if(document.hidden&&still.hidden)close()}
-  function fail(err){
-    stop();el('.camLive').hidden=true;el('.camError').hidden=false;
-    status.textContent=err?.name==='NotAllowedError'?'カメラの使用を許可してください。拒否した場合は、サイトの設定から変更できます。':'カメラを起動できませんでした。他のアプリを閉じて、もう一度お試しください。';
+  function capture(retake=false){
+    replace=retake;
+    input.value='';openedAt=Date.now();
+    if(!files.length)status.textContent='標準カメラで写真を撮ってね';
+    input.click();
   }
-  async function start(){
-    stop();
-    const id=generation;
-    el('.camLive').hidden=false;el('.camReview').hidden=el('.camError').hidden=still.hidden=true;
-    video.hidden=false;snap.disabled=true;status.textContent='カメラを準備中…';
-    try{
-      const source=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:lens},width:{ideal:1920},height:{ideal:1440}}});
-      if(id!==generation){source.getTracks().forEach(t=>t.stop());return}
-      stream=source;
-      const track=source.getVideoTracks()[0];
-      track.onended=()=>{if(id===generation)fail()};
-      video.srcObject=source;
-      await video.play();
-      if(id!==generation)return;
-      status.textContent='';snap.disabled=false;
-    }catch(err){if(id===generation)fail(err)}
+  function review(message=''){
+    status.textContent=message;
+    still.hidden=!files.length;
+    el('.camReview').hidden=!files.length;
+    el('.camError').hidden=!!files.length;
+    el('.useShot').textContent=files.length>1?files.length+'枚で次へ':'次へ';
   }
-  snap.onclick=async()=>{
-    if(!stream||snap.disabled||!video.videoWidth)return;
-    snap.disabled=true;
-    const id=generation;
+  input.oncancel=()=>{if(!files.length)close();else review()};
+  input.onchange=async()=>{
+    const file=input.files[0];
+    if(!file){if(!files.length)close();return}
+    el('.camReview').hidden=el('.camError').hidden=true;
+    status.textContent='写真を準備中…';
     try{
-      const w=video.videoWidth,h=video.videoHeight,ratio=video.clientWidth/video.clientHeight;
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.round(Math.min(w,h*ratio));canvas.height=Math.round(Math.min(h,w/ratio));
-      canvas.getContext('2d').drawImage(video,(canvas.width-w)/2,(canvas.height-h)/2);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));
-      if(id!==generation)return;
-      if(!blob)throw Error();
-      stop();
-      const file=new File([blob],'cheki.jpg',{type:blob.type});
-      mailShots.add(file);files.push(file);
-      preview=URL.createObjectURL(file);still.src=preview;
-      video.hidden=el('.camLive').hidden=true;still.hidden=el('.camReview').hidden=false;
-      el('.useShot').textContent=files.length>1?files.length+'枚で次へ':'次へ';
-    }catch(err){fail(err)}
+      if(!await currentShot(file,openedAt)){
+        review('今撮った写真を使ってね。もう一度撮影してください。');return;
+      }
+      // Reuse the resized JPEG for preview and upload. Keep location metadata off the letter.
+      const images=preparePhoto(file).images;
+      const [jpeg]=await images;
+      if(!cam.open)return;
+      const shot=new File([jpeg],'cheki.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+      preparations.set(shot,{images,headers:Promise.resolve([null,null])});
+      mailShots.add(shot);
+      if(replace)files.pop();
+      files.push(shot);
+      if(preview)URL.revokeObjectURL(preview);
+      preview=URL.createObjectURL(shot);still.src=preview;
+      review();
+    }catch{review('写真を読み込めませんでした。もう一度撮影してください。')}
+    finally{input.value=''}
   };
-  el('.switchLens').onclick=()=>{lens=lens==='environment'?'user':'environment';start()};
-  el('.again').onclick=()=>{files.pop();start()};
-  if(!original)el('.more').onclick=start;
-  el('.retry').onclick=start;
+  el('.again').onclick=()=>capture(true);
+  if(!original)el('.more').onclick=()=>capture();
+  el('.retry').onclick=()=>capture();
   el('.useShot').onclick=()=>{
     close();clearUp();replyTo=original;upList=files;
     upUrls=files.slice(0,9).map(f=>URL.createObjectURL(f));showSend(files);
   };
   el('[data-cancel-camera]').onclick=close;
   cam.oncancel=e=>{e.preventDefault();close()};
-  document.addEventListener('visibilitychange',pause);
   window.addEventListener('pagehide',close);
   dlg.addEventListener('close',close);
-  cam.showModal();start();
+  cam.showModal();capture();
 }
 function showSend(files){
   if(!fromCamera(files))return;
