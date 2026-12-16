@@ -1528,9 +1528,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #roomShelf .keepsake{position:absolute;background:url(bg/post-keepsakes.webp) 0 0/300% 300% no-repeat;aspect-ratio:1;filter:drop-shadow(.2cqw .6cqw .45cqw #5626135e)}
 #roomShelf .seasonal{width:59%;bottom:7%;left:-2%}
 #roomShelf .plant{width:52%;bottom:6%;right:-2%}
-#roomShelf .parcels{width:61%;top:132%;left:124%}
-#roomShelf .drawers{position:absolute;left:121%;top:210%;width:67%;height:21%;background:linear-gradient(90deg,#80411e,#b7763c 6% 48%,#803c1a 49% 51%,#b7763c 52% 93%,#853b18);border:.4cqw solid #854320;border-radius:.5cqw;box-shadow:0 .55cqw 0 #603115,0 .8cqw 1cqw #33120577}
-#roomShelf .drawers:before{content:'';position:absolute;left:20%;top:24%;width:.9cqw;height:.9cqw;border-radius:50%;background:#ffca73;box-shadow:6.1cqw 0 #ffca73}
 #roomShelf .bells{width:43%;left:28%;top:92%;z-index:1}
 #roomShelf.party:before{background:linear-gradient(#fff2b9,#f4ad32,#ba6019);box-shadow:0 0 3cqw #fff092}
 #roomShelf .bunting{position:absolute;top:-38%;left:-53%;width:206%;height:32%;background:repeating-linear-gradient(90deg,#cc4937 0 10%,#ffe6aa 10% 20%,#416658 20% 30%);clip-path:polygon(0 0,100% 0,95% 100%,90% 0,85% 100%,80% 0,75% 100%,70% 0,65% 100%,60% 0,55% 100%,50% 0,45% 100%,40% 0,35% 100%,30% 0,25% 100%,20% 0,15% 100%,10% 0,5% 100%)}
@@ -1842,9 +1839,7 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 .br-mascot{position:relative;aspect-ratio:1}
 .br-mascot img{display:block;width:100%}
 /* Keep the wooden feet planted on the rug, including between sleep poses. */
-#roomPet.inBed{width:33%;margin-left:-16.5%;bottom:5%}
-#roomPet.inBed #roomPetImg{animation:none;aspect-ratio:488/350}
-#roomPet.inBed::before{left:0;width:100%;bottom:-4%}
+#roomPet.inBed #roomPetImg{animation:none}
 
 /* Dim the room behind the bed, leaving the window and mail indicator visible. */
 #room #roomWall{z-index:1}

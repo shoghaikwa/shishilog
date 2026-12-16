@@ -1,6 +1,6 @@
 {
-const BUILD='20261217082710';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.1';
+const BUILD='20261217084155';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2056,8 +2056,8 @@ function tryFocus(){if(!focusId)return;const el=$('#main').querySelector(`.cheki
 render=(r=>function(...a){const x=r.apply(this,a);tryFocus();return x})(render);
 /* ---------- Shishimaru's room: he lives on the top page, and notices the moment a photo arrives ---------- */
 const bedPoses=new Set(['book','pajama','quilt','moon','pillow','sleep']);
-const ROOM_POSES={run:'stickers/pm-run',wave:'stickers/pm-wave'};
-for(const pose of ['bento','bike','box','carry','eat','idle','letter','pajama','phone','sack','salute','mirror',
+const ROOM_POSES={};
+for(const pose of ['run','wave','bento','bike','box','carry','eat','idle','letter','pajama','phone','sack','salute','mirror',
   'sleep','sort','stack','stretch','sweep','tea','till','side','write','yawn','water','toast',
   'alarm','brush','stamp','cart','map','ribbon','post','lantern','book','quilt','moon','pillow']){
   ROOM_POSES[pose]='room-poses/'+(bedPoses.has(pose)?'bed-':'')+pose;
@@ -2124,7 +2124,7 @@ function roomPose(k){
     clearTimeout(roomGo.t);
     pet.classList.remove('walking');
     pet.style.transitionDuration='0s';
-    roomX=47;
+    roomX=44;
     pet.style.left=roomX+'%';
   }
   wrap.querySelector('img').src=ROOM_POSES[k]+'.webp';
@@ -2346,7 +2346,6 @@ function roomDecor(){
   shelf.classList.toggle('party',special);
   shelf.classList.toggle('carved',n>=25);
   shelf.innerHTML=prop('seasonal',season)+prop('plant',n>=40?2:n>=10?1:0)
-    +(mail?prop('parcels',7):'')+(mail>=5?'<span class="drawers"></span>':'')
     +(special?prop('bells',8)+'<span class="bunting"></span>':'');
   const count=roomMilestones.filter(limit=>n>=limit).length;
   const bulbs=[[32,5],[38.5,7],[44.5,5],[50,2],[56,6],[62,7],[68,4],[28.5,4],[71,3],[87,14],[96,44]];
