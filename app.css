@@ -846,6 +846,8 @@ header{flex-wrap:nowrap}
 header>*{flex:none}
 h1{min-width:0}
 header .logo{height:auto;width:min(168px,37vw)}
+.topbar header h1{flex-shrink:1}
+.topbar header .logo{max-width:100%}
 .hmascot{height:32px}
 .topbar.stuck header .logo{height:auto;width:min(140px,32vw)}
 .login .logo{width:auto}
@@ -1486,9 +1488,12 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .roomWall[data-groups="3"] i{animation-name:postTrio}
 @keyframes postPair{0%,47%{opacity:1}50%,100%{opacity:0}}
 @keyframes postTrio{0%,31%{opacity:1}33.33%,100%{opacity:0}}
-#roomPet{left:25%;bottom:4%;width:27%;margin-left:-13.5%}
-#roomPet::before{content:'';position:absolute;bottom:2%;left:8%;width:84%;height:12%;background:radial-gradient(ellipse,#32190ac4,transparent 70%)}
-#roomPetImg{position:relative;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 2px #331a1140)}
+#roomCompanion{position:absolute;z-index:3;left:3%;bottom:4%;width:27%;pointer-events:none}
+#roomCompanion img{display:block;position:relative;width:100%;aspect-ratio:1}
+#roomCompanion,#roomPetImg{filter:drop-shadow(0 3px 2px #331a1140)}
+#roomPet{left:44%;bottom:4%;width:27%;margin-left:-13.5%}
+#roomCompanion::before,#roomPet::before{content:'';position:absolute;bottom:2%;left:8%;width:84%;height:12%;background:radial-gradient(ellipse,#32190ac4,transparent 70%)}
+#roomPetImg{position:relative;aspect-ratio:1;object-fit:contain}
 #room .roomBubble{font-size:clamp(10px,3.05cqw,15px);padding:5px 9px;background:#fffbef;pointer-events:none;box-shadow:0 2px 5px #44201340}
 #room .roomBubble::after{border-top-color:#fffbef}
 #room .roomHearts{pointer-events:none;position:absolute;inset:0;z-index:4}
@@ -1837,7 +1842,7 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 .br-mascot{position:relative;aspect-ratio:1}
 .br-mascot img{display:block;width:100%}
 /* Keep the wooden feet planted on the rug, including between sleep poses. */
-#roomPet.inBed{width:38%;margin-left:-19%;bottom:5%}
+#roomPet.inBed{width:33%;margin-left:-16.5%;bottom:5%}
 #roomPet.inBed #roomPetImg{animation:none;aspect-ratio:488/350}
 #roomPet.inBed::before{left:0;width:100%;bottom:-4%}
 
@@ -1850,11 +1855,11 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 }
 #room.sleeping::before{opacity:.45}
 #room.night.sleeping::before{opacity:1}
-#roomPetImg img{transition:filter 1.2s ease-in-out}
-#room.sleeping #roomPetImg img{filter:brightness(.88)}
-#room.night.sleeping #roomPetImg img{filter:brightness(.72) saturate(.86)}
+:is(#roomCompanion,#roomPetImg) img{transition:filter 1.2s ease-in-out}
+#room.sleeping :is(#roomCompanion,#roomPetImg) img{filter:brightness(.88)}
+#room.night.sleeping :is(#roomCompanion,#roomPetImg) img{filter:brightness(.72) saturate(.86)}
 @media(prefers-reduced-motion:reduce){
-  #room::before,#roomPetImg img{transition:none}
+  #room::before,:is(#roomCompanion,#roomPetImg) img{transition:none}
 }
 
 /* Native camera photo review for letters */
