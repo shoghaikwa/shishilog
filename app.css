@@ -1906,3 +1906,46 @@ button.composeMail{width:100%;border:0;flex:none}
   #roomCompanion.walking img:not([data-pose="bed"]){animation:roombob .48s ease-in-out infinite}
   html.locked #roomCompanion img{animation-play-state:paused}
 }
+
+/* v10.8 — dollhouse. Floor contact is the origin for perspective scaling. */
+#room :is(.homeClock,.homeDesk,.homeTea,.homeMusic,.homeFly){
+  position:absolute;pointer-events:none;background-size:contain;background-repeat:no-repeat;
+  filter:drop-shadow(0 .45cqw .38cqw #31130477)
+}
+#room .homeClock{width:7%;aspect-ratio:1;left:46.5%;top:8%;background-image:url(bg/home/clock.webp);z-index:1}
+.homeClock::before,.homeClock::after{content:'';position:absolute;left:48%;bottom:50%;width:5%;height:22%;border-radius:40%;background:#45220f;transform-origin:50% 100%;rotate:var(--hour)}
+.homeClock::after{height:33%;width:4%;rotate:var(--minute)}
+#roomShelf{top:20%;height:34%}
+#roomShelf .seasonal{width:50%;left:0}
+#roomShelf .plant{width:44%;right:0}
+#room :is(.homeDesk,.homeTea,.homeMusic){background-position:center bottom;transition:opacity .7s}
+#room .homeDesk{width:17%;aspect-ratio:1.13;bottom:5%;right:11.5%;background-image:url(bg/home/desk.webp);z-index:4}
+#room .homeTea{width:14%;aspect-ratio:1.1;left:4%;bottom:5%;background-image:url(bg/home/tea.webp);z-index:4}
+#room .homeMusic{width:9%;aspect-ratio:.8;bottom:18%;left:24%;background-image:url(bg/home/music.webp);z-index:1;opacity:0}
+#room.playing .homeMusic{opacity:1}
+#room.bedtime :is(.homeTea,.homeDesk),#room.sleeping .homeTea{opacity:0}
+#room:is(.night,.evening) :is(.homeTea,.homeDesk,.homeMusic){filter:brightness(.82) drop-shadow(0 .4cqw .6cqw #2d100b88)}
+#room :is(#roomCompanion,#roomPet){transform-origin:50% 96%;transition-property:left,bottom,scale;transition-timing-function:linear}
+#room [data-action].walking{will-change:left}
+#room #roomPet[data-action].walking #roomPetImg,#room #roomCompanion[data-action].walking img{animation:footfall .333s ease-in-out infinite}
+#room [data-action] .roomBubble{max-width:40cqw}
+#room img.homeFly{z-index:5;width:7%;height:22%;object-fit:cover;padding:.45cqw .45cqw 1.3cqw;background:white}
+#room i.homeFly{z-index:5;width:6%;height:9%;background:linear-gradient(150deg,transparent 46%,#af8256 47%,#fff0cb 50%),#fff6da;border-radius:.3cqw}
+#room i.homeFly::after{content:'';position:absolute;top:40%;left:40%;width:20%;aspect-ratio:1;border-radius:50%;background:#b22618}
+@keyframes footfall{50%{transform:translateY(-2.4%) rotate(1deg)}}
+@keyframes teaVapour{0%{opacity:0}25%{opacity:.9}to{opacity:0;transform:translate(1.2cqw,-5cqw) scale(1.5)}}
+@keyframes musicDrift{0%{opacity:0}22%{opacity:1}to{opacity:0;transform:translate(-3cqw,-9cqw) rotate(-25deg)}}
+@keyframes leanIn{0%,70%,100%{transform:none}82%{transform:translateY(2%) rotate(4deg)}}
+@keyframes giggle{0%,55%,100%{transform:none}65%,85%{transform:translateY(-4%) rotate(-3deg)}75%,95%{transform:rotate(2deg)}}
+@keyframes glimmer{0%,100%{opacity:.2}50%{opacity:.65}}
+@media(prefers-reduced-motion:no-preference){
+ #room.brewing .homeTea::before,#room.brewing .homeTea::after{content:'';position:absolute;bottom:86%;left:25%;width:1.5cqw;height:3cqw;border-left:.38cqw solid #fff8e9;filter:blur(.23cqw);border-radius:50%;animation:teaVapour 2.3s infinite}
+ #room.brewing .homeTea::after{left:50%;animation-delay:-1.2s}
+ #room.playing .homeMusic::before,#room.playing .homeMusic::after{content:'♪';position:absolute;left:12%;bottom:80%;color:#fff1a6;font-size:3cqw;text-shadow:0 1px 2px #532;animation:musicDrift 2.7s infinite}
+ #room.playing .homeMusic::after{content:'♫';left:50%;animation-delay:-1.35s}
+ #room #roomCompanion:is([data-action=cheer],[data-action=happy],[data-action=laugh]) img{animation:giggle 2.1s infinite}
+ #room #roomPet:is([data-action=stamp],[data-action=write],[data-action=water],[data-action=sweep]) #roomPetImg,
+ #room #roomCompanion:is([data-action=golf],[data-action=nod],[data-action=thanks]) img{animation:leanIn 2.4s infinite;transform-origin:bottom}
+ #roomPet[data-action=lantern]::after{content:'';position:absolute;inset:36% -10% 0 36%;background:radial-gradient(#ffd678a8,transparent 65%);animation:glimmer 2s infinite;pointer-events:none}
+}
+@media(prefers-reduced-motion:reduce){#room :is(.homeDesk,.homeTea,.homeMusic){transition:none}}
