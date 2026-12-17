@@ -1,6 +1,6 @@
 {
-const BUILD='20261217201743';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.8';
+const BUILD='20261217202153';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2425,28 +2425,24 @@ function windowPeek(now){
   if(peekVisit?.epoch!==epoch||t<1.5){
     const slot=epoch/2,day=Math.floor((epoch+54)/144);
     const row=visitor===visitors.rain?0:visitor===visitors.clear?1:(slot+day)%2;
-    const pose=((visitor?slot:Math.floor(slot/2))+day)%4;
-    peekVisit={epoch,row,pose};
+    peekVisit={epoch,row,x:slot%2?112:184};
   }
   // If the guest comes inside during a weather update, end this visit.
-  const {row,pose}=peekVisit;
+  const {row,x}=peekVisit;
   if(visitor===(row?visitors.rain:visitors.clear))peekVisit.ended=true;
   if(peekVisit.ended){canvas.hidden=true;return}
+  const edge=Math.min(1,t/1.6,(peekDuration-t)/1.6);
+  const rise=motionOK()?edge*edge*(3-2*edge):1;
+  if(!canvas.hidden&&peekVisit.rise===rise)return;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
-  const w=canvas.width,h=canvas.height;
+  const w=canvas.width,h=canvas.height,size=176;
   ctx.clearRect(0,0,w,h);
   ctx.save();clipGlass(ctx,w,h);
-  const moving=motionOK(),edge=Math.min(1,t/1.6,(peekDuration-t)/1.6);
-  const rise=moving?edge*edge*(3-2*edge):1;
-  const sway=moving?Math.sin(t*1.25+pose):0;
-  const x=(pose%2?112:184)+[0,5,0,-4][pose]+sway*4;
-  const size=176; // Keep the distant visitor smaller and below the middle window bar.
-  const y=h-138+(1-rise)*h+Math.abs(sway)*3;
-  ctx.translate(x,y+size/2);
-  ctx.rotate(sway*[.03,.06,.025,.05][pose]);
+  // Only the first column looks straight ahead. Keep the mouth behind the sill.
   ctx.globalAlpha=.96;
-  ctx.drawImage(peekSheet,pose*256,row*256,256,256,-size/2,-size/2,size,size);
+  ctx.drawImage(peekSheet,0,row*256,256,256,x-size/2,h-92*rise,size,size);
+  peekVisit.rise=rise;
   ctx.restore();
   canvas.hidden=false;
 }
@@ -3104,7 +3100,7 @@ function roomStart(){
   const loop=()=>{
     clearTimeout(timer);
     if(document.hidden){home.current=[];return}
-    const peekMotion=!r.querySelector('.winPeek').hidden&&motionOK();
+    const peekMotion=!r.querySelector('.winPeek').hidden&&peekVisit?.rise<1&&motionOK();
     timer=setTimeout(loop,!home.visible||dlg.open?1000:peekMotion?50:home.walking?80:300);
     if(home.visible){
       if(!home.lastWall||Math.abs(Date.now()-home.lastWall)>5000){
