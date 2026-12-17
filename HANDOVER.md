@@ -84,6 +84,14 @@
 create extension if not exists http with schema extensions; create or replace function public.shishi_rail(line text) returns text language sql security definer set search_path='' as $$ select content from extensions.http_get(case line when 'T' then 'https://www.tokyometro.jp/library/common/operation/status.json' when 'SI' then 'https://www.seiburailway.jp/api/v1/travelinfo/raw/IDS2Web.xml' end) where status=200 $$; revoke all on function public.shishi_rail(text) from public,anon; grant execute on function public.shishi_rail(text) to authenticated;
 ```
 
+### 通勤区間（v11.1）
+- 三鷹〜中野（JR中央・総武各駅停車）と中野〜大手町（東西線）を合わせて表示。石神井公園〜池袋は西武池袋線。路線の公式発表に記載された区間を照合し、不明な場合は断定しない。列車ごとの遅れは対象外。JRは原則30分以上の遅れが対象。
+- JR公式を追加する場合のみ、下記をSQL Editorで一度実行。既存のshishi_railには変更なし。設定前や取得失敗時はJR未確認とする。
+
+```sql
+create or replace function public.shishi_jr() returns text language sql security definer set search_path='' as $$ select content from extensions.http_get('https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=chuo_sobuline_local') where status=200 $$; revoke all on function public.shishi_jr() from public,anon; grant execute on function public.shishi_jr() to authenticated;
+```
+
 ## 思い出と地図（v8.7）
 - 同じ写真が月別一覧と「思い出」に重複する。表示枠は `cardKey` で区別し、全選択・スワイプ用の写真IDは月別一覧から取る。暦日・検索条件も描画の判定に含む。
 - `readPhotoInfo` は画像の縮小前にEXIFを読み、撮影日と緯度経度を取得。新規分の座標は小数第3位で丸め、既存の photos.geo を使用する。iPhoneからアプリにGPSが渡されない場合、現在地で補わない。

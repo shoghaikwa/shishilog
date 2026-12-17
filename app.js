@@ -1,6 +1,6 @@
 {
-const BUILD='20261217151309';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.0';
+const BUILD='20261217152345';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -187,7 +187,8 @@ const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
 const forecastURL='https://api.open-meteo.com/v1/forecast?latitude=35.652,35.743&longitude=139.544,139.601&current=weather_code,temperature_2m,is_day,precipitation&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability,weather_code,is_day,precipitation&timezone=Asia%2FTokyo&forecast_days=2';
 const railLinks=[
   ['T','東西線','東京メトロ','https://www.tokyometro.jp/unkou/history/touzai.html'],
-  ['SI','西武池袋線','西武鉄道','https://www.seiburailway.jp/railway/railwayinfo/']
+  ['SI','西武池袋線','西武鉄道','https://www.seiburailway.jp/railway/railwayinfo/'],
+  ['JB','中央・総武各駅停車','JR東日本','https://traininfo.jreast.co.jp/train_info/line.aspx?gid=1&lineid=chuo_sobuline_local']
 ];
 const jstNow=()=>new Date(Date.now()+9*3600e3);
 function briefIcon(code,day){
@@ -222,7 +223,7 @@ function stationForecast(data,now){
   const hours=[1,2,3].map(slot);
   const start=hour>=21?hour:Math.max(17,hour),end=hour>=21?hour+3:21;
   const commute=Array.from({length:end-start},(_,k)=>slot(start-hour+k+1));
-  const label=hour>=21?'この先3時間':hour>=17?'帰り・今〜21時':'帰り・17〜21時';
+  const label=hour>=21?'この先3時間':hour>=17?'帰りの傘　今〜21時':'帰りの傘　17〜21時';
   const peak=commute.every(x=>x.prob!==null)?Math.max(...commute.map(x=>x.prob)):null;
   const peaks=peak===null?[]:commute.filter(x=>x.prob===peak);
   const peakHour=peaks.length===1&&commute.length>1?peaks[0].hour:null;
@@ -243,39 +244,98 @@ function weatherPanel(name,w,pending){
   const amount=w.mm===null||w.minutes!==15?'':(w.mm>0&&w.mm<0.1?'＜0.1':w.mm.toFixed(1))+' mm';
   const when=w.peakHour===null?'降水確率':((w.peakHour+23)%24)+'〜'+w.peakHour+'時';
   const chance=w.peak===null?'降水確率 —':when+' 最大'+w.peak+'%';
-  const advice=['傘の出番は少なめ','折りたたみ傘を','傘を持っていこう'][w.risk]||'予報を確認できず';
+  const advice=['出番は少なめ','折りたたみ傘','傘を忘れずに'][w.risk]||'予報を確認できず';
   const umbrella='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 2v2M2 13a10 9 0 0 1 20 0q-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0ZM12 13v6a2.5 2.5 0 0 1-5 0"/></svg>';
   return `<div class="br-city">${city}<span aria-label="今日の最高と最低">↑${deg(w.high)} ↓${deg(w.low)}</span></div>
     <div class="br-now">${briefIcon(w.code,w.day)}<b>${w.temp}°</b></div>
-    <div class="br-rain">今は${state}${amount?`<span>${amount}</span>`:''}</div>
+    <div class="br-rain">${state}${amount?`<span>${amount}</span>`:''}</div>
     <div class="br-hours">${w.hours.map(x=>`<div>${x.hour}時${x.code===null?'<i>–</i>':briefIcon(x.code,x.day)}<b>${x.prob===null?'–':x.prob+'%'}</b></div>`).join('')}</div>
-    <div class="br-trip" data-risk="${w.risk}"><div>${w.label}</div><b>${umbrella}${advice}</b><div>${chance}</div></div>`;
+    <div class="br-trip" data-risk="${w.risk}"><b>${umbrella}${advice}</b><div>${chance}</div></div>`;
 }
-// Keep the operators' reports private. Only display a locally derived status and link.
+// Only derive a local summary. A line-wide alert need not affect the commute.
+const commutes=[
+  ['三鷹','大手町',['JB','T']],
+  ['石神井公園','池袋',['SI']]
+];
+const tracks={
+  JB:'三鷹 吉祥寺 西荻窪 荻窪 阿佐ケ谷 高円寺 中野 東中野 大久保 新宿 代々木 千駄ケ谷 信濃町 四ツ谷 市ケ谷 飯田橋 水道橋 御茶ノ水 秋葉原 浅草橋 両国 錦糸町 亀戸 平井 新小岩 小岩 市川 本八幡 下総中山 西船橋 船橋 東船橋 津田沼 幕張本郷 幕張 新検見川 稲毛 西千葉 千葉',
+  T:'中野 落合 高田馬場 早稲田 神楽坂 飯田橋 九段下 竹橋 大手町 日本橋 茅場町 門前仲町 木場 東陽町 南砂町 西葛西 葛西 浦安 南行徳 行徳 妙典 原木中山 西船橋',
+  SI:'池袋 椎名町 東長崎 江古田 桜台 練馬 中村橋 富士見台 練馬高野台 石神井公園 大泉学園 保谷 ひばりヶ丘 東久留米 清瀬 秋津 所沢 西所沢 小手指 狭山ヶ丘 武蔵藤沢 稲荷山公園 入間市 仏子 元加治 飯能 東飯能 高麗 武蔵横手 東吾野 吾野'
+};
+const railNormal={level:0,label:'平常運転'};
+function railImpact(line,status,body){
+  const text=(status+' '+body).normalize('NFKC').replace(/\s|駅/g,'').replace(/ヶ|が(?=谷)/g,'ケ');
+  const through=/(直通|乗り入れ|乗入れ)/.test(text);
+  const direct=through&&/直通(?:運転)?(?:を|は|の)?(?:中止|取りやめ|取止|取り止め|見合)/.test(text);
+  const jrThrough=line==='JB'?/東西線/:/三鷹|中央[・総]|総武/;
+  if(direct&&line!=='SI'&&jrThrough.test(text)&&!(/東葉/.test(text)&&!/ともに|双方|両線/.test(text)))return {level:3,label:'直通中止'};
+  const action=/見合|運転中止|不通/.test(status)?'運転見合わせ':/運休/.test(status)?'運休あり':
+    /遅れ|遅延|乱れ/.test(status)?'遅延あり':/再開/.test(status)?'運転再開':'運行情報あり';
+  const stations=tracks[line].replaceAll('ヶ','ケ').split(' ');
+  const end=stations.indexOf({JB:'中野',T:'大手町',SI:'石神井公園'}[line]);
+  const names=stations.slice().sort((a,b)=>b.length-a.length).join('|');
+  const ranges=new RegExp('('+names+')(?:から|[〜~ー―−–—-])+('+names+')','g');
+  let outside=false;
+  // Don't treat the site of an incident as the section with disrupted service.
+  for(const match of text.matchAll(ranges)){
+    const tail=text.slice(match.index+match[0].length);
+    if(/^(?:間)?(?:で|において|付近|の)?(?:発生|起き|人身|車両|信号|踏切|安全|架線|線路|異音|ポイント|お客)/.test(tail))continue;
+    const a=stations.indexOf(match[1]),b=stations.indexOf(match[2]);
+    if(a===b)continue;
+    if(Math.min(a,b)<end&&Math.max(a,b)>0)return {level:3,label:action};
+    outside=true;
+  }
+  if(/全線|全区間/.test(text)&&!through)return {level:3,label:action};
+  if(outside&&!through&&!/遅れ|遅延|乱れ|一部列車/.test(text))return {level:1,label:'区間外の情報'};
+  return {level:2,label:direct?'直通に注意':'影響の可能性',detail:action};
+}
 function railStatus(line,raw){
   if(!raw)return null;
-  let status;
   if(line==='T'){
     const t=JSON.parse(raw)?.jp?.lines?.find(x=>x.line_name==='東西線');
     if(!t)return null;
-    if(t.status===0&&t.status_icon==='heijou'&&t.status_info==='平常運転')return '平常運転';
-    status=t.status_info;
-  }else{
-    const xml=new DOMParser().parseFromString(raw.trim(),'application/xml');
-    const dif=xml.querySelector('IDS2Web > info > dif'),note=xml.querySelector('info > txt');
-    if(!dif||!note||xml.querySelector('parsererror'))return null;
-    const reports=[...dif.querySelectorAll('lif')];
-    if(!reports.length&&dif.getAttribute('all')==='0'&&!dif.children.length&&!note.textContent.trim()&&xml.querySelector('chk')?.textContent==='0')return '平常運転';
-    status=reports.filter(r=>/池袋線|西武線全線/.test(r.querySelector('lin nm')?.textContent))
-      .map(r=>r.querySelector('sts nm')?.textContent).filter(Boolean).join(' ');
+    if(t.status===0&&t.status_icon==='heijou'&&t.status_info==='平常運転')return railNormal;
+    return t.status_info?railImpact(line,t.status_info,[t.section,t.contents].join(' ')):null;
   }
-  if(!status)return null;
-  if(/見合|運転中止|不通/.test(status))return '運転見合わせ';
-  if(/運休/.test(status))return '運休あり';
-  if(/遅れ|遅延|ダイヤ乱れ/.test(status))return '遅延あり';
-  if(/再開見込/.test(status))return '再開見込み';
-  if(/再開/.test(status))return '運転再開';
-  return '運行情報あり';
+  if(line==='JB'){
+    if(!raw.includes('中央・総武各駅停車'))return null;
+    const section=raw.match(/<section[^>]*id="susp_service_info"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    if(!section)return null;
+    const doc=new DOMParser().parseFromString(section,'text/html');
+    const rows=[...doc.querySelectorAll('.traininfo-line-info__item')];
+    const reports=rows.map(row=>{
+      const tag=row.querySelector('.traininfo-line-info__status');
+      if(!tag)return null;
+      const status=tag.textContent.trim();
+      if(tag.classList.contains('normal')&&status==='平常運転')return railNormal;
+      return railImpact(line,status,row.textContent);
+    });
+    const worst=reports.filter(Boolean).sort((a,b)=>b.level-a.level)[0];
+    if(!worst||(!worst.level&&reports.some(r=>!r)))return null;
+    return worst;
+  }
+  const xml=new DOMParser().parseFromString(raw.trim(),'application/xml');
+  const dif=xml.querySelector('IDS2Web > info > dif'),note=xml.querySelector('info > txt');
+  if(!dif||!note||xml.querySelector('parsererror'))return null;
+  const reports=[...dif.querySelectorAll('lif')],body=note.textContent.trim();
+  if(!reports.length&&dif.getAttribute('all')==='0'&&!dif.children.length&&!body&&xml.querySelector('chk')?.textContent==='0')return railNormal;
+  const status=reports.filter(r=>/池袋線|西武線全線/.test(r.querySelector('lin nm')?.textContent))
+    .map(r=>r.querySelector('sts nm')?.textContent).filter(Boolean).join(' ');
+  return status?railImpact(line,status,body):null;
+}
+function routeInfo(lines,rail){
+  const entries=lines.map(line=>[line,rail[railLinks.findIndex(x=>x[0]===line)]]);
+  const top=entries.filter(([,s])=>s).sort((a,b)=>b[1].level-a[1].level)[0];
+  const missing=entries.filter(([,s])=>s===null);
+  const pending=entries.some(([,s])=>s===undefined);
+  const short=line=>({JB:'JR',T:'東西線',SI:'西武'})[line];
+  if(top?.[1].level>=2){
+    const extra=missing.length?'・'+short(missing[0][0])+'未確認':'';
+    return ['alert',top[1].label,lines.length>1?short(top[0])+extra:top[1].detail||''];
+  }
+  if(missing.length)return ['unknown',missing.length===1&&lines.length>1?short(missing[0][0])+'未確認':'要確認',top?short(top[0])+' '+top[1].label:''];
+  if(pending)return ['unknown','確認中…',''];
+  return top[1].level?['outside',top[1].label,'']:['normal','平常運転',''];
 }
 function launchMessage(weather,rail){
   const places=weather.filter(Boolean);
@@ -285,7 +345,7 @@ function launchMessage(weather,rail){
   if(places.some(w=>w.wet))return '外に出るなら傘を忘れずにね';
   if(places.some(w=>w.hours.some(x=>x.prob>=40||x.code>=51||x.mm>0)))return 'このあと雨に備えてね';
   if(places.some(w=>w.risk>0))return jstNow().getUTCHours()<21?'帰りに備えて傘を持ってね':'夜のお出かけには傘を持ってね';
-  if(rail.some(s=>s&&s!=='平常運転'))return '電車の運行情報を確認してね';
+  if(rail.some(s=>s?.level>=2))return '電車の運行情報を確認してね';
   if(places.some(w=>w.temp<=10))return '寒いから、暖かくしてね';
   if(places.some(w=>w.temp>=30))return 'こまめに水分をとってね';
   return 'ふたりの街の様子をお届け！';
@@ -306,11 +366,22 @@ function showBriefing(){
   panel.innerHTML=`<div class="br-wrap">
     <div class="br-top"><img src="logo-w.png" alt="ししログ"><time></time></div>
     <div class="br-host"><picture class="br-mascot"><img alt="しし丸"></picture><div><strong></strong><span aria-live="polite"></span></div></div>
-    <div class="br-label">天気予報<small class="br-wtime"></small></div>
-    <div class="br-weather"><div></div><div></div></div>
-    <div class="br-credit">降水量は15分間の推定・%は降水確率 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
-    <div class="br-label">運行情報<small>タップで公式サイトへ</small></div>
-    <div class="br-rails">${railLinks.map(([line,name,company,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer"><i>${line}</i><div><small>${company}</small>${name}</div><span aria-live="polite"></span></a>`).join('')}</div>
+    <div class="br-label">今の天気<small class="br-wtime"></small></div>
+    <div class="br-board">
+      <div class="br-weather"><div></div><div></div></div>
+      <div class="br-period"></div><div class="br-trips"></div>
+      <div class="br-credit"><button type="button" aria-expanded="false" aria-controls="brHourly">時間ごとの予報</button><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
+      <div id="brHourly" hidden><div class="br-hourgrid"></div><small>降水量は15分間の推定値・％は降水確率</small></div>
+    </div>
+    <div class="br-label">通勤ルート<small class="br-rtime"></small></div>
+    <div class="br-rails">${commutes.map(([from,to,lines],i)=>`<details name="routes">
+      <summary><div><small>${i?'西武池袋線':'JR中央・総武線 各停 ＋ 東西線'}</small>${from} <i>→</i> ${to}</div><span aria-live="polite"></span></summary>
+      <div class="br-sources">${lines.map(line=>{
+        const [,name,,url]=railLinks.find(x=>x[0]===line);
+        const segment={JB:'三鷹〜中野',T:'中野〜大手町',SI:'石神井公園〜池袋'}[line];
+        return `<a data-source="${line}" href="${url}" target="_blank" rel="noopener noreferrer"><div>${name}<small>${segment}</small></div><b></b> ↗</a>`;
+      }).join('')}<small>各社の公式発表に基づく目安です。区間が不明な場合は影響を断定できません。${i?'':'JRは原則30分以上の遅れが対象です。'}</small></div>
+    </details>`).join('')}</div>
     <button type="button" data-enter-album>アルバムを開く</button>
   </div>`;
   const el=s=>panel.querySelector(s);
@@ -331,19 +402,55 @@ function showBriefing(){
     const message=launchMessage(weather,rail);
     if(el('.br-host span').textContent!==message)el('.br-host span').textContent=message;
   }
+  const hourly=el('#brHourly'),toggle=el('.br-credit button');
+  const routes=panel.querySelectorAll('.br-rails details');
+  routes.forEach(route=>route.ontoggle=()=>{
+    if(!route.open)return;
+    routes.forEach(other=>{if(other!==route)other.open=false});
+    hourly.hidden=true;
+    toggle.setAttribute('aria-expanded','false');
+  });
+  toggle.onclick=()=>{
+    routes.forEach(route=>route.open=false);
+    hourly.hidden=!hourly.hidden;
+    toggle.setAttribute('aria-expanded',String(!hourly.hidden));
+  };
   function drawWeather(pending){
-    const time=weather.find(Boolean)?.time;
-    el('.br-wtime').textContent=time?time+' 時点の推定':pending?'確認中…':'取得できませんでした';
+    const first=weather.find(Boolean);
+    el('.br-wtime').textContent=first?first.time+' 時点の推定':pending?'確認中…':'取得できませんでした';
+    const grid=el('.br-hourgrid');
+    const trips=el('.br-trips');
+    trips.replaceChildren();
+    grid.replaceChildren();
     panel.querySelectorAll('.br-weather > div').forEach((card,i)=>{
-      card.dataset.sky=weather[i]?.wet?'wet':weather[i]?.code<=2&&weather[i].day?'sun':'cloud';
-      card.innerHTML=weatherPanel(['調布市','石神井'][i],weather[i],pending);
+      const name=['調布市','石神井'][i];
+      card.innerHTML=weatherPanel(name,weather[i],pending);
+      const trip=card.querySelector('.br-trip')||document.createElement('div');
+      if(!weather[i])trip.textContent='—';
+      trips.append(trip);
+      const col=document.createElement('div');
+      col.textContent=name;
+      const hours=card.querySelector('.br-hours');
+      if(hours)col.append(hours);
+      else col.append(' —');
+      grid.append(col);
     });
+    el('.br-period').textContent=first?.label||'帰りの傘';
+    toggle.disabled=!first;
     greet();
   }
+  const fetched=[];
   function drawRail(i,pending){
-    const row=panel.querySelectorAll('.br-rails span')[i],status=rail[i];
-    row.className=status?status==='平常運転'?'normal':'alert':'';
-    row.innerHTML=`<b>${status||(pending?'確認中…':'公式で確認')}</b>${status?`<small>${jstNow().toISOString().slice(11,16)} 取得</small>`:''}`;
+    const [line]=railLinks[i],report=rail[i];
+    fetched[i]=pending?null:jstNow().toISOString().slice(11,16);
+    const stamp=fetched.filter(Boolean).sort()[0];
+    el('.br-rtime').textContent=stamp?stamp+' 照会':'確認中…';
+    el('[data-source="'+line+'"] b').textContent=report?[report.detail,report.label].filter(Boolean).join('・'):pending?'確認中…':'公式で確認';
+    panel.querySelectorAll('.br-rails summary span').forEach((row,k)=>{
+      const [style,label,detail]=routeInfo(commutes[k][2],rail);
+      row.className=style;
+      row.innerHTML='<b>'+label+'</b>'+(detail?'<small>'+detail+'</small>':'');
+    });
     greet();
   }
   function refresh(){
@@ -360,7 +467,7 @@ function showBriefing(){
       try{value=await load()}catch{}
       if(request===controller)draw(signal.aborted?null:value);
     };
-    if(stale){weather=[];rail=[];drawWeather(true)}
+    if(stale){weather=[];rail=[];fetched.length=0;drawWeather(true)}
     const forecast=run(async()=>{
       const res=await fetch(forecastURL,{cache:'no-store',referrerPolicy:'no-referrer',signal});
       if(!res.ok)return null;
@@ -370,7 +477,7 @@ function showBriefing(){
     const trains=railLinks.map(([line],i)=>{
       if(stale)drawRail(i,true);
       return run(async()=>{
-        const {data,error}=await sb.rpc('shishi_rail',{line}).abortSignal(signal);
+        const {data,error}=await (line==='JB'?sb.rpc('shishi_jr',{}):sb.rpc('shishi_rail',{line})).abortSignal(signal);
         return error?null:railStatus(line,data);
       },value=>{rail[i]=value;drawRail(i,false)});
     });
