@@ -1,7 +1,10 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261217202153';
+const C='shishi-app-20261217211656';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
-const CORE=[...lounge,...['clock','away','peek',...Array.from({length:9},(_,i)=>'step'+i)].map(id=>'bg/home/'+id+'.webp'),...Array.from({length:32},(_,i)=>'wardrobe/'+(i+1)+'.webp'),'./','index.html','app.css','app.js','wx/sunny.png','wx/partly.png','wx/cloudy.png','wx/rain.png','vendor/supabase.js','vendor/photo-exif.js','memory-map.js','prefectures.json','logo-w.png','mascot.webp','mascot-face.webp','stickers/pm-salute.webp','post-shishi.png','stamp.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','fonts/zatsu-b.woff2','bg/post-keepsakes.webp','bg/post-day.webp','bg/post-evening.webp','bg/post-night.webp','frame.webp','back.webp','new.png','cheki-back.webp','manifest.webmanifest'];
+const CORE=[...lounge,
+  ...'album call camera dragon golf guitar icecream laugh letter parcel step0 step1 step2 sushi tea telescope udon walk wave yawn'.split(' ').map(k=>'room-poses/sunny/lounge/'+k+'.webp'),
+  ...'album cake camera cheer flowers happy letter music nod parcel salmon step0 step1 step2 sushi tea thanks walk wave yawn'.split(' ').map(k=>'room-poses/companion/lounge/'+k+'.webp'),
+...['clock','away','peek',...Array.from({length:9},(_,i)=>'step'+i)].map(id=>'bg/home/'+id+'.webp'),...Array.from({length:32},(_,i)=>'wardrobe/'+(i+1)+'.webp'),'./','index.html','app.css','app.js','wx/sunny.png','wx/partly.png','wx/cloudy.png','wx/rain.png','vendor/supabase.js','vendor/photo-exif.js','memory-map.js','prefectures.json','logo-w.png','mascot.webp','mascot-face.webp','stickers/pm-salute.webp','post-shishi.png','stamp.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','fonts/zatsu-b.woff2','bg/post-keepsakes.webp','bg/post-day.webp','bg/post-evening.webp','bg/post-night.webp','frame.webp','back.webp','new.png','cheki-back.webp','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('shishi-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

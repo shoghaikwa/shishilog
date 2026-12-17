@@ -1,6 +1,6 @@
 {
-const BUILD='20261217202153';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.9';
+const BUILD='20261217211656';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='12.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2308,6 +2308,19 @@ function companionSay(text){
   bubble.style.setProperty('--tail','calc(50% - '+pad+'px)');
   companionHide=setTimeout(quietCompanion,2100);
 }
+function companionSprite(pose,h){
+  const lounge=!onDuty(h)&&pose!=='bed';
+  if(!lounge&&pose.startsWith('step')){
+    const frame=(visitor===visitors.rain?3:6)+Number(pose.slice(4));
+    return 'bg/home/step'+frame+'.webp';
+  }
+  return visitor.folder+(lounge?'lounge/':'')+pose+'.webp';
+}
+function dressCompanion(img,pose,h){
+  const src=companionSprite(pose,h);
+  img.dataset.pose=pose;
+  if(img.getAttribute('src')!==src)img.src=src;
+}
 function companionPose(k,duration){
   const guest=$('#roomCompanion');
   if(guest.hidden)return;
@@ -2325,9 +2338,7 @@ function companionPose(k,duration){
     guest.style.left=roomX>=60?'27%':'3%';
     guest.classList.toggle('walking',duration>0);
   }
-  if(img.dataset.pose===pose)return;
-  img.dataset.pose=pose;
-  img.src=visitor.folder+pose+'.webp';
+  dressCompanion(img,pose,h);
 }
 function companionWeather(sky){
   const next=visitors[sky];
@@ -2347,7 +2358,9 @@ function companionWeather(sky){
   companionPose($('#roomPetImg').dataset.pose);
   const preload=()=>{
     if(visitor!==next)return;
-    for(const pose of Object.keys(next.lines))new Image().src=next.folder+pose+'.webp';
+    const h=tokyoHour();
+    for(const pose of [...Object.keys(next.lines),'step0','step1','step2'])
+      new Image().src=companionSprite(pose,h);
   };
   if(window.requestIdleCallback)requestIdleCallback(preload,{timeout:5000});
   else setTimeout(preload,3000);
@@ -2882,7 +2895,7 @@ function homeRender(step,id,t){
     home.current[id]=step;
     delete el.dataset.path;
     if(guest){
-      img.dataset.pose=k;img.src=visitor.folder+k+'.webp';
+      dressCompanion(img,k,tokyoHour());
       quietCompanion();
     }else{
       clearTimeout(roomGo.t);
@@ -2912,8 +2925,10 @@ function homeRender(step,id,t){
     }
     if(k==='side'||k==='walk'){
       const phase=Math.floor(age*6)%4;
-      const frame=guest?(visitor===visitors.rain?3:6)+(phase%2?1:x<from?0:2):[0,1,2,1][phase];
-      const src=(!guest&&!onDuty(tokyoHour())?'room-poses/lounge/':'bg/home/')+'step'+frame+'.webp';
+      const frame=guest?(phase%2?1:x<from?0:2):[0,1,2,1][phase];
+      const h=tokyoHour();
+      const src=guest?companionSprite('step'+frame,h)
+        :(onDuty(h)?'bg/home/':'room-poses/lounge/')+'step'+frame+'.webp';
       if(img.getAttribute('src')!==src)img.src=src;
     }
     if(!guest)roomBubbleFit();
@@ -2934,6 +2949,10 @@ function roomAct(){
   windowPeek(Date.now());
   if(roomBusy){
     // A tap or photo notification can span a shift boundary.
+    if(visitor){
+      const img=$('#roomCompanion img');
+      dressCompanion(img,img.dataset.pose,tokyoHour());
+    }
     const wrap=$('#roomPetImg'),src=roomSprite(wrap.dataset.pose,tokyoHour())+'.webp';
     if(wrap.querySelector('img').getAttribute('src')!==src)wrap.querySelector('img').src=src;
     return;
