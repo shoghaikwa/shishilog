@@ -1,6 +1,6 @@
 {
-const BUILD='20261217084946';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.3';
+const BUILD='20261217133354';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2094,7 +2094,7 @@ function scheduleAlbumDay(){
   window.addEventListener('pageshow',check);
   check();
 }
-// Rainy-day visitor. Keep the portrait facing forward so the mole stays on her right.
+// Weather visitors share poses and movement. Never mirror their faces.
 const companionActions={
   alarm:'yawn',brush:'tea',stretch:'wave',mirror:'camera',toast:'tea',water:'tea',
   sort:'letter',stamp:'letter',post:'letter',letter:'letter',write:'album',
@@ -2108,7 +2108,17 @@ const companionLines={
   wave:['雨宿りしよっ','傘、忘れずにね'],sushi:['一口どうぞ！','おすし、大好き'],
   album:['この日、覚えてる？','また行こうね'],yawn:['ふわぁ…','あと５分だけ…'],bed:['すぅ…','むにゃ…']
 };
-let companionReply,companionHide;
+const sunnyLines={
+  tea:['コーヒー飲む？','窓辺、あったかい'],camera:['いい光だね！','ふたりで撮ろう'],
+  letter:['僕が届けるよ','手紙っていいね'],parcel:['何が入ってる？','開けてみて！'],
+  wave:['散歩しようよ','晴れたね！'],sushi:['どっち食べる？','もう一皿いこう'],
+  album:['科学館、また行こう','また撮りに行こう'],yawn:['眠くなってきた','ふぁ〜…'],bed:['すやすや…','あと５分…']
+};
+const visitors={
+  clear:{folder:'room-poses/sunny/',lines:sunnyLines},
+  rain:{folder:'room-poses/companion/',lines:companionLines}
+};
+let visitor,companionReply,companionHide;
 function quietCompanion(){
   clearTimeout(companionReply);
   clearTimeout(companionHide);
@@ -2120,7 +2130,7 @@ function companionSay(){
   quietCompanion();
   $('#roomBubble').hidden=true;
   const bubble=guest.querySelector('.roomBubble');
-  bubble.textContent=rp(companionLines[guest.querySelector('img').dataset.pose]);
+  bubble.textContent=rp(visitor.lines[guest.querySelector('img').dataset.pose]);
   bubble.hidden=false;
   companionHide=setTimeout(quietCompanion,2100);
 }
@@ -2143,16 +2153,30 @@ function companionPose(k,duration){
   }
   if(img.dataset.pose===pose)return;
   img.dataset.pose=pose;
-  img.src='room-poses/companion/'+pose+'.webp';
+  img.src=visitor.folder+pose+'.webp';
 }
-function companionWeather(rain){
-  const guest=$('#roomCompanion');
-  if(guest.hidden===!rain)return;
+function companionWeather(sky){
+  const next=visitors[sky];
+  if(visitor===next)return;
   quietCompanion();
-  guest.hidden=!rain;
+  visitor=next;
+  const guest=$('#roomCompanion');
+  guest.hidden=!visitor;
   guest.classList.remove('walking');
+  guest.style.transitionDuration='0s';
   guest.style.left='3%';
-  if(rain)companionPose($('#roomPetImg').dataset.pose);
+  if(!visitor)return;
+  // Replace the element so a previous guest cannot linger during image loading.
+  const img=new Image();
+  img.alt='';
+  guest.querySelector('img').replaceWith(img);
+  companionPose($('#roomPetImg').dataset.pose);
+  const preload=()=>{
+    if(visitor!==next)return;
+    for(const pose of Object.keys(next.lines))new Image().src=next.folder+pose+'.webp';
+  };
+  if(window.requestIdleCallback)requestIdleCallback(preload,{timeout:5000});
+  else setTimeout(preload,3000);
 }
 function roomPose(k,duration){
   const wrap=$('#roomPetImg');if(!wrap||!ROOM_POSES[k])return;
@@ -2334,7 +2358,7 @@ function roomSky(){
   const w=c<0?'':isSnow(c)?'snow':[45,48].includes(c)?'fog':c>=51?'rain':
     c===3||cover>=80?'cloud':c===1||c===2||cover>=25?'pcloud':'clear';
   ['clear','pcloud','cloud','rain','snow','fog'].forEach(x=>r.classList.toggle('wx-'+x,x===w));
-  companionWeather(w==='rain');
+  companionWeather(w);
   drawClouds(r.querySelector('.winCloud'),w,per,cover);
   if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
   roomRain?.(w==='rain'?c:null,per);
@@ -2442,6 +2466,7 @@ function roomShift(){
 }
 let currentShift,taskIndex,tripIndex,nextTrip,restUntil;
 function roomAct(){
+  if(!$('#roomCompanion .roomBubble').hidden)return;
   if(document.hidden||roomBusy||dlg.open||$('#briefing')||$('#splash'))return;
   if(roomJobs.size&&!roomJobTimer)playRoom();
   if(roomBusy)return;
@@ -2583,8 +2608,7 @@ function roomStart(){
   }else window.addEventListener('scroll',resume,{passive:true});
   window.addEventListener('resize',roomBubbleFit);
   const prePoses=()=>{
-    const companions=[...new Set(Object.values(companionActions))].map(k=>'room-poses/companion/'+k);
-    [...Object.values(ROOM_POSES),...companions].forEach(id=>{const i=new Image();i.src=id+'.webp'});
+    Object.values(ROOM_POSES).forEach(id=>{const i=new Image();i.src=id+'.webp'});
   };
   if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
   let timer;
