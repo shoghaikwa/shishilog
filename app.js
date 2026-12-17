@@ -1,6 +1,6 @@
 {
-const BUILD='20261217195956';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.6';
+const BUILD='20261217201028';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2441,11 +2441,12 @@ function windowPeek(now){
   const rise=moving?edge*edge*(3-2*edge):1;
   const sway=moving?Math.sin(t*1.25+pose):0;
   const x=(pose%2?112:184)+[0,5,0,-4][pose]+sway*4;
-  const y=34+(1-rise)*h+Math.abs(sway)*4;
-  ctx.translate(x,y+110);
+  const size=176; // Keep the distant visitor smaller and below the middle window bar.
+  const y=h-138+(1-rise)*h+Math.abs(sway)*3;
+  ctx.translate(x,y+size/2);
   ctx.rotate(sway*[.03,.06,.025,.05][pose]);
   ctx.globalAlpha=.96;
-  ctx.drawImage(peekSheet,pose*256,row*256,256,256,-110,-110,220,220);
+  ctx.drawImage(peekSheet,pose*256,row*256,256,256,-size/2,-size/2,size,size);
   ctx.restore();
   canvas.hidden=false;
 }
