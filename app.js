@@ -1,6 +1,6 @@
 {
-const BUILD='20261217201028';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.7';
+const BUILD='20261217201743';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2407,7 +2407,7 @@ function clipGlass(ctx,W,H){
   ctx.clip(panes);
 }
 // One visitor outside the glass, on the same Tokyo clock as the room.
-const peekDuration=45;
+const peekDuration=3*60;
 function peekSlot(epoch){
   const local=(epoch+54)%144;
   return local>=36&&local<138&&local%2===0;
@@ -2775,7 +2775,7 @@ function planHome(epoch,h,sky){
     const [x,first,to,second,mode]=choose(who,menu);
     function perform(at,poses,how){
       // Leave the sightline to the window clear for the first visit.
-      if(peeking&&who.t<peekDuration&&!deliverySlot(epoch))at=Math.max(at,who===pet?50:29);
+      if(peeking&&who.t<peekDuration)at=deliverySlot(epoch)?at+60:Math.max(at,who===pet?50:29);
       const back=at>=70||at<20;
       travel(who,at,back?12:4,how);
       for(const k of poses.split(' ')){
@@ -2813,8 +2813,8 @@ function planHome(epoch,h,sky){
     travel(pet,68,5,'side',2);
     add(pet,'wave',68,5,3,'ただいま！');
     if(pair){
-      // Keep the guest by the window and skip conversations with the absent postman.
-      friend.x=16;
+      // During a peek, keep the guest on the other side of the delivery sign.
+      friend.x=peeking?76:16;
       const solo=leisure.map(([x,poses])=>[x<25?14:19,poses]);
       while(friend.t<600)task(friend,solo);
     }
