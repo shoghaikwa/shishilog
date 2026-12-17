@@ -1744,14 +1744,17 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #briefing:focus{outline:none}
 html:has(#briefing),body:has(#briefing){overflow:hidden}
 .br-wrap{width:min(100%,408px);margin:auto;font-variant-numeric:tabular-nums}
-.br-top,.br-label,.br-host,.br-credit,.br-now,.br-rails summary,.br-sources a{display:flex;align-items:center;justify-content:space-between}
+.br-top,.br-label,.br-credit,.br-now,.br-rails summary,.br-sources a{display:flex;align-items:center;justify-content:space-between}
 .br-top,.br-label{padding:0 3px}
-.br-top img{width:94px}
+.br-top img{width:122px}
 .br-top time,.br-label small{font-size:12px;color:#d8d4cd;font-weight:500}
-.br-host{justify-content:flex-start;gap:12px;margin:14px 0 4px}
-.br-mascot{width:clamp(74px,12cqh,105px);filter:drop-shadow(0 4px 5px #0002)}
-.br-host strong{display:block;font:600 27px/1.3 zatsuA,zatsuB,cursive;letter-spacing:.03em}
-.br-host span{display:block;font-size:14px;color:#ffca83;margin-top:4px}
+.br-top time{font-size:13px;letter-spacing:.02em}
+/* Equal side tracks keep the greeting on the screen axis for every outfit. */
+.br-host{display:grid;grid-template-columns:minmax(0,1fr) 54% minmax(0,1fr);align-items:center;margin:10px 0 0;text-align:center}
+.br-host>div{grid-column:2;text-wrap:balance}
+.br-mascot{grid-column:1;grid-row:1;justify-self:end;margin-right:2px;width:min(25cqw,108px);filter:drop-shadow(0 4px 5px #0002)}
+.br-host strong{display:block;font:600 clamp(23px,8cqw,31px)/1.25 zatsuA,zatsuB,cursive;letter-spacing:.03em}
+.br-host span{display:block;font-size:clamp(12px,3.8cqw,15px);color:#ffca83;margin-top:6px;line-height:1.5}
 .br-label{font-size:17px;letter-spacing:.025em;margin:16px 0 9px}
 .br-board{background:#fffaf0;color:#302d28;text-align:center;border-radius:23px;padding:16px 14px 0;box-shadow:0 6px 18px #17141122}
 .br-weather,.br-trips,.br-hourgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1801,18 +1804,18 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
 .br-sources b{margin-left:auto;font-size:12px;text-align:right;color:#ffce90}
 [data-enter-album]{display:block;width:100%;border:0;border-radius:18px;background:#ffa423;color:#251903;padding:15px;margin-top:21px;font-size:17px;letter-spacing:.035em;font-weight:700}
 [data-enter-album]:active,.br-rails summary:active{opacity:.74}
-@container briefing (max-height:715px){
+@container briefing (max-height:745px){
  .br-host{margin:8px 0 0}
- .br-mascot{width:74px}
+ .br-mascot{width:min(25cqw,94px)}
  .br-label{margin:10px 0 7px}
  .br-rails summary{min-height:63px}
  .br-board{padding-top:12px}
  [data-enter-album]{margin-top:16px}
 }
-@container briefing (max-height:660px){
+@container briefing (max-height:685px){
  .br-host{margin:5px 0 0}
  .br-host strong{font-size:23px}
- .br-mascot{width:59px}
+ .br-mascot{width:min(24cqw,78px)}
  .br-now svg{width:38px}
  .br-now b{font-size:33px}
  .br-now{margin:1px 0}
@@ -1827,7 +1830,8 @@ html:has(#briefing),body:has(#briefing){overflow:hidden}
  .br-rails summary{font-size:15px;gap:6px}
  .br-rails small{font-size:10px}
  .br-board,.br-rails{padding-inline:9px}
- .br-top img{width:82px}
+ .br-top img{width:104px}
+ .br-top time{font-size:11px}
 }
 /* Make space for one expanded section without moving the album button off screen. */
 .br-wrap:has(details[open],#brHourly:not([hidden])) .br-host{display:none}
