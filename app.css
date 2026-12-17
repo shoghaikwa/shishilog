@@ -1990,3 +1990,7 @@ button.composeMail{width:100%;border:0;flex:none}
   text-align:center;color:#512d17;font:700 4cqw/1.35 zatsuA,zatsuB,cursive;
 }
 #awaySign b{color:#a5361f;font-size:1.12em}
+
+/* A floor nap stays still, with the shadow directly beneath the sleeper. */
+#room #roomCompanion[data-action="nap"] img{animation:none}
+#room #roomCompanion[data-action="nap"] .roomBubble{bottom:64%}

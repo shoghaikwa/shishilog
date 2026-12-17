@@ -161,3 +161,8 @@ Square composition, soft warm light, cozy storybook background, no text, no lett
 
 ### 同居人の部屋着（v12.0）
 日本時間19時〜翌8時はしし丸と同じ onDuty 判定で着替える。companionSprite で sunny（淡い青）と companion（ラベンダー）の各 lounge/ 内から通常17ポーズと歩行3コマを選ぶ。bed は既存の寝具姿を共用。窓は目元だけのまま。追加画像は sw.js の CORE に登録。
+
+### 同居人の趣味とうたた寝（v12.1）
+- planHome の projects で晴れ・雨、普段着・部屋着に応じた一連の動作を選ぶ。各16枚、合計64枚。ポーズ名は companionLines / sunnyLines、画像は sw.js の CORE にも登録する。名前表示や左右反転はしない。
+- spendTime は10分枠の時刻から趣味の進み具合を決める。作業中はしし丸が右側で静かに過ごし、完成時は声をかける。タップや通知では focused の姿勢を維持する。アルバムへの書き込みはない。
+- 6時以降にときどき doze → nap（ラグで150〜210秒静止）→ yawn。深夜の寝具姿、配達の留守、窓の来客は従来どおり。

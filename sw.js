@@ -1,7 +1,11 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261217211656';
+const C='shishi-app-20261217213714';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
 const CORE=[...lounge,
+  ...'paper fold crane plane pot plant sprinkle bloom pencil rainbow duck crepe umbrella binoculars doze nap'.split(' ').map(k=>'room-poses/companion/'+k+'.webp'),
+  ...'blocks build wings fly train tracks loop flag pencil portrait binoculars burger ball shoot doze nap'.split(' ').map(k=>'room-poses/sunny/'+k+'.webp'),
+  ...'yarn knit bunny hug bowl mix cookies bite game win cat cocoa hair reach doze nap'.split(' ').map(k=>'room-poses/companion/lounge/'+k+'.webp'),
+  ...'puzzle fit moon finish rice shape onigiri bite game win popcorn plush brush reach doze nap'.split(' ').map(k=>'room-poses/sunny/lounge/'+k+'.webp'),
   ...'album call camera dragon golf guitar icecream laugh letter parcel step0 step1 step2 sushi tea telescope udon walk wave yawn'.split(' ').map(k=>'room-poses/sunny/lounge/'+k+'.webp'),
   ...'album cake camera cheer flowers happy letter music nod parcel salmon step0 step1 step2 sushi tea thanks walk wave yawn'.split(' ').map(k=>'room-poses/companion/lounge/'+k+'.webp'),
 ...['clock','away','peek',...Array.from({length:9},(_,i)=>'step'+i)].map(id=>'bg/home/'+id+'.webp'),...Array.from({length:32},(_,i)=>'wardrobe/'+(i+1)+'.webp'),'./','index.html','app.css','app.js','wx/sunny.png','wx/partly.png','wx/cloudy.png','wx/rain.png','vendor/supabase.js','vendor/photo-exif.js','memory-map.js','prefectures.json','logo-w.png','mascot.webp','mascot-face.webp','stickers/pm-salute.webp','post-shishi.png','stamp.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','fonts/zatsu-b.woff2','bg/post-keepsakes.webp','bg/post-day.webp','bg/post-evening.webp','bg/post-night.webp','frame.webp','back.webp','new.png','cheki-back.webp','manifest.webmanifest'];

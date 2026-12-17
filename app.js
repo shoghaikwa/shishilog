@@ -1,6 +1,6 @@
 {
-const BUILD='20261217211656';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='12.0';
+const BUILD='20261217213714';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='12.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2285,6 +2285,66 @@ const sunnyLines={
   wave:['散歩しようよ','晴れたね！'],sushi:['どっち食べる？','もう一皿いこう'],
   album:['科学館、また行こう','また撮りに行こう'],yawn:['眠くなってきた','ふぁ〜…'],bed:['すやすや…','あと５分…']
 };
+// Shared gestures and individual projects. Each tap can reveal another thought.
+const quietLines={
+  doze:['目、つぶってるだけ…','ここ、ぽかぽかだね','ちょっとだけ休憩…'],
+  nap:['すぅ…','むにゃ…','あと５分…'],
+  pencil:['動かないでね','どの色にしよう','ここがむずかしい…'],
+  binoculars:['あ、鳥が来た！','窓の向こう、見える？','あの屋根の上！'],
+  game:['今いいところ！','この先、隠し道かも','あと１回だけ…'],
+  win:['やったやった♪','今の見てた？','新記録だよ！'],
+  reach:['ん〜っ、のびた！','背中がぱきっていった','もうこんな時間？']
+};
+Object.assign(companionLines,quietLines,{
+  paper:['どの色が好き？','今日は赤にしよっ','一枚ずつ、半分こ'],
+  fold:['角と角をぴったり…','あれ、こっちが表？','うむ、いい感じ'],
+  crane:['羽、ひらいたよ！','一羽できましたっ','お願いごとしよ'],
+  plane:['こっちは飛ぶよ！','せーの、ひゅーん','どこまで行くかな'],
+  pot:['窓辺に置こうかな','この鉢、ちょうどいい','何を植えよっか'],
+  plant:['ちっちゃい葉っぱ！','土のおふとんだよ','そーっと、そーっと'],
+  sprinkle:['お水どうぞ〜','おいしく飲んでね','大きくなあれ'],
+  bloom:['咲いた咲いた♪','黄色、似合うね','今のうちに撮ろっ'],
+  rainbow:['雨のあとに見たいね','７色そろったよ','お部屋にも虹！'],
+  duck:['雨の日のおともです','この子も雨宿り','名前、何にする？'],
+  crepe:['いちごは最後に♪','ひとくちあげる','クリームついてる？'],
+  umbrella:['相合い傘する？','水たまり、よけてね','この音、落ち着くね'],
+  yarn:['ふわふわ、触る？','何になるでしょう','ころころ転がる〜'],
+  knit:['いち、に、さん…','あれ、何段目だっけ','お耳は長めに…'],
+  bunny:['できた！ うさぎ！','この耳、見て見て','ちょっと似てる？'],
+  hug:['ぎゅーっ','うれしうれし♪','今夜は一緒に寝よ'],
+  bowl:['バターのいい香り','お砂糖はこれくらい','おやつ作るよ〜'],
+  mix:['まぜまぜ…','このくらいかなぁ','星の型、どこだっけ'],
+  cookies:['お星さま焼けたよ','大きいの、どうぞ','いい色になった！'],
+  bite:['まだあったかい！','さくさくだよ♪','次は何の形にする？'],
+  cat:['ごろごろいってる','動けなくなっちゃった','肉球、見て…'],
+  cocoa:['雲みたいに浮いてる','ふー、ふー…','甘いの、しあわせ'],
+  hair:['前髪、どうかな？','ここだけ跳ねちゃう','さらさらになった！']
+});
+Object.assign(sunnyLines,quietLines,{
+  blocks:['まずは土台から','赤いの貸して！','何ができるかな'],
+  build:['そこ、押さえといて','この三角が肝心','おっ、はまった！'],
+  wings:['飛行機にしてみた','翼、かっこいいでしょ','ふたり乗りです'],
+  fly:['離陸しまーす！','次はどこ行く？','窓際のお席です'],
+  train:['本日の一番列車です','緑の機関車、出番！','乗ってく？'],
+  tracks:['カーブはここだな','あと一本足りない…','線路をつないで…'],
+  loop:['ずっと見てられる','まもなく到着です','もう一周だけ！'],
+  flag:['出発進行！','忘れ物ない？','次はおやつ駅〜'],
+  portrait:['しし丸、似てる？','たてがみが力作！','サインも入れようか'],
+  burger:['これ、口に入る？','半分にしようか','二段にしちゃった'],
+  ball:['１本勝負しよ','見ててよ〜','入ったら丸亀ね'],
+  shoot:['届けっ！','今のは入ったでしょ','もう１本いい？'],
+  puzzle:['端っこからいこう','今日は月のパズル','一緒にやる？'],
+  fit:['この青、全部同じ…','ここじゃないのか','向きを変えてみるか'],
+  moon:['月が出ました！','星も全部そろった','部屋に飾りたいね'],
+  finish:['完成！','やればできる！','最後、気持ちいい〜'],
+  rice:['炊きたてだよ','具、何がいい？','いいにおいしてきた'],
+  shape:['三角ってむずい','ふわっと握るんだ','塩はちょっとだけ'],
+  onigiri:['ふたり分できたよ','どっちが鮭でしょう','海苔はパリパリ派？'],
+  bite:['うまっ！','もう１個いけそう','やっぱり鮭だね'],
+  popcorn:['映画、何見る？','予告で食べ終わりそう','甘いのと塩、交互！'],
+  plush:['ドラゴンも眠そう','こいつ、あったかい','ドラゴン行く？'],
+  brush:['しゃかしゃか…','奥歯までしっかり','あとで話すね！']
+});
 const visitors={
   clear:{actions:sunnyActions,travel:'walk',folder:'room-poses/sunny/',lines:sunnyLines},
   rain:{actions:rainActions,travel:'walk',folder:'room-poses/companion/',lines:companionLines}
@@ -2300,10 +2360,13 @@ function companionSay(text){
   quietCompanion();
   $('#roomBubble').hidden=true;
   const bubble=guest.querySelector('.roomBubble');
-  bubble.textContent=text||rp(visitor.lines[guest.querySelector('img').dataset.pose]);
+  const lines=visitor.lines[guest.querySelector('img').dataset.pose]||visitor.lines.wave;
+  const choices=lines.length>1?lines.filter(line=>line!==bubble.textContent):lines;
+  bubble.textContent=text||rp(choices);
   bubble.hidden=false;
   bubble.style.left='50%';
-  const pad=Math.max(0,5+ bubble.offsetWidth/2 - guest.offsetLeft - guest.offsetWidth/2);
+  const center=guest.offsetLeft+guest.offsetWidth/2,margin=5+bubble.offsetWidth/2;
+  const pad=Math.max(margin-center,Math.min(0,guest.parentElement.clientWidth-margin-center));
   bubble.style.left='calc(50% + '+pad+'px)';
   bubble.style.setProperty('--tail','calc(50% - '+pad+'px)');
   companionHide=setTimeout(quietCompanion,2100);
@@ -2359,7 +2422,7 @@ function companionWeather(sky){
   const preload=()=>{
     if(visitor!==next)return;
     const h=tokyoHour();
-    for(const pose of [...Object.keys(next.lines),'step0','step1','step2'])
+    for(const pose of ['tea','wave','walk','album','step0','step1','step2'])
       new Image().src=companionSprite(pose,h);
   };
   if(window.requestIdleCallback)requestIdleCallback(preload,{timeout:5000});
@@ -2368,13 +2431,15 @@ function companionWeather(sky){
 function roomPose(k,duration,independent=false){
   const wrap=$('#roomPetImg');if(!wrap||(!ROOM_POSES[k]&&!loungePoses[k]))return;
   if(!independent){
-    home.current=[];
-    for(const el of [$('#roomCompanion'),$('#roomPet')]){
+    const keepFocus=home.current[1]?.focused&&home.key===homeKey(Math.floor(Date.now()/600000));
+    home.current[0]=null;
+    if(!keepFocus)home.current[1]=null;
+    for(const el of keepFocus?[$('#roomPet')]:[$('#roomCompanion'),$('#roomPet')]){
       delete el.dataset.path;delete el.dataset.action;
       el.style.scale='';el.style.bottom='';
       el.classList.remove('walking');
     }
-    companionPose(k,duration);
+    if(!keepFocus)companionPose(k,duration);
   }
   wrap.dataset.pose=k;
   const pet=$('#roomPet'),inBed=bedPoses.has(k);
@@ -2769,6 +2834,78 @@ function planHome(epoch,h,sky){
   if(h>=17&&!rain)leisure.push([16,'telescope']);
   if(morning||h>=21)leisure.push([20,'yawn tea']);
   if(h===21)leisure.splice(0,leisure.length,[16,'tea yawn'],[33,'album'],[21,rain?'music':'telescope']);
+  // Each visit to a hobby has a beginning, a long middle and a payoff.
+  // Durations are seconds on the room clock, including time spent away.
+  function projects(){
+    const worktime=()=>65+Math.floor(rand()*56);
+    const sketch=rain?'rainbow':'portrait';
+    const menu=atHome?[
+      rain?['yarn knit bunny hug',[12,worktime(),15,24],'お耳までふわふわ！']
+          :['puzzle fit moon finish',[12,worktime(),24,9],'お月さまだ！'],
+      rain?['bowl mix cookies bite',[16,worktime(),20,15],'ひとつもらっていい？']
+          :['rice shape onigiri bite',[16,worktime(),20,15],'おなかすいた〜'],
+      ['game win',[worktime(),12],'次は僕も混ぜて！'],
+      rain?['cocoa cat',[23,worktime()],'仲良しだね']
+          :['popcorn plush',[23,worktime()],'ドラゴンも映画好き？'],
+      [rain?'reach hair tea':'reach brush tea',[12,48,32],morning?'おはよう！':'のんびりしよう']
+    ]:[
+      rain?['paper fold crane plane',[12,worktime(),19,14],'お手紙も飛ばせる？']
+          :['blocks build wings fly',[12,worktime(),19,14],'空の配達、お願い！'],
+      rain?['pot plant sprinkle bloom',[14,worktime(),19,26],'窓辺に飾ろう！']
+          :['train tracks loop flag',[14,54,worktime(),14],'郵便列車だね！'],
+      ['pencil '+sketch,[worktime(),24],rain?'虹の下で撮りたいな':'僕だ！ 飾っていい？'],
+      rain?['umbrella binoculars duck',[14,60,26],'雨宿りしていってね']
+          :['ball shoot binoculars',[24,9,45],'どこまで飛んだの？'],
+      [rain?'crepe tea':'burger tea',[48,32],'僕もおやつにしよっ']
+    ];
+    const day=Math.floor((epoch+54)/144),slot=(epoch+54)%144;
+    // Rotate through the projects, with a different starting point each day.
+    const first=(day+slot*2)%menu.length;
+    const pairOfProjects=[menu[first],menu[(first+1)%menu.length]];
+    // Early mornings start with getting ready. Save the movie snacks for evening.
+    if(h===5||h===6){
+      const snacks=pairOfProjects.indexOf(menu[3]);
+      if(!rain&&snacks>=0)pairOfProjects[snacks]=menu[1];
+      if(slot%3===0)pairOfProjects[0]=menu[4];
+    }
+    if(h>=6&&(slot+day)%17===0){
+      pairOfProjects[slot%2]=['doze nap yawn',[15,150+Math.floor(rand()*61),12],'おかえり、夢の国から'];
+    }
+    return pairOfProjects;
+  }
+  function spendTime([poses,durations,response]){
+    const keys=poses.split(' '),sleeping=keys.includes('nap');
+    const x=sleeping?33:peeking&&friend.t<peekDuration?31:pick([26,29,31]);
+    travel(friend,x,4);
+    keys.forEach((k,i)=>{
+      add(friend,k,x,4,durations[i],k==='nap'?'':i===0||i===keys.length-1?'auto':'');
+      friend.steps.at(-1).focused=true;
+    });
+    // The postman keeps his own schedule, leaving space and quiet on the rug.
+    const calm=atHome?['read','sketch','photos','tea','music']:['write','map','letter','tea','sort'];
+    let last;
+    while(pet.t<friend.t){
+      const pose=pick(calm.filter(k=>k!==last));
+      last=pose;
+      const dest=pick([61,68,76]);
+      if(friend.t-pet.t<12){hold(pet,friend.t);break}
+      travel(pet,dest,5);
+      const duration=Math.min(friend.t-pet.t,(sleeping?42:20)+rand()*28);
+      add(pet,pose,dest,5,duration,!sleeping&&rand()<.22?'auto':'');
+    }
+    travel(pet,59,4,'side',2);
+    add(pet,'wave',59,4,6,response);
+    // Occasionally answer the postman, still holding the finished piece.
+    const replies={
+      hug:'抱っこしてみる？',finish:'星も数えてみて',bite:rain?'星をひとつどうぞ':'大きい方どうぞ',
+      win:'じゃあ次、交代ね',cat:'ひざから降りないの',plush:'特等席だよ！',
+      plane:'切手も貼ってね',fly:'速達で行くよ！',bloom:'お水、当番ね',flag:'お荷物のせてね',
+      rainbow:'次はふたりも描くね',portrait:'モデル代はおやつで！',
+      duck:'この子も一緒ね',binoculars:'まだ探してる…',yawn:'今、何時…？'
+    };
+    const lastPose=keys.at(-1),reply=replies[lastPose];
+    add(friend,lastPose,x,4,8,reply&&rand()<.55?'>'+reply:'');
+  }
   function choose(who,menu){
     // Time since last visit builds priority. A small bias keeps each day different.
     let best,score=-Infinity;
@@ -2835,8 +2972,15 @@ function planHome(epoch,h,sky){
       if(pair)add(friend,reading?'album':'bed',29,5,duration);
     }
   }else{
+    const hobbies=pair?projects():[];
+    const starts=pair?[rand()<.5?0:35,245+rand()*50]:[];
     let previous;
     while(pet.t<600){
+      if(hobbies.length&&pet.t>=starts[0]&&pet.t<365){
+        spendTime(hobbies.shift());
+        starts.shift();
+        continue;
+      }
       const until=pet.t+34+rand()*24;
       while(pet.t<until)task(pet,activities);
       if(!pair)continue;
@@ -2944,6 +3088,8 @@ function homeRender(step,id,t){
     else roomSay(step.line==='auto'?rp(!onDuty(tokyoHour())&&loungeLines[k]||ROOM_LINES[k]):step.line,2200);
   }
 }
+function homeSky(){return visitor===visitors.rain?'rain':visitor?'clear':'solo'}
+function homeKey(epoch){return epoch+homeSky()}
 function roomAct(){
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
   windowPeek(Date.now());
@@ -2959,13 +3105,16 @@ function roomAct(){
   }
 
   const now=Date.now(),epoch=Math.floor(now/600000),t=now/1000-epoch*600;
-  const sky=visitor===visitors.rain?'rain':visitor?'clear':'solo';
-  const key=epoch+sky;
+  const key=homeKey(epoch);
   homeClock(now);
   if(home.key!==key){
     quietCompanion();$('#roomBubble').hidden=true;
     home.key=key;
-    home.tracks=planHome(epoch,tokyoHour(),sky);
+    const hour=tokyoHour();
+    home.tracks=planHome(epoch,hour,homeSky());
+    // Only warm up the projects that will actually appear in this time slot.
+    for(const pose of new Set(home.tracks[1].map(step=>step.k)))
+      new Image().src=companionSprite(pose,hour);
     home.current=[];home.spoken=[];
   }
   const [lion,guest]=home.tracks.map(track=>track.find(s=>s.end>t));
