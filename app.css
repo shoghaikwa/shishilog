@@ -1906,6 +1906,3 @@ button.composeMail{width:100%;border:0;flex:none}
   #roomCompanion.walking img:not([data-pose="bed"]){animation:roombob .48s ease-in-out infinite}
   html.locked #roomCompanion img{animation-play-state:paused}
 }
-
-/* v10.5 — show the visitor's name only while speaking */
-#roomCompanion .roomBubble::before{content:attr(data-name);display:block;font-size:.84em;line-height:1.15;color:#8b4b18;letter-spacing:.06em;margin-bottom:1px}

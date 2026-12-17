@@ -1,6 +1,6 @@
 {
-const BUILD='20261217135246';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.5';
+const BUILD='20261217135814';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2102,7 +2102,7 @@ const companionActions={
   wave:'wave',salute:'wave',bento:'sushi',eat:'sushi',tea:'tea',sleep:'album',
   lantern:'tea',yawn:'yawn',book:'album',pajama:'bed',moon:'bed',quilt:'bed',pillow:'bed'
 };
-const shioriActions={
+const rainActions={
   ...companionActions,
   sort:'nod',stamp:'cheer',post:'thanks',phone:'music',till:'thanks',
   water:'flowers',sweep:'music',ribbon:'happy',idle:'flowers',salute:'nod',
@@ -2124,8 +2124,8 @@ const sunnyLines={
   album:['科学館、また行こう','また撮りに行こう'],yawn:['眠くなってきた','ふぁ〜…'],bed:['すやすや…','あと５分…']
 };
 const visitors={
-  clear:{name:'将吾丸',actions:companionActions,travel:'letter',folder:'room-poses/sunny/',lines:sunnyLines},
-  rain:{name:'栞丸',actions:shioriActions,travel:'walk',folder:'room-poses/companion/',lines:companionLines}
+  clear:{actions:companionActions,travel:'letter',folder:'room-poses/sunny/',lines:sunnyLines},
+  rain:{actions:rainActions,travel:'walk',folder:'room-poses/companion/',lines:companionLines}
 };
 let visitor,companionReply,companionHide;
 function quietCompanion(){
@@ -2175,8 +2175,6 @@ function companionWeather(sky){
   guest.style.transitionDuration='0s';
   guest.style.left='3%';
   if(!visitor)return;
-  guest.setAttribute('aria-label',visitor.name+'に話しかける');
-  guest.querySelector('.roomBubble').dataset.name=visitor.name;
   // Replace the element so a previous guest cannot linger during image loading.
   const img=new Image();
   img.alt='';
