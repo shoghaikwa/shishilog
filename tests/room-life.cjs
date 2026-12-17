@@ -6,7 +6,7 @@ const files=new Set();
 // Run this test with Node from the repo root. Exercise the scheduling logic
 // without a real login, user photos, timers or network access.
 const createRoomLife=new Function('window',fs.readFileSync('room-life.js','utf8')+';return window.createRoomLife')({addEventListener(){}});
-const stub={addEventListener(){},setAttribute(){},after(){},append(){}};
+const stub={classList:{toggle(){}},addEventListener(){},setAttribute(){},after(){},append(){}};
 global.window=stub;
 global.document={...stub,body:stub,querySelector:()=>stub,createElement:()=>({...stub,dataset:{}})};
 const away=new Function(part('function deliverySlot','function setDeliveryAway')+';return deliverySlot')();

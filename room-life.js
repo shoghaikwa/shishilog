@@ -167,7 +167,10 @@ window.createRoomLife=function(env){
   const cam=glyph('M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0');
   const bow=glyph('M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9C3 9 4 1 8 3Q11 4 12 9Q13 4 16 3C20 1 21 9 12 9');
   const pair=glyph('M3 20v-2a5 5 0 0 1 10 0v2 M11 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M15 4a3 3 0 1 1 0 6 M16 13q5 0 5 6v1');
-  bar.innerHTML=button('home',icon(1)+'<span>しし丸の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る');
+  const bookIcon=glyph('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
+  const guideButton=button('guide',bookIcon+'使い方','lf-guide-link');
+  bar.innerHTML=button('home',icon(1)+'<span>しし丸の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+guideButton;
+  bar.classList.toggle('lf-new',!local('guide-v1',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='home';room.append(stand);
@@ -178,7 +181,7 @@ window.createRoomLife=function(env){
   const tip=t=>'<p class="lf-tip">'+t+'</p>';
   const tile=(key,n,a,b='')=>button(key,icon(n)+'<span>'+esc(a)+'<small>'+esc(b)+'</small></span><b>›</b>','lf-tile');
   function paint(key,title,body,parent='home'){
-    generation++;page=key;
+    generation++;page=key;dialog.classList.toggle('lf-reading',key==='guide');
     dialog.innerHTML='<div class="lf-top">'+(key==='home'?'<span></span>':button(parent,'‹','lf-back'))+'<h2 id="lifeTitle">'+title+'</h2>'+button('close','×','lf-x')+'</div><div class="lf-scroll">'+body+'<p id="lifeMsg" role="status"></p></div>';
     if(!dialog.open)dialog.showModal();
     document.documentElement.classList.add('lifeOpen');
@@ -280,11 +283,63 @@ window.createRoomLife=function(env){
       '<div id="lf-ticket"></div>'+tile('memory',12,'思い出配達便',photo?photo.date+' の一枚':'しし丸の配達先')+
       tile('outside',wx?.n??3,wx?.title||'窓の外と、今日の暮らし','季節のおはなし')+
       (env.profile()[keyFor('Ticket')]?button('revoke','また行きたい切符を取り下げる','lf-link'):'')+tile('book',6,'観察アルバム','この端末だけのミニチェキ')+
-      tile('settings',15,'お祝いと部屋の使い方','誕生日・記念日・遊び方')+
+      tile('guide',2,'しし丸の部屋の使い方','はじめての方へ')+tile('settings',15,'お祝いの設定','誕生日・記念日')+
       '<div class="lf-actions">'+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+'</div>');
     const rev=generation;
     matched().then(p=>{if(p&&rev===generation)$('#lf-ticket').innerHTML=tile('pairTicket',13,'ふたりのペア切符',p.date+' の一枚')}).catch(()=>{});
   }
+  // The tour only uses bundled art. No presence, personal photos or gift writes.
+  const guidePages=[
+    ['day',['companion/flowers','wave','sunny/camera'],'しし丸の部屋へようこそ',
+      ['晴れの日と雨の日で、来る子が変わるよ。','ときどき窓から顔を出す子もいるよ。'],
+      ['朝8時から夜7時までは郵便屋さん。','お仕事が終わったら、部屋着でのんびり。'],'','部屋の暮らし'],
+    ['evening',['companion/salmon','ribbon'],'小さな贈り物を届けよう',
+      ['「贈る」で、好きなものを選んでね。','「この贈り物を届ける」で相手の棚へ。'],
+      ['贈り物は相手の棚に最長7日間。','既読はつかないし、お返しもいらないよ。'],bow,'贈る'],
+    ['night',['companion/lounge/tea','lounge/movie','sunny/lounge/icecream'],'ふたりで集まると、3人に',
+      ['ふたりとも「集合」を開いて、','それぞれ「参加する」を押してね。'],
+      ['待ち合わせは3分間。そろったら、','映画やゲームなど6つの遊びを楽しめるよ。'],pair,'集合'],
+    ['day',['sunny/camera','wave'],'今の部屋をミニチェキに',
+      ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
+      ['見返すときは、棚の「観察アルバム」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
+    ['evening',['letter','companion/album'],'もう一度、行きたいね',
+      ['しし丸が配達から戻ると、','「思い出配達便」に昔のチェキが届くよ。'],
+      ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
+    ['night',['lounge/star','sunny/lounge/moon'],'明日の朝も、のぞいてね',
+      ['壁の棚の小物をタップすると、','みんなが作ったものを見られるよ。'],
+      ['夜9時には、特別なひと品が棚に。','翌朝には、お話の続きが待ってるよ。'],'','小さな棚']
+  ];
+  let guideIndex=0,touch;
+  function guide(index){
+    const total=guidePages.length;
+    if(!guidePages[index])return;
+    guideIndex=index;
+    bar.classList.remove('lf-new');save('guide-v1',true);
+    const [light,actors,title,main,note,symbol,label]=guidePages[index];
+    const lines=rows=>rows.map(line=>'<span>'+line+'</span>').join('');
+    const dots=guidePages.map((g,i)=>'<button type="button" data-life="step-'+i+'" aria-label="'+(i+1)+'、'+g[2]+'" aria-current="'+(index===i)+'"></button>').join('');
+    paint('guide','しし丸の部屋の使い方',
+      '<section class="lf-page"><div class="lf-scene" style="background-image:url(bg/post-'+light+'.webp)">'+
+      actors.map(k=>img('room-poses/'+k+'.webp')).join('')+'</div>'+
+      '<div class="lf-copy"><div class="lf-chapter">'+symbol+label+'</div>'+
+      '<h3>'+title+'</h3><p>'+lines(main)+'</p><p>'+lines(note)+'</p></div></section>'+
+      '<div class="lf-dots" role="group" aria-label="ページを選ぶ">'+dots+'</div>'+
+      button(index===total-1?'home':'step-'+(index+1),index===total-1?'部屋の棚を開く':'次へ　›','lf-primary'),
+      index?'step-'+(index-1):'home');
+    const heading=$('#lifeTitle');
+    heading.tabIndex=-1;heading.setAttribute('aria-label',heading.textContent+'、'+(index+1)+'ページ目、'+title);
+    heading.focus({preventScroll:true});
+    if(index)dialog.querySelector('.lf-back').setAttribute('aria-label','前のページ');
+  }
+  dialog.addEventListener('touchstart',e=>{
+    touch=page==='guide'&&e.touches.length===1&&e.target.closest('.lf-page')?e.touches[0]:null;
+  },{passive:true});
+  dialog.addEventListener('touchend',e=>{
+    if(page!=='guide'||!touch)return;
+    const end=e.changedTouches[0],dx=end.clientX-touch.clientX,dy=end.clientY-touch.clientY;
+    touch=null;
+    if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))guide(guideIndex+(dx<0?1:-1));
+  },{passive:true});
   function settings(){
     const birth=env.profile()[keyFor('Birthday')]||'';
     const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
@@ -455,6 +510,8 @@ window.createRoomLife=function(env){
     if(key==='close'){dialog.close();return}
     if(key==='home'||key==='leave'){updateMail();story();return}
     if(key==='event')return eventPage();
+    if(key==='guide')return guide(0);
+    if(key.startsWith('step-'))return guide(Number(key.slice(5)));
     if(key==='settings')return settings();
     if(key==='outside')return viewOutside();
     if(key==='gifts')return gifts();
