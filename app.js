@@ -1,6 +1,6 @@
 {
-const BUILD='20261217193314';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.4';
+const BUILD='20261217194430';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2200,6 +2200,21 @@ for(const pose of ['run','wave','bento','bike','box','carry','eat','idle','lette
   'alarm','brush','stamp','cart','map','ribbon','post','lantern','book','quilt','moon','pillow']){
   ROOM_POSES[pose]='room-poses/'+(bedPoses.has(pose)?'bed-':'')+pose;
 }
+const onDuty=h=>h>=8&&h<19;
+const loungeLines={
+  idle:['今日は何しようかな'],wave:['一緒にのんびりしよ'],stretch:['のび〜っ'],toast:['サクサクだよ'],
+  tea:['ひとくち飲む？'],brush:['シャカシャカ…'],guitar:['新しい曲、聴いて！'],game:['あと一面だけ！','やった、クリア！'],
+  music:['ここが好きなんだ♪'],noodles:['ふぅふぅ…'],read:['続きが気になる…'],photos:['この日、楽しかったね','お気に入りの一枚！'],
+  movie:['おうち映画館、開演！'],yawn:['ふわぁ…'],star:['ぎゅーっ'],water:['新しい葉っぱだ！'],
+  alarm:['あと５分…'],wash:['さっぱり！'],pancake:['上手に焼けたよ！'],sketch:['似てるかな？'],
+  camera:['はい、チーズ！'],cake:['いちごは最後に♪'],yoga:['すぅー、はぁー']
+};
+const loungePoses={...Object.fromEntries(Object.keys(loungeLines).map(k=>[k,k])),side:'step0'};
+function roomSprite(k,h){
+  if(bedPoses.has(k))return ROOM_POSES[k];
+  if(onDuty(h))return ROOM_POSES[k]||ROOM_POSES.idle;
+  return 'room-poses/lounge/'+(loungePoses[k]||'idle');
+}
 const rp=a=>a[Math.floor(Math.random()*a.length)];
 let roomSeen=null,roomBusy=false,roomX=44,roomStarted=false;
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
@@ -2338,7 +2353,7 @@ function companionWeather(sky){
   else setTimeout(preload,3000);
 }
 function roomPose(k,duration,independent=false){
-  const wrap=$('#roomPetImg');if(!wrap||!ROOM_POSES[k])return;
+  const wrap=$('#roomPetImg');if(!wrap||(!ROOM_POSES[k]&&!loungePoses[k]))return;
   if(!independent){
     home.current=[];
     for(const el of [$('#roomCompanion'),$('#roomPet')]){
@@ -2360,7 +2375,7 @@ function roomPose(k,duration,independent=false){
     roomX=44;
     pet.style.left=roomX+'%';
   }
-  wrap.querySelector('img').src=ROOM_POSES[k]+'.webp';
+  wrap.querySelector('img').src=roomSprite(k,tokyoHour())+'.webp';
   if(!['side','run','cart','sack','carry','bike'].includes(k))$('#roomPet').classList.remove('flip');
 }
 function roomBubbleFit(){
@@ -2616,14 +2631,15 @@ Object.assign(ROOM_LINES,{
 });
 // JST start hour, activities in order, trips between them. No trips while asleep.
 const roomShifts=[
-  [5, ['alarm','brush','stretch','mirror','toast'], ['side']],
-  [7, ['toast','mirror','water','sweep','salute','map'], ['side','carry','side']],
+  [5, ['alarm','wash','stretch','brush'], ['side']],
+  [7, ['toast','pancake','tea','water'], ['side']],
+  [8, ['salute','mirror','map','sweep'], ['side','carry']],
   [9, ['sort','stamp','phone','letter','map','stack','wave','till','ribbon','idle'], ['side','cart','sack','run','carry','bike']],
   [12,['bento','eat','tea','sleep'], ['side']],
   [13,['stamp','stack','map','post','write','sort','till','box','phone','ribbon'], ['cart','side','bike','carry','run','sack']],
   [17,['post','write','stack','sweep','lantern'], ['side','carry','cart']],
-  [19,['eat','tea','letter','write','lantern'], ['side']],
-  [21,['lantern','yawn','brush'], ['side']],
+  [19,['tea','noodles','movie','game','guitar'], ['side']],
+  [21,['read','star','yawn','brush'], ['side']],
   [22,['book','pajama','moon','quilt','pillow'], []],
   [23,['quilt','moon','pillow'], []]
 ];
@@ -2674,8 +2690,15 @@ function planHome(epoch,h,sky){
   ];
   const chores=[[windowSeat,'water sweep'],[72,'sweep',windowSeat,'stretch']];
   const kitchen=[[windowSeat,'tea'],[windowSeat,morning?'toast tea':lunch?'bento eat':'eat tea']];
-  const office=morning?[[57,'alarm stretch'],[71,'brush mirror'],...chores,...kitchen,[74,'salute map']]
-    :h===21?[[56,'yawn brush'],[75,'lantern'],[56,'tea yawn']]
+  const atHome=!onDuty(h);
+  const breakfast=[[windowSeat,'stretch yoga'],[74,'wash brush'],[58,'pancake toast'],[windowSeat,'water tea'],[71,'camera photos']];
+  if(h<7)breakfast.push([56,'alarm yawn']);
+  const evening=[[windowSeat,'music guitar'],[57,'game'],[72,'sketch photos'],[54,'movie'],[windowSeat,'tea read']];
+  if(h===19)evening.push([74,'noodles tea'],[58,'cake']);
+  if(h===20)evening.push([56,'cake movie'],[74,'camera photos']);
+  if(h===21)evening.splice(0,2,[56,'yoga stretch'],[74,'wash brush'],[57,'star yawn']);
+  const activities=atHome?(morning?breakfast:evening)
+    :morning?[[71,'mirror salute'],...chores,[74,'map'],...work]
     :lunch?[...kitchen,[57,'eat'],[76,'bento tea'],[56,'sleep']]
     :late?[[69,'write post'],[55,'sweep'],[74,'lantern'],[58,'letter tea'],...kitchen]
     :[...work,...chores,[windowSeat,'tea']];
@@ -2705,7 +2728,7 @@ function planHome(epoch,h,sky){
       const back=at>=70||at<20;
       travel(who,at,back?12:4,how);
       for(const k of poses.split(' ')){
-        const secs=k==='sleep'?17:3.6+rand()*(who===pet?2.4:4.6);
+        const secs=k==='sleep'?17:['game','read','movie','sketch','guitar'].includes(k)?10+rand()*6:3.6+rand()*(who===pet?2.4:4.6);
         add(who,k,at,who.y,secs,rand()<.34?'auto':'');
       }
     }
@@ -2723,7 +2746,15 @@ function planHome(epoch,h,sky){
     ['letter','parcel','お届けものです！','待ってたよ！','wave',rain?'happy':'laugh',rain?'うれしうれし♪':'あはははは！'],
     ['stretch',rain?'music':'guitar','この曲、知ってる？','一緒に歌おう♪','wave',rain?'cheer':'laugh','もう一回！']
   ];
-  if(lunch||h===19)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
+  if(atHome){
+    meet.splice(0,meet.length,
+      ['wave','camera','ここで撮って！','はい、チーズ！','photos','album','この写真、好き！'],
+      ['tea','tea','ひと息つこうか','うん、のんびりしよ','tea','tea','ほっとするね'],
+      morning?['pancake',rain?'happy':'laugh','焼けたよ！','いいにおい！','toast','tea','いただきます！']
+        :['guitar',rain?'music':'guitar','一緒に歌おう！','いいよ♪','music',rain?'cheer':'laugh','もう一曲！']);
+    if(!morning)meet.push(['movie','album','映画、観ようよ','何にする？','star',rain?'cake':'icecream','おやつもあるよ！']);
+  }
+  if(lunch)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
   if(deliverySlot(epoch)){
     add(pet,'sack',68,5,3,'配達に行ってきます！');
     travel(pet,103,6,'sack',2);
@@ -2747,7 +2778,7 @@ function planHome(epoch,h,sky){
     let previous;
     while(pet.t<600){
       const until=pet.t+34+rand()*24;
-      while(pet.t<until)task(pet,office);
+      while(pet.t<until)task(pet,activities);
       if(!pair)continue;
       while(friend.t<pet.t-9)task(friend,leisure);
       const at=Math.max(pet.t,friend.t);
@@ -2785,7 +2816,7 @@ function homeEffect(step,age){
     const e=document.createElement('i');
     fly(e,[{left:x+'%',top:'60%',rotate:'-14deg',opacity:0},{left:'86%',top:'37%',rotate:'12deg',opacity:1},{left:'93%',top:'34%',scale:.15,opacity:0}],1400,950);
   }
-  if(k==='camera'){
+  if(k==='camera'||k==='photos'){
     const shots=photos.filter(p=>!p.deleted&&!p.busy&&thumbOf(p)!==blank);
     if(!shots.length)return;
     const print=document.createElement('img');
@@ -2835,7 +2866,7 @@ function homeRender(step,id,t){
     if(k==='side'||k==='walk'){
       const phase=Math.floor(age*6)%4;
       const frame=guest?(visitor===visitors.rain?3:6)+(phase%2?1:x<from?0:2):[0,1,2,1][phase];
-      const src='bg/home/step'+frame+'.webp';
+      const src=(!guest&&!onDuty(tokyoHour())?'room-poses/lounge/':'bg/home/')+'step'+frame+'.webp';
       if(img.getAttribute('src')!==src)img.src=src;
     }
     if(!guest)roomBubbleFit();
@@ -2848,11 +2879,17 @@ function homeRender(step,id,t){
     home.spoken[id]=step;
     if(!$('#roomBubble').hidden||!$('#roomCompanion .roomBubble').hidden)return;
     if(guest)companionSay(step.line==='auto'?null:step.line.replace(/^>/,''));
-    else roomSay(step.line==='auto'?rp(ROOM_LINES[k]):step.line,2200);
+    else roomSay(step.line==='auto'?rp(!onDuty(tokyoHour())&&loungeLines[k]||ROOM_LINES[k]):step.line,2200);
   }
 }
 function roomAct(){
-  if(document.hidden||roomBusy||dlg.open||$('#briefing')||$('#splash'))return;
+  if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
+  if(roomBusy){
+    // A tap or photo notification can span a shift boundary.
+    const wrap=$('#roomPetImg'),src=roomSprite(wrap.dataset.pose,tokyoHour())+'.webp';
+    if(wrap.querySelector('img').getAttribute('src')!==src)wrap.querySelector('img').src=src;
+    return;
+  }
 
   const now=Date.now(),epoch=Math.floor(now/600000),t=now/1000-epoch*600;
   const sky=visitor===visitors.rain?'rain':visitor?'clear':'solo';
@@ -2926,7 +2963,20 @@ function playRoom(){
   const photo=photos.find(p=>String(p.id)===String(id));
   const pause=(ms,fn)=>setTimeout(fn,motionOK()?ms:0);
   roomBusy=true;
-  if(kind==='add'){
+  if(!onDuty(tokyoHour())){
+    if(kind==='receive'){
+      try{localStorage.setItem('shishi-delivered',id)}catch{}
+      post.classList.add('posting');
+    }
+    if(tokyoHour()>=5&&tokyoHour()<22){
+      const [pose,line]=({
+        add:['photos','この一枚、好き！'],memo:['sketch','ひとこと、いいね！'],
+        send:['wave','お返事、楽しみだね'],receive:['wave','おてがみが届いたよ！'],
+        anniversary:['cake','ふたりの記念日、おめでとう！']
+      })[kind]||['star','うれしいな！'];
+      roomPose(pose);roomSay(line,2600);roomHearts();
+    }
+  }else if(kind==='add'){
     roomGo(44,.85,'box');
     roomSay('新しい写真、見せて！',1600);
     if(photo){gift.innerHTML=`<img src="${esc(thumbOf(photo))}" alt="">`;gift.hidden=false}
@@ -2936,7 +2986,7 @@ function playRoom(){
     pause(850,()=>roomPose('write'));
   }else if(kind==='send'){
     roomGo(54,.7,'letter');roomSay('かばんに入れて…',1250);
-    setTimeout(()=>{roomGo(44,1.6,'sack');roomSay('配達にいってきます！',1900)},1300);
+    setTimeout(()=>{if(!onDuty(tokyoHour()))return;roomGo(44,1.6,'sack');roomSay('配達にいってきます！',1900)},1300);
   }else if(kind==='receive'){
     try{localStorage.setItem('shishi-delivered',id)}catch{}
     roomGo(80,1.35,'letter');roomSay('おてがみが届いたよ！',3100);
@@ -3018,10 +3068,15 @@ function roomStart(){
     if(e.target.closest('#roomCompanion'))return companionSay();
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
     if(r.classList.contains('away'))return;
+    if(tokyoHour()>=22||tokyoHour()<5)return;
     if(e.target.closest('.viewOutside')){
       const sky=r.classList.contains('wx-cloud')?'くもり':r.classList.contains('wx-pcloud')?'晴れ時々くもり':roomWx?WXN[wxName(roomWx.code)]:'';
       const line=roomWx?'東京は'+sky+'、'+Math.round(roomWx.temp)+'℃だよ':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
       return roomVisit(44,'wave',line);
+    }
+    if(!onDuty(tokyoHour())){
+      const [pose,line]=rp(tokyoHour()<8?[['pancake','一緒に朝ごはん！'],['wave','おはよう！']]:[['game','一緒に遊ぼ！'],['photos','この日、覚えてる？'],['star','おかえり！']]);
+      return roomVisit(55,pose,line);
     }
     if(e.target.closest('.sortMail'))return roomVisit(76,'sort','おてがみ、ひとつずつ仕分け中');
     if(roomBusy||dlg.open)return;roomBusy=true;roomPose(rp(['wave','wave','salute']));roomHearts();roomSay(rp(['いらっしゃいませ！','ありがとうございます！','おつかれさまです']),2400);setTimeout(()=>{roomBusy=false;roomRest()},1900)})
