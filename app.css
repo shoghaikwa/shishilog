@@ -2093,3 +2093,10 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 }
 #lifePanel .lf-top h2{display:block;text-align:center;font-weight:650}
 #lifePanel .lf-top h2::after{content:none}
+
+/* v12.4 · Each half of the shelf has its own tap target. */
+#room.hasGift #roomShelf .plant{display:none}
+#room.hasGift #lifeStand{left:38%}
+#lifeGift:not([hidden]){position:absolute;z-index:1;left:50%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
+#room.hasGift #lifeStand img,#lifeGift img{width:82%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
+#room.away #lifeGift{display:none}

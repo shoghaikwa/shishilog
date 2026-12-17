@@ -174,6 +174,9 @@ window.createRoomLife=function(env){
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='home';room.append(stand);
+  const giftStand=document.createElement('button');
+  giftStand.type='button';giftStand.id='lifeGift';giftStand.dataset.life='unwrap';
+  giftStand.hidden=true;room.append(giftStand);
   const mist=document.createElement('span');mist.id='lifeFog';room.append(mist);
   const skyArt=document.createElement('span');skyArt.id='lifeSky';room.append(skyArt);
   const slotArt=document.createElement('span');slotArt.id='lifeEffect';room.append(slotArt);
@@ -295,7 +298,7 @@ window.createRoomLife=function(env){
       ['朝8時から夜7時までは郵便屋さん。','お仕事が終わったら、部屋着でのんびり。'],'','部屋の暮らし'],
     ['evening',['companion/salmon','ribbon'],'小さな贈り物を届けよう',
       ['「贈る」で、好きなものを選んでね。','「この贈り物を届ける」で相手の棚へ。'],
-      ['贈り物は相手の棚に最長7日間。','既読はつかないし、お返しもいらないよ。'],bow,'贈る'],
+      ['贈り物は相手の棚の右側に最長7日間。','既読はつかないし、お返しもいらないよ。'],bow,'贈る'],
     ['night',['companion/lounge/tea','lounge/movie','sunny/lounge/icecream'],'ふたりで集まると、3人に',
       ['ふたりとも「集合」を開いて、','それぞれ「参加する」を押してね。'],
       ['待ち合わせは3分間。そろったら、','映画やゲームなど6つの遊びを楽しめるよ。'],pair,'集合'],
@@ -306,7 +309,7 @@ window.createRoomLife=function(env){
       ['しし丸が配達から戻ると、','「思い出配達便」に昔のチェキが届くよ。'],
       ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
     ['night',['lounge/star','sunny/lounge/moon'],'明日の朝も、のぞいてね',
-      ['壁の棚の小物をタップすると、','みんなが作ったものを見られるよ。'],
+      ['棚の左には作品、右には届いた贈り物。','気になる小物をタップしてみてね。'],
       ['夜9時には、特別なひと品が棚に。','翌朝には、お話の続きが待ってるよ。'],'','小さな棚']
   ];
   let guideIndex=0,touch;
@@ -437,7 +440,10 @@ window.createRoomLife=function(env){
     }
     if(together)trio().forEach((src,i)=>layer(src,80+i*334,156,300,300));
     else{
-      copy($('#lifeStand img'),$('#lifeStand img')?.src);
+      for(const slot of [stand,giftStand]){
+        const art=slot.querySelector('img');
+        if(art)copy(art,art.src);
+      }
       copy($('#awaySign'),'bg/home/away.webp');
       copy($('#roomCompanion img'),$('#roomCompanion img').src);
       copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
@@ -583,7 +589,7 @@ window.createRoomLife=function(env){
   }
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();else click(e)});
   dialog.addEventListener('close',()=>{leave();generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
-  bar.addEventListener('click',click);stand.addEventListener('click',click);
+  bar.addEventListener('click',click);stand.addEventListener('click',click);giftStand.addEventListener('click',click);
   function tick(force=false){
     const now=Date.now();
     if(!force&&Math.abs(now-lastTick)<4000)return;
@@ -592,18 +598,25 @@ window.createRoomLife=function(env){
     if(mailEpoch!==Math.floor(now/600000))updateMail();
     const storyItem=shelfStory(),ev=occasion(day()),wx=outside(),minute=Math.floor(now/60000),tm=minute%20;
     activeGift=availableGift();
-    const present=activeGift&&minute%3!==2;
-    const partyDay=ev&&!present&&minute%2===0;
-    const item=present?activeGift.n:partyDay?ev[1]:storyItem.n;
+    // The clock rotates announcements, never the two shelf positions.
+    const item=storyItem.n;
+    const giftItem=activeGift?String(activeGift.n):'';
+    if(giftStand.dataset.item!==giftItem){
+      giftStand.dataset.item=giftItem;
+      giftStand.hidden=!activeGift;
+      giftStand.innerHTML=activeGift?icon(activeGift.n):'';
+      giftStand.setAttribute('aria-label',activeGift?'届いた贈り物を開く・'+names[activeGift.n]:'');
+      room.classList.toggle('hasGift',!!activeGift);
+    }
     const landed=minute-delivery.last*10;
     const letter=photo&&landed>=10&&landed<70;
     const matchedTicket=env.profile()[keyFor('Ticket')]&&peers('Ticket').includes(env.profile()[keyFor('Ticket')]);
-    const [n,label,link]=present?[item,'贈り物が届いたよ','unwrap']:partyDay?[item,ev[0],'event']:
+    const [n,label,link]=activeGift&&minute%3===2?[activeGift.n,'贈り物が届いたよ','unwrap']:ev&&minute%2===0?[ev[1],ev[0],'event']:
       matchedTicket&&minute%3===0?[13,'ペア切符が届いたよ','pairTicket']:
       letter&&minute%2===0?[12,'思い出配達便','memory']:wx&&minute%3===1?[wx.n,wx.title,'outside']:[item,storyItem.title,'home'];
     const headline=bar.firstElementChild;
-    if(headline.textContent.trim()!==label+' ›'||headline.dataset.life!==link){
-      headline.dataset.life=link;headline.innerHTML=icon(n)+'<span>'+esc(label)+'</span> <b>›</b>';
+    if(headline.dataset.item!==String(n)||headline.textContent.trim()!==label+' ›'||headline.dataset.life!==link){
+      headline.dataset.item=n;headline.dataset.life=link;headline.innerHTML=icon(n)+'<span>'+esc(label)+'</span> <b>›</b>';
     }
     if(stand.dataset.item!==String(item)){
       stand.innerHTML=icon(item);stand.dataset.item=item;
