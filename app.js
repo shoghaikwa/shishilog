@@ -1,6 +1,6 @@
 {
-const BUILD='20261217154922';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.3';
+const BUILD='20261217193314';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2631,11 +2631,11 @@ function roomShift(){
   const h=tokyoHour();
   return roomShifts.find((s,i)=>h>=s[0]&&h<(roomShifts[i+1]?.[0]??24))||roomShifts.at(-1);
 }
-// Two short delivery rounds per Tokyo day. Shared across devices, even offline.
+// Three short delivery rounds per Tokyo day. Shared across devices, even offline.
 function deliverySlot(epoch){
   const local=epoch+54,day=Math.floor(local/144),slot=local%144;
   const seed=Math.imul(day,2654435761)>>>0;
-  return slot===9*6+seed%18||slot===14*6+(seed>>>12)%18;
+  return slot===9*6+seed%18||slot===12*6+3+(seed>>>6)%6||slot===14*6+(seed>>>12)%18;
 }
 function setDeliveryAway(away){
   const room=$('#room');
