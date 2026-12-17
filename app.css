@@ -1994,3 +1994,72 @@ button.composeMail{width:100%;border:0;flex:none}
 /* A floor nap stays still, with the shadow directly beneath the sleeper. */
 #room #roomCompanion[data-action="nap"] img{animation:none}
 #room #roomCompanion[data-action="nap"] .roomBubble{bottom:64%}
+
+/* The shelf stays behind the residents. The narrow bar below is also reachable
+   when the shelf is hidden for a delivery or covered by an actor. */
+#room:has(#lifeStand) #roomShelf .seasonal{display:none}
+#lifeStand{position:absolute;z-index:1;left:39%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
+#lifeStand img{width:88%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
+#room.away #lifeStand{display:none}
+#lifeFog,#lifeSky,#lifeEffect{position:absolute;pointer-events:none;z-index:1}
+#lifeFog{opacity:0;width:8%;aspect-ratio:1;top:40%;left:12%;border-radius:100%;background:radial-gradient(closest-side,#f9fdff99,transparent);transition:opacity 3s}
+#lifeFog.show{opacity:1}
+#lifeSky{top:22%;left:11%;font-size:4cqw;line-height:1}
+#lifeEffect{left:61%;top:29%;font:600 5cqw/1 system-ui;color:#fff7c7;text-shadow:0 1px 4px #90500d;rotate:8deg}
+#room.lifeCold .roomWin{box-shadow:inset 0 0 3cqw #ddefff66}
+#lifeBar{display:flex;gap:5px;align-items:center;width:calc(100% - 24px);max-width:740px;margin:4px auto 9px;color:#fff5e3;letter-spacing:.03em}
+#lifeBar button,#lifePanel button{border:none;display:flex;align-items:center;justify-content:center;gap:6px;background:#ffffff0d;border-radius:15px;min-height:44px;line-height:1.42;font-weight:650}
+#lifeBar button{font-size:11px;flex-direction:column;gap:1px;width:46px;flex-shrink:0;color:#f1ede4;background:none}
+#lifeBar .lf-news{display:flex;flex-direction:row;flex:1;min-width:0;gap:7px;padding:4px 12px 4px 6px;text-align:left;color:#ffe0a9;font-size:clamp(12px,3.3vw,15px);background:#494540}
+#lifeBar .lf-news img{width:33px}
+#lifeBar .lf-news b{font:20px system-ui}
+#lifeBar .lf-news span{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#lifeBar button:active,#lifePanel button:active{background:#ffffff25}
+html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
+#lifePanel{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,500px);max-width:100vw;max-height:calc(96dvh - env(safe-area-inset-top));border-radius:28px 28px 0 0;padding:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#413a32 0,#2a2928 46%);color:#fff9ed;text-align:center;box-shadow:0 -12px 60px #100d0b59}
+#lifePanel::backdrop{background:#0f0c0980}
+#lifePanel .lf-top{position:sticky;top:0;background:#36322e;z-index:1;padding:14px 12px 10px;display:grid;align-items:center;grid-template-columns:44px 1fr 44px}
+#lifePanel h2{font-size:19px;line-height:1.4;letter-spacing:.06em;margin:0;overflow-wrap:anywhere}
+#lifePanel h3{font-size:18px;margin:8px 0;line-height:1.6}
+#lifePanel .lf-top button{border-radius:50%;font:26px/1 system-ui}
+#lifePanel .lf-scroll{padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:9px}
+#lifePanel .lf-scroll>*{min-width:0}
+#lifePanel .lf-scroll>#lf-ticket:empty,#lifeMsg:empty{display:none}
+#lifePanel .lf-tile,#lifePanel .lf-note{display:flex;width:100%;text-align:left;gap:13px;align-items:center;padding:10px 14px;font-size:15px;min-height:68px;line-height:1.45}
+#lifePanel .lf-tile span{flex:1}
+#lifePanel .lf-tile b{font:22px system-ui;color:#dec39e}
+#lifePanel .lf-tile img{width:46px;filter:drop-shadow(0 3px 3px #0004)}
+#lifePanel small{display:block;font-size:12px;font-weight:500;color:#d0c6bb;margin:3px 0}
+#lifePanel .lf-note{background:linear-gradient(115deg,#ffefd1,#fffaf2);color:#442d1c;border-radius:18px;padding:15px 12px;font-size:16px}
+#lifePanel .lf-note img{width:21%;filter:drop-shadow(0 3px 3px #7844243d)}
+#lifePanel .lf-note small{color:#89542e;font-weight:bold}
+#lifePanel .lf-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#lifePanel .lf-actions button{color:#ffd193;font-size:14px}
+#lifePanel .lf-primary,#lifePanel .lf-soft{padding:14px 10px;min-height:52px;font-size:16px}
+#lifePanel .lf-primary{background:linear-gradient(#ffb33c,#ff971a);color:#39220e}
+#lifePanel .lf-soft{background:#fff4df;color:#483525}
+#lifePanel .lf-link{color:#ffd198;background:none;font-size:14px}
+#lifePanel .lf-tip,#lifeMsg{font-size:14px;color:#e7ddd1;margin:5px 3px;line-height:1.75;text-wrap:pretty}
+#lifeMsg{color:#ffcf87}
+#lifePanel .lf-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#lifePanel .lf-choices button{flex-direction:column;font-size:13px;padding:9px 2px;min-width:0}
+.lf-choices img{width:min(76%,86px)}
+.lf-lineup,.lf-stage,.lf-trio{display:flex;align-items:end;justify-content:center;gap:1%}
+.lf-stage img,.lf-lineup img{width:31%}
+.lf-stage img+img{width:21%}
+.lf-big{width:min(42vw,172px);margin:14px auto}
+.lf-trio{background-size:100% 100%;aspect-ratio:2.32;border-radius:18px;padding-bottom:2%}
+.lf-trio img{width:28%;filter:drop-shadow(1px 3px 2px #20151077)}
+.lf-mail{display:flex;align-items:center;gap:14px;padding:20px;background:#fff1d7;color:#3f2d21;border-radius:19px}
+.lf-mail div{width:41%;padding:6px 6px 2px;transform:rotate(-4deg);background:white;box-shadow:0 5px 12px #47312038}
+.lf-mail img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.lf-mail strong{flex:1;text-wrap:balance}
+#lifePanel .lf-mail small,#lifePanel .lf-stamp small{color:#694b36}
+#lifePanel select{margin:10px 5px;font:inherit;color:inherit;color-scheme:dark;background:#ffffff12;border:1px solid #ffffff33;border-radius:12px;padding:12px}
+.lf-print img,.lf-book img{width:100%;display:block;box-shadow:0 7px 15px #0003}
+.lf-book{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+#lifePanel .lf-book button{padding:0;background:none}
+.lf-stamp{margin:15px auto;padding:16px 22px;width:166px;background:#ffefd7;border:4px dashed #b78955;outline:6px dotted #ffefd7;rotate:-5deg}
+.lf-stamp img{width:100%}
+@media(min-width:540px){#lifePanel{inset:0;margin:auto;border-radius:26px}}
+@media(max-width:350px){#lifeBar{gap:0}#lifeBar button{width:40px}#lifePanel .lf-choices button{font-size:11px}}

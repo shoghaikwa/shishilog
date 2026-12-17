@@ -1,6 +1,6 @@
 {
-const BUILD='20261217213714';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='12.1';
+const BUILD='20261218004322';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='12.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -11,7 +11,7 @@ let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){
 let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
 let q='';
 /* one busy test for every reload path: a sheet or confirm dialog is open, or a draft / queued upload / send / photo upload is in flight */
-window.__shishiBusy=()=>{try{const a=document.getElementById('askd');return !!((typeof dlg!=='undefined'&&dlg.open)||(a&&a.open)||pending.length||drafts.length||sendFiles||posting||photos.some(p=>p.busy))}catch(e){return true}};
+window.__shishiBusy=()=>{try{const a=document.getElementById('askd');return !!(document.querySelector('#lifePanel[open]')||(typeof dlg!=='undefined'&&dlg.open)||(a&&a.open)||pending.length||drafts.length||sendFiles||posting||photos.some(p=>p.busy))}catch(e){return true}};
 const qMatch=p=>{if(!q)return true;const t=q.trim().toLowerCase();if(!t)return true;if((p.memo||'').toLowerCase().includes(t))return true;if((p.tags||[]).some(x=>x.toLowerCase().includes(t)))return true;if((p.date||'').includes(t)||penDate(p.date).includes(t)||monthLabel((p.date||'').slice(0,7)).includes(t))return true;const w=wxC[wxKey(p)];if(w&&WXN[wxName(w[0])]&&WXN[wxName(w[0])].includes(t))return true;return false};
 const cleanTag=t=>String(t||'').replace(/^[#＃\s]+/,'').trim().slice(0,20);
 const allTags=()=>{const m=new Map();for(const p of photos)for(const t of p.tags)m.set(t,(m.get(t)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).map(x=>x[0])};
@@ -473,7 +473,7 @@ function showBriefing(){
       if(!res.ok)return null;
       const data=await res.json(),now=jstNow();
       return [0,1].map(i=>stationForecast(data[i],now));
-    },data=>{weather=data||[null,null];drawWeather(false)});
+    },data=>{weather=data||[null,null];localTowns=weather.every(Boolean)?{at:Date.now(),weather}:null;drawWeather(false)});
     const trains=railLinks.map(([line],i)=>{
       if(stale)drawRail(i,true);
       return run(async()=>{
@@ -2142,7 +2142,7 @@ async function start(){
     const box=dlg.open&&sheet.querySelector('.lbox');
     if(box&&box.querySelector('.mailPrint .noimg'))showBox(box.dataset.tab,true);
     if(cur&&!isDraft(cur)&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
-    roomWall();
+    roomWall();life?.updateMail();
     if(dlg.open&&$('#mapBody'))updateMap();
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
   },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
@@ -2216,6 +2216,7 @@ function roomSprite(k,h){
   return 'room-poses/lounge/'+(loungePoses[k]||'idle');
 }
 const rp=a=>a[Math.floor(Math.random()*a.length)];
+let life=null,localTowns=null;
 let roomSeen=null,roomBusy=false,roomX=44,roomStarted=false;
 // Same wardrobe on both phones. An odd stride visits every one of 32 outfits.
 const outfitNumber=()=>1+(Math.floor(jstNow().getTime()/DAY)*13+7)%32;
@@ -2663,6 +2664,7 @@ function roomSky(){
     c===3||cover>=80?'cloud':c===1||c===2||cover>=25?'pcloud':'clear';
   ['clear','pcloud','cloud','rain','snow','fog'].forEach(x=>r.classList.toggle('wx-'+x,x===w));
   companionWeather(w);
+  life?.observeSky(w,roomWx);
   drawClouds(r.querySelector('.winCloud'),w,per,cover);
   if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
   roomRain?.(w==='rain'?c:null);
@@ -2693,11 +2695,11 @@ async function roomWeather(){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
     // Tokyo Station. No device coordinates, photos or account data leave the app.
-    const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.681&longitude=139.767&current=weather_code,temperature_2m,cloud_cover,is_day&timezone=Asia%2FTokyo&forecast_days=1',{cache:'no-store',signal:controller.signal});
+    const res=await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.681&longitude=139.767&current=weather_code,temperature_2m,cloud_cover,is_day,wind_speed_10m&timezone=Asia%2FTokyo&forecast_days=1',{cache:'no-store',signal:controller.signal});
     if(!res.ok)return;
     const {current:c}=await res.json();
     if(!Number.isFinite(c?.weather_code)||!Number.isFinite(c.temperature_2m))return;
-    const w={code:c.weather_code,isDay:c.is_day,temp:c.temperature_2m,cover:c.cloud_cover};
+    const w={code:c.weather_code,isDay:c.is_day,temp:c.temperature_2m,cover:c.cloud_cover,wind:c.wind_speed_10m};
     applyRoomWeather(w,Date.now());
     try{localStorage.setItem(wxKeyRoom,JSON.stringify({w,t:weatherAt}))}catch{}
   }catch{/* Keep a recent reading during brief network failures. */}
@@ -3047,6 +3049,7 @@ function homeRender(step,id,t){
       el.classList.toggle('flip',moving&&x<from);
       roomX=x;
     }
+    if(step.cameo!==undefined&&life)img.src=life.rare(step.cameo);
     el.dataset.action=k;
     el.classList.toggle('walking',walk);
     el.style.transitionDuration='0s';
@@ -3112,6 +3115,7 @@ function roomAct(){
     home.key=key;
     const hour=tokyoHour();
     home.tracks=planHome(epoch,hour,homeSky());
+    life?.enrich(home.tracks,epoch,hour,homeSky());
     // Only warm up the projects that will actually appear in this time slot.
     for(const pose of new Set(home.tracks[1].map(step=>step.k)))
       new Image().src=companionSprite(pose,hour);
@@ -3126,6 +3130,7 @@ function roomAct(){
     homeRender(lion,0,t);
   }
   if(guest)homeRender(guest,1,t);
+  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick()}
   home.walking=lion.moving||guest?.moving;
 }
 // Keep only the latest of each scene while an editor covers the room.
@@ -3170,7 +3175,7 @@ function playRoom(){
   if(!roomJobs.size||$('#room').classList.contains('away'))return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
-  if(roomBusy||dlg.open||$('#askd').open||$('#splash')||$('#briefing')){
+  if(roomBusy||dlg.open||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
     roomJobTimer=setTimeout(playRoom,600);return;
   }
   const [kind,id]=roomJobs.entries().next().value;
@@ -3240,6 +3245,13 @@ function roomStart(){
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
+  life=window.createRoomLife?.({
+    sb,esc,plan:planHome,away:deliverySlot,thumb:thumbOf,openPhoto,
+    profile:()=>profile,sync:syncProfile,name:()=>myName,account:()=>me,
+    photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
+    guest:()=>home.current[1],weather:()=>roomWx,
+    towns:()=>localTowns&&Date.now()-localTowns.at<1800000?localTowns.weather:null
+  });
   const now=Date.now();
   setDeliveryAway(deliverySlot(Math.floor(now/600000))&&now%600000>=5000&&now%600000<595000);
   try{roomSky();roomWall();roomWeather()}catch(e){}

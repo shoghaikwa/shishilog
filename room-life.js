@@ -1,0 +1,574 @@
+// Optional room layer. All schedules are reconstructed in JST; no background job.
+window.createRoomLife=function(env){
+  'use strict';
+  const {sb,esc,plan,away,thumb,openPhoto}=env;
+  const $=s=>document.querySelector(s),room=$('#room'),dayMs=86400000;
+  const day=()=>Math.floor((Date.now()+32400000)/dayMs);
+  const date=d=>new Date(d*dayMs).toISOString().slice(0,10);
+  const hh=()=>new Date(Date.now()+32400000).getUTCHours();
+  const local=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sl-'+key))??fallback}catch{return fallback}};
+  function save(key,value){try{localStorage.setItem('sl-'+key,JSON.stringify(value));return true}catch{return false}}
+  const names=['編みうさぎ','星のクッキー','ブロック飛行機','ひまわり','折り鶴','虹の絵','月のパズル','おにぎり','炙りサーモンマヨ','うどん','ホットココア','プリン','思い出配達便','機関車','チューリップ','贈り物'];
+  const prop=n=>'bg/life/prop'+n+'.webp',rare=n=>'bg/life/rare'+n+'.webp';
+  const icon=(n,cls='')=>'<img class="'+cls+'" alt="" src="'+prop(n)+'">';
+  const img=path=>'<img alt="" src="'+esc(path)+'">';
+  const pose=(who,k,h=hh())=>'room-poses/'+(who?who+'/':'')+((h<8||h>=19)&&k!=='bed'?'lounge/':'')+k+'.webp';
+  const giftIds=[8,9,10,11,14,0,7,1];
+  const made={bunny:0,hug:0,cookies:1,wings:2,fly:2,bloom:3,crane:4,rainbow:5,moon:6,onigiri:7,loop:13};
+  const whispers=['こっちの耳、よく聞こえるよ','星をひとつ、取っておいたよ','窓ぎわの席、空いてます','お水、当番ね','手紙じゃなくて、鶴だよ','雨上がりの色、覚えてる？','最後のピースはどこかな','中身は鮭かな？','マヨ、多めにしたよ','丸亀行きたい','ふーふーしてね','ひと口、どうぞ','お届けものです','終点はおやつ駅です','お部屋が明るくなったね','開けてみる？'];
+  const secrets=['あと一面だけ…！','宛先、混ざってないよね？','えっ、口に何かついてる？','風に負けました…','昨日の子と、ぎゅーっ','あと１回…が重い！','すやぁ…','映画の前に食べちゃった','本日、局長ですっ','何皿あるでしょう','えっ、どこが端っこ？','似てる？','ボール見かけなかった？','ドラゴン行く？','もう３回もやったよ','まだ見ちゃだめ！'];
+  const festivals={
+    '01-01':['あけましておめでとう',4],'01-02':['初夢、覚えてる？',6],'02-13':['明日のために味見中',10],'02-14':['甘いものを半分こ',1],
+    '03-14':['お返しはお花にしたよ',14],'04-01':['桜の下でお弁当',7],'05-05':['空まで飛ばそう',2],
+    '07-06':['短冊に何書く？',4],'07-07':['ふたりの願いごと',1],'10-30':['仮装の準備中',15],'10-31':['お菓子をくれなきゃ…',11],
+    '12-20':['飾りの設計図',5],'12-21':['ツリーのてっぺんに',1],'12-22':['飾りを折ってるよ',4],'12-23':['包むのは得意だよ',15],
+    '12-24':['今夜はごちそう',11],'12-25':['メリークリスマス！',15],'12-26':['食べすぎたかも…',10],'12-31':['今年もありがとう',9]
+  };
+  const lunar=d=>((d-10962.4)%29.53059+29.53059)%29.53059;
+  function occasion(d){
+    const ds=date(d),md=ds.slice(5),p=env.profile(),since=p.shishiSince;
+    const days=since&&Math.floor((Date.parse(ds)-Date.parse(since))/dayMs)+1;
+    if(days>1&&since.slice(5)===md)return ['ふたりの記念日・'+(Number(ds.slice(0,4))-Number(since.slice(0,4)))+'周年',14];
+    if([100,500,1000].includes(days)||days>0&&days%1000===0)return ['ふたりで '+days+' 日',15];
+    if(Object.entries(p).some(([k,v])=>k.startsWith('slBirthday_')&&v===md))return ['お誕生日おめでとう！',15];
+    const pool=env.photos(),first=pool.reduce((a,p)=>p.date&&p.date<a?p.date:a,ds);
+    if(first<ds&&first.slice(5)===md)return ['一番古いチェキの記念日',12];
+    const trip=pool.reduce((a,p)=>p.date&&p.date<a&&p.tags?.some(t=>/旅行|ふたり旅|温泉旅/.test(t))?p.date:a,ds);
+    if(trip<ds&&trip.slice(5)===md)return ['初めての旅行タグの記念日',2];
+    if(festivals[md])return festivals[md];
+    if([100,200,500,1000].includes(pool.length)&&pool.some(p=>p.date===ds))return [pool.length+'枚の思い出',12];
+    if(date(d+1).slice(5,7)!==ds.slice(5,7))return [Number(ds.slice(5,7))+'月の記念切手',monthStamp(d)];
+    return null;
+  }
+  const monthStamp=d=>[4,1,14,7,2,5,3,8,13,11,10,15][Number(date(d).slice(5,7))-1];
+  // A common nightly parcel bridges closed sessions, even if no weather was observed.
+  const nightly=d=>festivals[date(d).slice(5)]?.[1]??[0,1,2,6,4,5,7,13][d%8];
+  const nightLines=['お耳を編み終えたよ','星を一枚、明日の分に','明日はどこへ飛ぼう','明日の朝、お水をあげよう','羽を休めています','明日は晴れるかな','お月さまが完成したよ','明日の朝ごはん、準備できたよ'];
+  const morningLines=['うさぎも一緒にお出かけする？','この星、飛行機に乗せていい？','昨日の飛行機、今日は速達便！','朝のお水、あげておいたよ','昨日の鶴、窓辺まで飛んだよ','昨日の虹、ここに飾っておこう','昨日の月をしまっておくね','昨日のおにぎり、いただきます'];
+  let weatherLog=local('sky',[]),lastSky='',weatherEvent=null;
+  function observeSky(sky,wx){
+    if(!wx||!sky)return;
+    const time=Date.now(),prev=weatherLog.at(-1);
+    if(prev&&prev.sky!==sky&&time-prev.at<3600000){
+      if(prev.sky==='rain')weatherEvent={at:time,n:5,title:'雨がやんだね。虹を探そう'};
+      if(sky==='rain')weatherEvent={at:time,n:10,title:'降ってきた。雨音、聞こえる？'};
+    }
+    if(!prev||prev.sky!==sky||time-prev.at>=900000){
+      weatherLog=weatherLog.filter(s=>time-s.at<dayMs*3).slice(-110);
+      weatherLog.push({at:time,sky});save('sky',weatherLog);
+    }
+    lastSky=sky;
+  }
+  function outside(){
+    const wx=env.weather(),h=hh(),d=day(),town=env.towns();
+    if(weatherEvent&&Date.now()-weatherEvent.at<1800000)return weatherEvent;
+    if(lastSky==='snow')return {n:4,title:'雪だ！ 窓の外を見て'};
+    if(wx?.wind>=28)return {n:2,title:'帽子が飛んでいきそう！'};
+    if(town&&town[0].wet!==town[1].wet)return {n:5,title:(town[0].wet?'調布':'石神井')+'は雨かな？ そっちは？'};
+    if(wx?.temp>=30)return {n:11,title:'ひんやりプリンで涼もう'};
+    if(wx?.temp<=7)return {n:10,title:'冷えるね、温かいうちにどうぞ'};
+    if(lastSky==='rain'&&weatherLog.some(s=>s.sky==='rain'&&Date.now()-s.at>dayMs))return {n:5,title:'この前も雨だったね'};
+    if(h>=18&&Math.abs(lunar(d)-14.76)<.65)return {n:6,title:'今夜はまんまるお月さまの頃'};
+    if(h>=19&&/^(08-1[1234]|12-1[2345])$/.test(date(d).slice(5)))return {n:6,title:'流れ星、見つかるかな'};
+    if(h<10&&lastSky==='clear')return {n:3,title:'窓辺でひなたぼっこしよう'};
+    return null;
+  }
+  // Sparse cameos replace an idle activity, never a conversation, delivery or sleep.
+  function enrich(tracks,epoch,h,sky){
+    const [lion,guest]=tracks,localTime=epoch+54,d=Math.floor(localTime/144),slot=localTime%144;
+    if(h<5||h>=22||away(epoch))return;
+    const work=h>=8&&h<19,seed=(Math.imul(epoch,2654435761)>>>0);
+    function surprise(track,n){
+      const choices=track.filter(s=>!s.focused&&!s.moving&&!s.line&&s.end-s.start>=3.5&&s.end<=600&&!['sleep','bed','yawn','idle'].includes(s.k));
+      const chosen=choices[seed%choices.length];
+      if(chosen){chosen.cameo=n;chosen.line=secrets[n]}
+    }
+    if(work&&guest.length&&seed%5===0)surprise(guest,(sky==='rain'?8:12)+(seed>>>8)%4);
+    else if(seed%4===0)surprise(lion,(work?0:4)+(seed>>>12)%4);
+    if(work&&env.weather()?.wind>=28&&slot%3===1)surprise(lion,3);
+    if(work&&guest.length&&slot%6===2){
+      const g=guest.find(s=>s.k==='golf'&&!s.focused);
+      if(g){g.cameo=12;g.line=secrets[12]}
+    }
+    // Callbacks are based on yesterday's recipe, not on real users' behavior.
+    if(!work&&h<8&&nightly(d-1)===0)surprise(lion,4);
+    if(h===20&&slot%6===3)surprise(lion,7);
+    if(h===21&&date(d).endsWith('12-26'))surprise(lion,6);
+    const nap=guest.find(s=>s.k==='nap');
+    if(nap){
+      const hush=lion.find(s=>!s.moving&&s.start>nap.start&&s.end<nap.end);
+      if(hush)hush.line='しーっ…寝てるよ';
+    }
+    const play=guest.find(s=>s.k==='game'&&!s.line);
+    const hobby=local('hobby-'+sky,null);
+    if(play)play.line=hobby?.k==='game'&&hobby.day===d-1?'昨日の続き、いくよ！':'ここ、覚えておこっ';
+    const gift=availableGift();
+    const pause=lion.find(s=>!s.moving&&!s.focused&&!s.line&&s.cameo===undefined&&s.end-s.start>=4&&s.end<600);
+    if(pause&&gift&&slot%3===0){
+      pause.k=giftPose(gift.n,!work);
+      pause.line=whispers[gift.n];
+    }else if(pause&&h===21){
+      pause.line=nightLines[nightly(d)]||whispers[nightly(d)];
+    }else if(pause&&h===7){
+      pause.line=morningLines[nightly(d-1)]||whispers[nightly(d-1)];
+    }else if(pause&&hobby&&hobby.day===d-1&&slot%6===2){
+      pause.line=({knit:'昨日の毛糸、まだあるよ',game:'今日は勝てそう？',golf:'昨日のボール、見つけたよ',nap:'今日もここで寝る？',puzzle:'昨日のピース、ここにあるよ'})[hobby.k];
+    }
+  }
+  let remembered=local('craft',null);
+  function giftPose(n,home){
+    return (home?{9:'noodles',10:'tea',11:'cake',1:'cake',14:'water',7:'toast'}:{9:'eat',10:'tea',11:'eat',1:'eat',14:'water',7:'bento',8:'eat'})[n]||'wave';
+  }
+  let observedStep;
+  function remember(track,t,now,sky){
+    const current=track.find(s=>s.end>t);
+    if(current===observedStep)return;
+    observedStep=current;
+    if(['game','knit','golf','nap','puzzle'].includes(current?.k))save('hobby-'+sky,{day:day(),k:current.k});
+    for(const s of track){
+      if(s.start>t)break;
+      if(!s.focused||made[s.k]===undefined)continue;
+      const at=now-(t-s.start)*1000;
+      if(!remembered||at>remembered.at+1){
+        remembered={n:made[s.k],at};save('craft',remembered);
+      }
+    }
+  }
+  let pastKey='',past;
+  function shelfStory(){
+    const d=day(),h=hh(),now=Date.now(),yesterday=nightly(d-1),night=nightly(d);
+    if(h>=21||h<9){
+      const n=h>=21?night:yesterday;
+      return {n,title:(h>=5&&h<9?morningLines:nightLines)[n]||whispers[n],label:h>=5&&h<9?'きのうの続き':'おやすみの棚'};
+    }
+    const epoch=Math.floor(now/600000),key=epoch+'/'+weatherLog.at(-1)?.at;
+    if(key!==pastKey){
+      pastKey=key;past=null;
+      for(let i=1;i<=18&&!past;i++){
+        const at=(epoch-i)*600000;
+        const observation=weatherLog.findLast(s=>s.at<=at+599999&&s.at>at-3600000);
+        if(!observation||!['clear','rain'].includes(observation.sky))continue;
+        const steps=plan(epoch-i,Math.floor(((epoch-i+54)%144)/6),observation.sky)[1];
+        const completed=steps.findLast(s=>s.focused&&s.start<600&&made[s.k]!==undefined);
+        if(completed)past={n:made[completed.k],at:at+completed.start*1000};
+      }
+    }
+    const item=remembered&&(!past||remembered.at>=past.at)?remembered:past;
+    if(item&&item.at<=now&&now-item.at<10800000)return {...item,label:'できたての棚',title:whispers[item.n]};
+    const n=h<12?yesterday:night;
+    return {n,label:h<12?'朝のお届けもの':'今夜の予告',title:h<12?whispers[n]:'今夜は「'+names[n]+'」の出番'};
+  }
+  const draw=env.esc;
+  const bar=document.createElement('nav'),dialog=document.createElement('dialog');
+  bar.id='lifeBar';bar.setAttribute('aria-label','しし丸の部屋');
+  dialog.id='lifePanel';dialog.setAttribute('aria-labelledby','lifeTitle');
+  const button=(key,txt,cls='')=>'<button type="button" class="'+cls+'" data-life="'+key+'">'+txt+'</button>';
+  const glyph=path=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  const cam=glyph('M3 6h4l2-3h6l2 3h4v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0');
+  const bow=glyph('M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9C3 9 4 1 8 3Q11 4 12 9Q13 4 16 3C20 1 21 9 12 9');
+  const pair=glyph('M3 20v-2a5 5 0 0 1 10 0v2 M11 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M15 4a3 3 0 1 1 0 6 M16 13q5 0 5 6v1');
+  bar.innerHTML=button('home',icon(1)+'<span>しし丸の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る');
+  room.after(bar);document.body.append(dialog);
+  const stand=document.createElement('button');
+  stand.type='button';stand.id='lifeStand';stand.dataset.life='home';room.append(stand);
+  const mist=document.createElement('span');mist.id='lifeFog';room.append(mist);
+  const skyArt=document.createElement('span');skyArt.id='lifeSky';room.append(skyArt);
+  const slotArt=document.createElement('span');slotArt.id='lifeEffect';room.append(slotArt);
+  let page='',notification='',generation=0,pending=false,lastTick=0,activeGift,delivery,party=null;
+  const tip=t=>'<p class="lf-tip">'+t+'</p>';
+  const tile=(key,n,a,b='')=>button(key,icon(n)+'<span>'+esc(a)+'<small>'+esc(b)+'</small></span><b>›</b>','lf-tile');
+  function paint(key,title,body,parent='home'){
+    generation++;page=key;
+    dialog.innerHTML='<div class="lf-top">'+(key==='home'?'<span></span>':button(parent,'‹','lf-back'))+'<h2 id="lifeTitle">'+title+'</h2>'+button('close','×','lf-x')+'</div><div class="lf-scroll">'+body+'<p id="lifeMsg" role="status"></p></div>';
+    if(!dialog.open)dialog.showModal();
+    document.documentElement.classList.add('lifeOpen');
+    dialog.querySelector('.lf-x').setAttribute('aria-label','閉じる');
+    dialog.querySelector('.lf-back')?.setAttribute('aria-label','戻る');
+    dialog.scrollTop=0;
+  }
+  function notice(msg){if($('#lifeMsg'))$('#lifeMsg').textContent=msg}
+  function keyFor(kind){return 'sl'+kind+'_'+encodeURIComponent(env.name())}
+  function peers(kind){
+    return Object.entries(env.profile()).filter(([k,v])=>k.startsWith('sl'+kind+'_')&&k!==keyFor(kind)&&v).map(([,v])=>v);
+  }
+  function availableGift(){
+    return peers('Gift').filter(g=>giftIds.includes(g.n)&&g.day>=day()-6&&g.day<=day()&&g.id!==local('putAway','')).sort((a,b)=>b.day-a.day)[0];
+  }
+  let refreshed=Date.now(),inFlight;
+  function refresh(){
+    if(inFlight)return inFlight;
+    refreshed=Date.now();
+    inFlight=env.sync().then(()=>tick(true)).catch(()=>{}).finally(()=>inFlight=null);
+    return inFlight;
+  }
+  async function write(kind,value){
+    if(!env.name())throw Error('先にベルの設定で名前を決めてね');
+    if(inFlight)await inFlight;
+    try{await env.sync({[keyFor(kind)]:value});refreshed=Date.now();tick(true)}
+    catch{throw Error('保存できませんでした。電波の良い所でもう一度お試しください')}
+  }
+  function trips(d){
+    return Array.from({length:48},(_,i)=>d*144+i).filter(away);
+  }
+  const questions=['このあと、何を食べたっけ？','この日いちばん笑ったのは？','この日の音、覚えてる？','また行くなら何しよう？','この一枚に題名をつけるなら？','この日の続きを撮るなら？','この日は何を話したっけ？'];
+  let selection='',photo=null,mailEpoch=-1;
+  function pickPhoto(){
+    const d=day(),epoch=Math.floor(Date.now()/600000),last=[...trips(d-1),...trips(d)].filter(e=>e<epoch).at(-1);
+    const ordinal=d*3+trips(d).filter(e=>e<epoch).length;
+    const skip=new Set(local('skip',[])),pool=env.photos().filter(p=>p.date&&p.date<date(d)&&!skip.has(String(p.id)));
+    pool.sort((a,b)=>String(a.id).localeCompare(String(b.id),'en'));
+    const ann=pool.filter(p=>p.date.slice(5)===date(d).slice(5));
+    const choices=ann.length?ann:pool;
+    return {p:choices[ordinal%choices.length],last,ann:!!ann.length};
+  }
+  function updateMail(){
+    mailEpoch=Math.floor(Date.now()/600000);
+    const result=pickPhoto();
+    photo=result.p;delivery=result;
+    if(page==='memory'&&dialog.open&&selection!==String(photo?.id))memory();
+  }
+  function memory(){
+    const p=photo;selection=String(p?.id);
+    if(!p)return paint('memory','思い出配達便',tip('配達できる過去のチェキがまだないみたい。')+button('resetSkip','この端末の非表示を解除','lf-soft'));
+    const topic=(p.tags||[]).find(t=>t&&t.length<=14);
+    const label=delivery.ann?'あの日の記念便':topic?'#'+topic+' 便':'思い出配達便';
+    const question=questions[delivery.last%questions.length];
+    paint('memory',esc(label),'<div class="lf-mail"><div>'+img(thumb(p))+'<small>'+esc(p.date)+'</small></div><strong>'+question+'</strong></div>'+
+      button('album','このチェキを開く','lf-primary')+button('ticket','また行きたい切符を置く','lf-soft')+
+      tip('ふたりが同じ一枚を選ぶとペア切符に。選び直すと前の希望は入れ替わります。')+button('skip','この端末の配達から外す','lf-link')+button('resetSkip','非表示を解除','lf-link'));
+    const rev=generation;
+    ticketHash(p).then(hash=>{
+      if(generation!==rev)return;
+      if(env.profile()[keyFor('Ticket')]===hash){
+        const match=peers('Ticket').includes(hash);
+        dialog.querySelector('[data-life=ticket]').textContent=match?'ペア切符ができたよ！':'切符を置きました';
+        dialog.querySelector('[data-life=ticket]').disabled=true;
+      }
+    }).catch(()=>{});
+  }
+  async function ticketHash(p){
+    const bytes=new TextEncoder().encode('shishi-trip/'+env.account()+'/'+p.id);
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function matched(){
+    const hash=env.profile()[keyFor('Ticket')];
+    if(!hash||!peers('Ticket').includes(hash))return;
+    const photos=env.photos();
+    const index=(await Promise.all(photos.map(ticketHash))).indexOf(hash);
+    return photos[index];
+  }
+  function gifts(){
+    const g=availableGift(),out=env.profile()[keyFor('Gift')];
+    paint('gifts','小さな贈り物',(g?tile('unwrap',g.n,'届いた '+names[g.n],'棚で見る'):'')+
+      tip('ひとつ選んで、相手の棚へ。お返しも既読もありません。')+
+      '<div class="lf-choices">'+giftIds.map(n=>button('pick-'+n,icon(n)+'<span>'+names[n]+'</span>')).join('')+'</div>'+
+      tip(out?'前に贈ったものは「'+esc(names[out.n]||'贈り物')+'」。次に贈ると入れ替わります。':'贈ったものは最長7日間、相手の棚に残ります。'));
+  }
+  function unwrap(){
+    const g=availableGift();if(!g)return gifts();
+    const lounge=hh()<8||hh()>=19;
+    const who=[8,14,0,1].includes(g.n)?'companion':'sunny';
+    const action=({8:'salmon',9:'udon',10:'tea',11:'icecream',14:'flowers',0:lounge?'hug':'happy',7:lounge?'onigiri':'sushi',1:lounge?'cookies':'cake'})[g.n];
+    const actor=(who==='sunny'&&lastSky==='clear'||who==='companion'&&lastSky==='rain')?pose(who,action):pose('',giftPose(g.n,lounge));
+    paint('unwrap','お届けものです','<div class="lf-stage">'+img(actor)+icon(g.n)+'</div><h3>'+names[g.n]+'</h3>'+tip(whispers[g.n])+button('home','棚に飾っておく','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
+  }
+  function story(){
+    const s=shelfStory(),ev=occasion(day()),wx=outside();
+    paint('home','しし丸の部屋','<div class="lf-note">'+icon(s.n)+'<div><small>'+s.label+'　/　'+names[s.n]+'</small><strong>'+esc(s.title)+'</strong></div></div>'+
+      (activeGift?tile('unwrap',activeGift.n,'小さな贈り物が届いたよ',names[activeGift.n]):'')+
+      (ev?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
+      '<div id="lf-ticket"></div>'+tile('memory',12,'思い出配達便',photo?photo.date+' の一枚':'しし丸の配達先')+
+      tile('outside',wx?.n??3,wx?.title||'窓の外と、今日の暮らし','季節のおはなし')+
+      (env.profile()[keyFor('Ticket')]?button('revoke','また行きたい切符を取り下げる','lf-link'):'')+tile('book',6,'観察アルバム','この端末だけのミニチェキ')+
+      tile('settings',15,'お祝いと部屋の使い方','誕生日・記念日・遊び方')+
+      '<div class="lf-actions">'+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+'</div>');
+    const rev=generation;
+    matched().then(p=>{if(p&&rev===generation)$('#lf-ticket').innerHTML=tile('pairTicket',13,'ふたりのペア切符',p.date+' の一枚')}).catch(()=>{});
+  }
+  function settings(){
+    const birth=env.profile()[keyFor('Birthday')]||'';
+    const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
+      const v=String(i+1).padStart(2,'0');return '<option value="'+v+'" '+(value===v?'selected':'')+'>'+(i+1)+label+'</option>';
+    }).join('')+'</select>';
+    paint('settings','お祝いと使い方',tip('小さな棚には作ったものを約3時間。夜9時からは朝まで特別な一品が残るよ。配達から戻ったら、前のチェキを見にきてね。')+
+      tip('ふたりで「集合」に参加すると3人だけの時間に。ふだんの利用状況や既読は伝わりません。')+
+      '<div>自分の誕生日（月日だけを共有）<div>'+select('month',12,birth.slice(0,2),'月')+select('day',31,birth.slice(3),'日')+'</div></div>'+
+      button('birthday','誕生日を登録','lf-primary')+(birth?button('forget','登録を解除','lf-link'):'')+tip('ふたりの記念日はベルの「ふたりの記録」から。写真の場所や誕生日を自動で推測することはありません。'));
+  }
+  // A rendezvous exists only while both people explicitly keep this screen open.
+  // No database rows, presence tracking, names, or photos on the broadcast channel.
+  const gatherings=[
+    ['一緒にごはん','salmon','udon','tea','今日は好きなものを並べよう'],
+    ['おうち映画館','tea','icecream','movie','上映まであと少し！'],
+    ['記念撮影','camera','wave','wave','せーの、はいチーズ！'],
+    ['おやつ会','cake','icecream','cake','一口ずつ交換しよっ'],
+    ['のんびり休憩','album','album','read','同じページで笑っちゃった'],
+    ['ゲーム大会','cheer','laugh','game','次はふたりの番！']
+  ];
+  let meetIndex=0;
+  const trio=()=>{
+    const [,girl,boy,lion]=gatherings[meetIndex],h=hh(),home=h<8||h>=19;
+    return [pose('companion',home&&meetIndex===5?'game':girl),pose('',home?lion:meetIndex===0?'eat':meetIndex===3?'tea':'wave'),pose('sunny',home&&meetIndex===5?'game':boy)];
+  };
+  const period=()=>room.classList.contains('night')?'night':room.classList.contains('evening')?'evening':'day';
+  function group(){
+    const g=gatherings[meetIndex];
+    paint('party',g[0],'<div class="lf-trio" style="background-image:url(bg/post-'+period()+'.webp)">'+trio().map(img).join('')+'</div>'+
+      '<h3>'+g[4]+'</h3>'+button('groupSnap',cam+' 3人を撮る','lf-primary')+button('nextGroup','次の遊びへ','lf-soft')+button('leave','集合を終える','lf-link'));
+  }
+  function leave(){
+    const live=party;party=null;
+    if(!live)return;
+    clearInterval(live.timer);
+    if(live.channel)sb.removeChannel(live.channel).catch(()=>{});
+  }
+  function partyMenu(msg=''){
+    leave();
+    paint('invite','3人で集合', '<div class="lf-lineup">'+[pose('companion','wave'),pose('','wave'),pose('sunny','wave')].map(img).join('')+'</div>'+
+       tip('ふたりでそれぞれ「参加する」を押すと、3人が集まります。相手に参加が伝わるのは、お互いにこの画面を開いている間だけ。')+
+       button('join','参加する','lf-primary')+tip('待ち時間は3分。閉じるか、アプリを離れると終了します。'));
+    if(msg)notice(msg);
+  }
+  async function digest(text){
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  async function join(){
+    if(!env.account()||!env.name())throw Error('接続と名前の設定を確認してください');
+    const live=party={begin:Date.now(),seen:0};
+    paint('party','集合の待ち合わせ',icon(13,'lf-big')+tip('もうひとりが参加すると始まるよ。')+button('leave','待ち合わせをやめる','lf-soft'));
+    const token=await digest('room-meeting/'+env.account()),who=await digest(token+env.name());
+    if(party!==live||!dialog.open)return;
+    const ch=live.channel=sb.channel('room-'+token,{config:{broadcast:{self:false}}});
+    const send=(type,index)=>ch.send({type:'broadcast',event:'meet',payload:{type,who,index}}).catch(()=>{});
+    live.next=()=>{meetIndex=(meetIndex+1)%gatherings.length;group();send('play',meetIndex)};
+    ch.on('broadcast',{event:'meet'},({payload:p})=>{
+      if(party!==live||!dialog.open||document.hidden||!p||p.who===who||!['here','ok','play'].includes(p.type))return;
+      const first=!live.seen;live.seen=Date.now();
+      if(first)meetIndex=day()%gatherings.length;
+      if(p.type==='play'&&Number.isInteger(p.index)&&gatherings[p.index])meetIndex=p.index;
+      if(first||p.type==='play')group();
+      if(p.type==='here')send('ok');
+    }).subscribe(status=>{
+      if(party!==live)return;
+      if(status==='SUBSCRIBED'){live.ready=true;send('here')}
+      if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))partyMenu('接続できませんでした。もう一度試してね');
+    });
+    live.timer=setInterval(()=>{
+      if(party!==live)return clearInterval(live.timer);
+      if(!dialog.open||document.hidden)return leave();
+      if(live.seen?Date.now()-live.seen>12000:Date.now()-live.begin>180000)return partyMenu('待ち合わせを終了しました');
+      if(live.ready)send('here');
+    },3000);
+  }
+  // Recompose public room layers only. Private album thumbnails never enter the canvas.
+  const loadImage=src=>{const i=new Image();i.src=src;return i.decode().then(()=>i)};
+  let shot=null;
+  async function snap(together){
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    canvas.width=1200;canvas.height=700;
+    const r=room.getBoundingClientRect(),h=hh(),night=period(),sleep=room.classList.contains('sleeping')&&!together;
+    const layers=[];
+    function layer(src,x,y,w,h,flip=false){layers.push({source:typeof src==='string'?loadImage(src):src,x,y,w,h,flip})}
+    function copy(el,src,flip=false){
+      if(!el||!el.getClientRects().length||!src)return;
+      const b=el.getBoundingClientRect();
+      layer(src,1120*(b.left-r.left)/r.width,482*(b.top-r.top)/r.height,1120*b.width/r.width,482*b.height/r.height,flip);
+    }
+    layer('bg/post-'+night+'.webp',0,0,1120,482);
+    for(const c of room.querySelectorAll('.roomWin canvas:not([hidden])')){
+      const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
+      clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
+    }
+    if(together)trio().forEach((src,i)=>layer(src,80+i*334,156,300,300));
+    else{
+      copy($('#lifeStand img'),$('#lifeStand img')?.src);
+      copy($('#awaySign'),'bg/home/away.webp');
+      copy($('#roomCompanion img'),$('#roomCompanion img').src);
+      copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
+    }
+    const caption=together?gatherings[meetIndex][0]:room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
+    const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
+    const items=await Promise.all(layers.map(l=>l.source));
+    ctx.fillStyle='#fffdf5';ctx.fillRect(0,0,1200,700);ctx.save();ctx.translate(40,40);
+    ctx.beginPath();ctx.rect(0,0,1120,482);ctx.clip();
+    layers.forEach(({x,y,w,h,flip},i)=>{
+      ctx.save();
+      if(i===1&&!together&&!room.classList.contains('away')){ctx.fillStyle='#95522b';ctx.fillRect(450,246,220,12)}
+      if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);x=y=0}
+      if(i){ctx.shadowColor='#36180755';ctx.shadowBlur=7;ctx.shadowOffsetY=5}
+      ctx.drawImage(items[i],x,y,w,h);ctx.restore();
+    });
+    if(sleep){ctx.fillStyle='#0a183c70';ctx.fillRect(0,0,1120,482)}
+    ctx.restore();ctx.fillStyle='#3d3129';ctx.font='bold 46px sans-serif';ctx.fillText(caption,55,624);
+    ctx.fillStyle='#806c57';ctx.font='30px monospace';ctx.textAlign='right';ctx.fillText(time,1144,622);
+    return canvas.toDataURL('image/jpeg',.9);
+  }
+  function storeShot(mode,id,value){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('shishi-observation',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('cards');
+      req.onerror=()=>reject(req.error);
+      req.onsuccess=()=>{
+        const db=req.result,tx=db.transaction('cards',mode==='list'?'readonly':'readwrite'),cards=tx.objectStore('cards');
+        const op=mode==='list'?cards.getAll():mode==='put'?cards.put(value,id):cards.delete(id);
+        tx.oncomplete=()=>{db.close();resolve(op.result)};
+        tx.onabort=()=>{db.close();reject(tx.error)};
+      };
+    });
+  }
+  async function camera(together){
+    const data=snap(together);
+    leave();paint('camera','観察カメラ',tip('ミニチェキを作っています…'));
+    const rev=generation,src=await data;
+    if(generation!==rev||!dialog.open)return;
+    shot={src,id:Date.now()};showShot(false);
+  }
+  function showShot(saved){
+    paint('camera','観察カメラ','<div class="lf-print">'+img(shot.src)+'</div>'+tip('部屋の様子をミニチェキにしました。壁の写真と吹き出しは写りません。')+
+      (saved?button('book','観察アルバムを見る','lf-soft'):button('saveShot','この端末に残す','lf-primary'))+
+      button('shareShot','画像を共有・保存','lf-soft')+(saved?button('delShot','この一枚を削除','lf-link'):''),saved?'book':'home');
+  }
+  async function book(){
+    const rev=generation,list=await storeShot('list');
+    if(generation!==rev)return;
+    paint('book','観察アルバム',tip('ここに残したチェキは、この端末だけで見られます。サイトデータを消すと削除されます。')+
+      (list.length?'<div class="lf-book">'+list.reverse().map(s=>button('card-'+s.id,img(s.src))).join('')+'</div>':tip('「撮る」で最初の一枚を残してね。'))+button('snap',cam+' 今の部屋を撮る','lf-primary'));
+  }
+  async function shareShot(){
+    const data=atob(shot.src.split(',')[1]),file=new File([Uint8Array.from(data,c=>c.charCodeAt(0))],'room-'+shot.id+'.jpg',{type:'image/jpeg'});
+    if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]});
+    const a=document.createElement('a');a.href=shot.src;a.download=file.name;a.click();
+  }
+  function eventPage(){
+    const ev=occasion(day())||['今月の記念切手',monthStamp(day())];
+    paint('event','お祝いの切手','<div class="lf-stamp"><small>SHISHI POST</small>'+icon(ev[1])+'<small>'+date(day()).replaceAll('-','.')+'</small></div><h3>'+esc(ev[0])+'</h3>'+tip('今日の棚に、お祝いのしるし。')+button('memory','思い出配達便を見る','lf-primary'));
+  }
+  function viewOutside(){
+    const wx=outside(),today=date(day()),month=Number(today.slice(5,7)),n=monthStamp(day());
+    const line=['初夢、覚えてる？','あったかいもの飲む？','お花見、行きたいね','お弁当を持って出発！','風に乗れるかな','雨のち虹を待っています','夏のお花が咲いたよ','夏休みはどこ行く？','秋の小旅行、計画中','おやつの季節だね','手をあっためてね','年末の準備中だよ'][month-1];
+    paint('outside','窓の向こう',icon(wx?.n??n,'lf-big')+'<h3>'+esc(wx?.title||line)+'</h3>'+tip('今月の切手　・　'+names[n])+button('event','記念切手を見る','lf-soft')+button('settings','お祝いの設定','lf-link'));
+  }
+  async function action(key){
+    if(pending)return;
+    if(!['nextGroup','groupSnap'].includes(key))leave();
+    if(key==='close'){dialog.close();return}
+    if(key==='home'||key==='leave'){updateMail();story();return}
+    if(key==='event')return eventPage();
+    if(key==='settings')return settings();
+    if(key==='outside')return viewOutside();
+    if(key==='gifts')return gifts();
+    if(key==='memory'){updateMail();return memory()}
+    if(key==='unwrap')return unwrap();
+    if(key==='party')return partyMenu();
+    if(key==='join')return join();
+    if(key==='nextGroup')return party?.next?.();
+    if(key==='awayGift'){const g=availableGift();if(g)save('putAway',g.id);tick(true);return story()}
+    if(key==='album'||key==='pairOpen'){
+      const target=key==='album'?photo:await matched();
+      if(!target||!env.photos().some(p=>p.id===target.id))throw Error('今はこの一枚を開けません');
+      dialog.close();openPhoto(target.id);return;
+    }
+    if(key==='skip'||key==='resetSkip'){
+      if(!save('skip',key==='skip'?[...new Set([...local('skip',[]),String(photo.id)])]:[]))throw Error('この端末で保存できませんでした');
+      updateMail();return memory();
+    }
+    if(key==='pairTicket'){
+      const match=await matched();
+      if(!match)throw Error('ペア切符を確認できませんでした');
+      return paint('pairTicket','ふたりのペア切符',icon(13,'lf-big')+'<h3>'+esc(match.date)+' の思い出へ</h3>'+tip('ふたりとも「また行きたい」を選んだよ。次はいつにする？')+button('pairOpen','この一枚を開く','lf-primary'));
+    }
+    if(key.startsWith('pick-')){
+      const n=Number(key.slice(5));if(!giftIds.includes(n))return;
+      return paint('send','贈り物を包む',icon(n,'lf-big')+'<h3>'+names[n]+'</h3>'+tip('相手の棚に届けます。前の贈り物は入れ替わります。')+button('send-'+n,'この贈り物を届ける','lf-primary'),'gifts');
+    }
+    if(key==='snap'||key==='groupSnap')return camera(key==='groupSnap');
+    if(key==='book')return book();
+    if(key.startsWith('card-')){
+      shot=(await storeShot('list')).find(s=>s.id===Number(key.slice(5)));
+      if(shot)showShot(true);return;
+    }
+    if(key==='shareShot')return shareShot();
+    if(key==='delShot')return paint('remove','この一枚を削除？',tip('この端末の観察アルバムから消えます。')+button('remove','削除する','lf-primary')+button('book','やめる','lf-soft'),'book');
+    pending=true;
+    const rev=generation,valid=()=>dialog.open&&generation===rev;
+    try{
+      if(key==='saveShot'){await storeShot('put',shot.id,shot);if(valid())showShot(true)}
+      if(key==='remove'){await storeShot('delete',shot.id);if(valid())await book()}
+      if(key==='birthday'||key==='forget'){
+        const birth=$('#lf-month').value+'-'+$('#lf-day').value;
+        if(key==='birthday'&&(!/^\d\d-\d\d$/.test(birth)||new Date('2000-'+birth).toISOString().slice(5,10)!==birth))throw Error('誕生日を選んでください');
+        await write('Birthday',key==='forget'?null:birth);
+        if(valid()){settings();notice('設定を保存しました')}
+      }
+      if(key==='revoke'){
+        await write('Ticket',null);
+        if(valid()){story();notice('切符を取り下げました')}
+      }
+      if(key==='ticket'){
+        await write('Ticket',await ticketHash(photo));
+        if(valid()){memory();notice('切符を置きました。ふたりの希望が重なると棚に届きます')}
+      }
+      if(key.startsWith('send-')){
+        const n=Number(key.slice(5));if(!giftIds.includes(n))return;
+        notice('お届け中…');
+        await write('Gift',{day:day(),n,id:crypto.randomUUID()});
+        if(valid())paint('sent','お届けしました',icon(n,'lf-big')+tip(names[n]+'を相手の棚へ。開封のお知らせは届きません。')+button('close','部屋に戻る','lf-primary'));
+      }
+    }finally{pending=false}
+  }
+  function click(e){
+    const btn=e.target.closest('[data-life]');if(!btn)return;
+    e.stopPropagation();
+    action(btn.dataset.life).catch(err=>{
+      if(err.name!=='AbortError')notice(err.name==='Error'?err.message:'操作を完了できませんでした。もう一度お試しください');
+    });
+  }
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();else click(e)});
+  dialog.addEventListener('close',()=>{leave();generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
+  bar.addEventListener('click',click);stand.addEventListener('click',click);
+  function tick(force=false){
+    const now=Date.now();
+    if(!force&&Math.abs(now-lastTick)<4000)return;
+    lastTick=now;
+    if(now-refreshed>90000&&!document.hidden&&!pending)refresh();
+    if(mailEpoch!==Math.floor(now/600000))updateMail();
+    const storyItem=shelfStory(),ev=occasion(day()),wx=outside(),minute=Math.floor(now/60000),tm=minute%20;
+    activeGift=availableGift();
+    const present=activeGift&&minute%3!==2;
+    const partyDay=ev&&!present&&minute%2===0;
+    const item=present?activeGift.n:partyDay?ev[1]:storyItem.n;
+    const landed=minute-delivery.last*10;
+    const letter=photo&&landed>=10&&landed<70;
+    const matchedTicket=env.profile()[keyFor('Ticket')]&&peers('Ticket').includes(env.profile()[keyFor('Ticket')]);
+    const [n,label,link]=present?[item,'贈り物が届いたよ','unwrap']:partyDay?[item,ev[0],'event']:
+      matchedTicket&&minute%3===0?[13,'ペア切符が届いたよ','pairTicket']:
+      letter&&minute%2===0?[12,'思い出配達便','memory']:wx&&minute%3===1?[wx.n,wx.title,'outside']:[item,storyItem.title,'home'];
+    const headline=bar.firstElementChild;
+    if(headline.textContent.trim()!==label+' ›'||headline.dataset.life!==link){
+      headline.dataset.life=link;headline.innerHTML=icon(n)+'<span>'+esc(label)+'</span> <b>›</b>';
+    }
+    if(stand.dataset.item!==String(item)){
+      stand.innerHTML=icon(item);stand.dataset.item=item;
+      stand.setAttribute('aria-label','部屋の棚を開く・'+names[item]);
+    }
+    const guest=env.guest();
+    mist.classList.toggle('show',hh()>=6&&hh()<23&&tm===3);
+    const weather=env.weather(),md=date(day()).slice(5),night=hh()>=18;
+    const sky=lastSky==='snow'?'⛄':weatherEvent?.n===5&&now-weatherEvent.at<1800000?'🌈':
+      night&&/^(08-1[1234]|12-1[2345])$/.test(md)?'🌠':night&&Math.abs(lunar(day())-14.76)<.65?'🌕':
+      !night&&/^(03-2[0-9]|04-0[1-9])$/.test(md)?'🌸':weather?.temp>=30?'🎐':'';
+    if(skyArt.textContent!==sky)skyArt.textContent=sky;
+    const nap=guest?.k==='nap';
+    room.classList.toggle('lifeNap',nap);
+    room.classList.toggle('lifeCold',weather?.temp<=7);
+    const sign=ev?'✦':letter?'✉':'';
+    if(slotArt.textContent!==sign)slotArt.textContent=sign;
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(party)partyMenu('アプリを離れたので集合を終了しました')}
+    else{if(Date.now()-refreshed>12000)refresh();tick(true)}
+  });
+  window.addEventListener('pagehide',()=>{if(party){leave();dialog.close()}});
+  return {enrich,remember,tick,observeSky,rare,updateMail,dialog,story,live:()=>party!==null};
+};
