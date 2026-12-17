@@ -1,6 +1,6 @@
 {
-const BUILD='20261217133354';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.4';
+const BUILD='20261217135246';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2102,7 +2102,16 @@ const companionActions={
   wave:'wave',salute:'wave',bento:'sushi',eat:'sushi',tea:'tea',sleep:'album',
   lantern:'tea',yawn:'yawn',book:'album',pajama:'bed',moon:'bed',quilt:'bed',pillow:'bed'
 };
+const shioriActions={
+  ...companionActions,
+  sort:'nod',stamp:'cheer',post:'thanks',phone:'music',till:'thanks',
+  water:'flowers',sweep:'music',ribbon:'happy',idle:'flowers',salute:'nod',
+  eat:'salmon',tea:'cake',lantern:'tea'
+};
 const companionLines={
+  cheer:['やったやった♪'],happy:['うれしうれし♪'],nod:['うむ'],thanks:['ありがとうね'],
+  salmon:['炙りサーモンマヨ'],walk:['てくてく♪','一緒に行こっ'],
+  flowers:['お花、飾ろうね'],music:['この曲、好き♪'],cake:['いちご、半分こ！'],
   tea:['お茶、いれたよ','ひと息つこうね'],camera:['こっち向いて！','雨粒も撮れたよ'],
   letter:['切手、貼るね','お返事くるかな'],parcel:['リボン結べたよ','そっと運ぼうね'],
   wave:['雨宿りしよっ','傘、忘れずにね'],sushi:['一口どうぞ！','おすし、大好き'],
@@ -2115,8 +2124,8 @@ const sunnyLines={
   album:['科学館、また行こう','また撮りに行こう'],yawn:['眠くなってきた','ふぁ〜…'],bed:['すやすや…','あと５分…']
 };
 const visitors={
-  clear:{folder:'room-poses/sunny/',lines:sunnyLines},
-  rain:{folder:'room-poses/companion/',lines:companionLines}
+  clear:{name:'将吾丸',actions:companionActions,travel:'letter',folder:'room-poses/sunny/',lines:sunnyLines},
+  rain:{name:'栞丸',actions:shioriActions,travel:'walk',folder:'room-poses/companion/',lines:companionLines}
 };
 let visitor,companionReply,companionHide;
 function quietCompanion(){
@@ -2138,10 +2147,10 @@ function companionPose(k,duration){
   const guest=$('#roomCompanion');
   if(guest.hidden)return;
   const img=guest.querySelector('img'),h=tokyoHour();
-  let pose=companionActions[k]||'album';
+  let pose=visitor.actions[k]||'album';
   if(h>=23||h<5)pose='bed';
   else if(h===21&&duration===undefined)pose=k==='lantern'?'album':'yawn';
-  else if(['side','run','cart','sack','carry','bike'].includes(k))pose='letter';
+  else if(['side','run','cart','sack','carry','bike'].includes(k))pose=visitor.travel;
   if(bedPoses.has(k)||pose==='bed'){
     guest.style.transitionDuration='0s';
     guest.style.left='3%';
@@ -2166,6 +2175,8 @@ function companionWeather(sky){
   guest.style.transitionDuration='0s';
   guest.style.left='3%';
   if(!visitor)return;
+  guest.setAttribute('aria-label',visitor.name+'に話しかける');
+  guest.querySelector('.roomBubble').dataset.name=visitor.name;
   // Replace the element so a previous guest cannot linger during image loading.
   const img=new Image();
   img.alt='';
