@@ -1548,7 +1548,10 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 /* v7.9 — 東京の雲 */
 #roomPetImg img{display:block;width:100%}
 #room:is(.wx-cloud,.wx-pcloud,.wx-snow,.wx-fog) > .roomWin[class]:first-child{background:transparent;backdrop-filter:none;border-radius:0}
-.winCloud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.winPeek{z-index:1;filter:brightness(.97) saturate(.93)}
+#room.evening .winPeek{filter:brightness(.9) sepia(.13)}
+#room.night .winPeek{filter:brightness(.81) saturate(.8)}
+.winCloud,.winPeek{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #room:is(.wx-cloud,.wx-pcloud,.wx-snow,.wx-fog,.wx-rain):not(.night)::after{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
   background:linear-gradient(100deg,#192d494d,transparent 57%),radial-gradient(ellipse at 18% 87%,#26334b66,transparent 30%)

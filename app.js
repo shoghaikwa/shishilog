@@ -1,6 +1,6 @@
 {
-const BUILD='20261217194430';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.5';
+const BUILD='20261217195956';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2406,14 +2406,57 @@ function clipGlass(ctx,W,H){
     for(const [y,h] of [[0,83],[93,69],[171,H-171]])panes.rect(x,y,w,h);
   ctx.clip(panes);
 }
+// One visitor outside the glass, on the same Tokyo clock as the room.
+const peekDuration=45;
+function peekSlot(epoch){
+  const local=(epoch+54)%144;
+  return local>=36&&local<138&&local%2===0;
+}
+const peekSheet=new Image();
+let peekVisit;
+function windowPeek(now){
+  const canvas=$('.winPeek'),epoch=Math.floor(now/600000),t=(now%600000)/1000;
+  if(!peekSlot(epoch)||t>=peekDuration){
+    canvas.hidden=true;
+    return;
+  }
+  if(!peekSheet.src)peekSheet.src='bg/home/peek.webp';
+  if(!peekSheet.naturalWidth)return;
+  if(peekVisit?.epoch!==epoch||t<1.5){
+    const slot=epoch/2,day=Math.floor((epoch+54)/144);
+    const row=visitor===visitors.rain?0:visitor===visitors.clear?1:(slot+day)%2;
+    const pose=((visitor?slot:Math.floor(slot/2))+day)%4;
+    peekVisit={epoch,row,pose};
+  }
+  // If the guest comes inside during a weather update, end this visit.
+  const {row,pose}=peekVisit;
+  if(visitor===(row?visitors.rain:visitors.clear))peekVisit.ended=true;
+  if(peekVisit.ended){canvas.hidden=true;return}
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();clipGlass(ctx,w,h);
+  const moving=motionOK(),edge=Math.min(1,t/1.6,(peekDuration-t)/1.6);
+  const rise=moving?edge*edge*(3-2*edge):1;
+  const sway=moving?Math.sin(t*1.25+pose):0;
+  const x=(pose%2?112:184)+[0,5,0,-4][pose]+sway*4;
+  const y=34+(1-rise)*h+Math.abs(sway)*4;
+  ctx.translate(x,y+110);
+  ctx.rotate(sway*[.03,.06,.025,.05][pose]);
+  ctx.globalAlpha=.96;
+  ctx.drawImage(peekSheet,pose*256,row*256,256,256,-110,-110,220,220);
+  ctx.restore();
+  canvas.hidden=false;
+}
 function createRoomRain(canvas){
   const ctx=canvas.getContext('2d');
   if(!ctx)return ()=>{};
   const W=canvas.width,H=canvas.height,random=Math.random;
   clipGlass(ctx,W,H);
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let visible=true,level=0,night=false,evening=false,frame=0,last=0,t=0;
-  let drops=[],rain=[],mist;
+  let visible=true,level=0,frame=0,last=0,t=0;
+  let drops=[],rain=[];
   function streak(){
     const depth=random();
     return {x:random()*(W+60),y:random()*H,depth,
@@ -2425,7 +2468,6 @@ function createRoomRain(canvas){
   function draw(dt){
     t+=dt;
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle=mist;ctx.fillRect(0,0,W,H);
     const wind=.1+.06*Math.sin(t*1.4)+.025*Math.sin(t*3.7);
     ctx.lineCap='round';
     for(const s of rain){
@@ -2479,14 +2521,9 @@ function createRoomRain(canvas){
   }).observe(canvas);
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
-  return (code,period)=>{
+  return code=>{
     level=code===null?0:[51,53,55,56,57,61,80].includes(code)?1:[65,82,95,96,99].includes(code)?3:2;
     if(level){
-      night=period==='night';evening=period==='evening';
-      mist=ctx.createLinearGradient(0,0,0,H);
-      mist.addColorStop(0,night?'#233653e0':evening?'#49546aca':'#4c677ce0');
-      mist.addColorStop(.58,night?'#435c7b99':evening?'#89919dbc':'#91aabccc');
-      mist.addColorStop(1,night?'#162c4c55':'#7d99ae80');
       rain=Array.from({length:[0,27,54,92][level]},streak);
       drops=Array.from({length:level*23+20},()=>bead());
     }else{rain=[];drops=[]}
@@ -2499,6 +2536,16 @@ function drawClouds(canvas,weather,period,cover){
   if(!ctx)return;
   const W=canvas.width,H=canvas.height;
   ctx.clearRect(0,0,W,H);
+  if(weather==='rain'){
+    ctx.save();clipGlass(ctx,W,H);
+    const night=period==='night',evening=period==='evening';
+    const mist=ctx.createLinearGradient(0,0,0,H);
+    mist.addColorStop(0,night?'#233653e0':evening?'#49546aca':'#4c677ce0');
+    mist.addColorStop(.58,night?'#435c7b99':evening?'#89919dbc':'#91aabccc');
+    mist.addColorStop(1,night?'#162c4c55':'#7d99ae80');
+    ctx.fillStyle=mist;ctx.fillRect(0,0,W,H);
+    ctx.restore();return;
+  }
   if(!['cloud','pcloud','snow','fog'].includes(weather))return;
   ctx.save();clipGlass(ctx,W,H);
   const partial=weather==='pcloud',night=period==='night',sunset=period==='evening';
@@ -2543,7 +2590,7 @@ function roomSky(){
   companionWeather(w);
   drawClouds(r.querySelector('.winCloud'),w,per,cover);
   if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
-  roomRain?.(w==='rain'?c:null,per);
+  roomRain?.(w==='rain'?c:null);
   const mo=new Date().getMonth();r.classList.toggle('se-spring',mo>=2&&mo<=3);r.classList.toggle('se-autumn',mo>=9&&mo<=10)}
 // Each album milestone makes another bulb on the garland shimmer.
 const roomMilestones=[10,25,40,55,70,85,100,120,150,200,250];
@@ -2681,6 +2728,7 @@ function planHome(epoch,h,sky){
     const d=seconds||Math.max(.9,Math.min(3.6,distance/(mode==='run'?19:11)));
     add(who,distance<2?(who===pet?'idle':'wave'):who===pet?mode:'walk',x,y,d,'',distance>=2);
   }
+  const peeking=peekSlot(epoch);
   const windowSeat=pair?54:20;
   // Each recipe is a destination, a short sequence and optionally a second destination.
   const work=[
@@ -2725,6 +2773,8 @@ function planHome(epoch,h,sky){
   function task(who,menu){
     const [x,first,to,second,mode]=choose(who,menu);
     function perform(at,poses,how){
+      // Leave the sightline to the window clear for the first visit.
+      if(peeking&&who.t<peekDuration&&!deliverySlot(epoch))at=Math.max(at,who===pet?50:29);
       const back=at>=70||at<20;
       travel(who,at,back?12:4,how);
       for(const k of poses.split(' ')){
@@ -2884,6 +2934,7 @@ function homeRender(step,id,t){
 }
 function roomAct(){
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
+  windowPeek(Date.now());
   if(roomBusy){
     // A tap or photo notification can span a shift boundary.
     const wrap=$('#roomPetImg'),src=roomSprite(wrap.dataset.pose,tokyoHour())+'.webp';
@@ -3044,6 +3095,7 @@ function roomStart(){
   }else window.addEventListener('scroll',resume,{passive:true});
   window.addEventListener('resize',roomBubbleFit);
   const prePoses=()=>{
+    if(!peekSheet.src)peekSheet.src='bg/home/peek.webp';
     [...Object.values(ROOM_POSES),...Array.from({length:9},(_,i)=>'bg/home/step'+i)].forEach(id=>{const i=new Image();i.src=id+'.webp'});
   };
   if(window.requestIdleCallback)requestIdleCallback(prePoses,{timeout:5000});else setTimeout(prePoses,3000);
@@ -3051,7 +3103,8 @@ function roomStart(){
   const loop=()=>{
     clearTimeout(timer);
     if(document.hidden){home.current=[];return}
-    timer=setTimeout(loop,!home.visible||dlg.open?1000:home.walking?80:300);
+    const peekMotion=!r.querySelector('.winPeek').hidden&&motionOK();
+    timer=setTimeout(loop,!home.visible||dlg.open?1000:peekMotion?50:home.walking?80:300);
     if(home.visible){
       if(!home.lastWall||Math.abs(Date.now()-home.lastWall)>5000){
         home.lastWall=Date.now();roomSky();roomWall();
