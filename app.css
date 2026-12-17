@@ -1973,3 +1973,17 @@ button.composeMail{width:100%;border:0;flex:none}
  #room #roomCompanion:is([data-action=golf],[data-action=nod],[data-action=thanks]) img{animation:leanIn 2.4s infinite;transform-origin:bottom}
  #roomPet[data-action=lantern]::after{content:'';position:absolute;inset:36% -10% 0 36%;background:radial-gradient(#ffd678a8,transparent 65%);animation:glimmer 2s infinite;pointer-events:none}
 }
+
+/* Delivery rounds: keep the postbox and the visitor accessible. */
+#room.away :is(#roomPet,#roomShelf,.viewOutside,.sortMail){display:none}
+#room.away{cursor:default}
+#awaySign:not([hidden]){
+  position:absolute;z-index:3;left:32%;bottom:6%;width:36%;aspect-ratio:640/474;
+  background:url(bg/home/away.webp) center/contain no-repeat;
+  filter:drop-shadow(0 1cqw .8cqw #30160966);pointer-events:none;
+}
+#awaySign span{
+  position:absolute;top:46.5%;left:10%;width:80%;transform:translateY(-50%);
+  text-align:center;color:#512d17;font:700 4cqw/1.35 zatsuA,zatsuB,cursive;
+}
+#awaySign b{color:#a5361f;font-size:1.12em}

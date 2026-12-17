@@ -1,6 +1,6 @@
 {
-const BUILD='20261217153251';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='11.2';
+const BUILD='20261217154922';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2631,6 +2631,20 @@ function roomShift(){
   const h=tokyoHour();
   return roomShifts.find((s,i)=>h>=s[0]&&h<(roomShifts[i+1]?.[0]??24))||roomShifts.at(-1);
 }
+// Two short delivery rounds per Tokyo day. Shared across devices, even offline.
+function deliverySlot(epoch){
+  const local=epoch+54,day=Math.floor(local/144),slot=local%144;
+  const seed=Math.imul(day,2654435761)>>>0;
+  return slot===9*6+seed%18||slot===14*6+(seed>>>12)%18;
+}
+function setDeliveryAway(away){
+  const room=$('#room');
+  if(room.classList.contains('away')===away)return;
+  room.classList.toggle('away',away);
+  $('#awaySign').hidden=!away;
+  $('#roomBubble').hidden=true;
+  if(away)room.classList.remove('sleeping');
+}
 // A ten-minute slice is reconstructed from Tokyo time, not from the last page load.
 // Each resident picks an overdue activity, travels to it and completes its steps.
 // Shared appointments are the only points at which their timelines synchronise.
@@ -2710,7 +2724,19 @@ function planHome(epoch,h,sky){
     ['stretch',rain?'music':'guitar','この曲、知ってる？','一緒に歌おう♪','wave',rain?'cheer':'laugh','もう一回！']
   ];
   if(lunch||h===19)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
-  if(h>=22||h<5){
+  if(deliverySlot(epoch)){
+    add(pet,'sack',68,5,3,'配達に行ってきます！');
+    travel(pet,103,6,'sack',2);
+    add(pet,'away',103,6,590);
+    travel(pet,68,5,'side',2);
+    add(pet,'wave',68,5,3,'ただいま！');
+    if(pair){
+      // Keep the guest by the window and skip conversations with the absent postman.
+      friend.x=16;
+      const solo=leisure.map(([x,poses])=>[x<25?14:19,poses]);
+      while(friend.t<600)task(friend,solo);
+    }
+  }else if(h>=22||h<5){
     while(pet.t<600){
       const reading=h===22&&epoch%6<2;
       const duration=40+rand()*38;
@@ -2827,8 +2853,7 @@ function homeRender(step,id,t){
 }
 function roomAct(){
   if(document.hidden||roomBusy||dlg.open||$('#briefing')||$('#splash'))return;
-  if(roomJobs.size&&!roomJobTimer)playRoom();
-  if(roomBusy)return;
+
   const now=Date.now(),epoch=Math.floor(now/600000),t=now/1000-epoch*600;
   const sky=visitor===visitors.rain?'rain':visitor?'clear':'solo';
   const key=epoch+sky;
@@ -2840,7 +2865,13 @@ function roomAct(){
     home.current=[];home.spoken=[];
   }
   const [lion,guest]=home.tracks.map(track=>track.find(s=>s.end>t));
-  homeRender(lion,0,t);
+  const away=lion.k==='away';
+  setDeliveryAway(away);
+  if(!away){
+    if(roomJobs.size&&!roomJobTimer)playRoom();
+    if(roomBusy)return;
+    homeRender(lion,0,t);
+  }
   if(guest)homeRender(guest,1,t);
   home.walking=lion.moving||guest?.moving;
 }
@@ -2883,7 +2914,7 @@ function roomActs(){
 }
 function playRoom(){
   roomJobTimer=null;
-  if(!roomJobs.size)return;
+  if(!roomJobs.size||$('#room').classList.contains('away'))return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
   if(roomBusy||dlg.open||$('#askd').open||$('#splash')||$('#briefing')){
@@ -2943,6 +2974,8 @@ function roomStart(){
   if(!r)return;
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
+  const now=Date.now();
+  setDeliveryAway(deliverySlot(Math.floor(now/600000))&&now%600000>=5000&&now%600000<595000);
   try{roomSky();roomWall();roomWeather()}catch(e){}
   setInterval(()=>{if(!document.hidden)roomWeather()},60000);
   window.addEventListener('online',roomWeather);
@@ -2984,6 +3017,7 @@ function roomStart(){
   r.addEventListener('click',e=>{
     if(e.target.closest('#roomCompanion'))return companionSay();
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
+    if(r.classList.contains('away'))return;
     if(e.target.closest('.viewOutside')){
       const sky=r.classList.contains('wx-cloud')?'くもり':r.classList.contains('wx-pcloud')?'晴れ時々くもり':roomWx?WXN[wxName(roomWx.code)]:'';
       const line=roomWx?'東京は'+sky+'、'+Math.round(roomWx.temp)+'℃だよ':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
