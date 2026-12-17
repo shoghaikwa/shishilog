@@ -1,6 +1,6 @@
 {
-const BUILD='20261217135814';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.6';
+const BUILD='20261217142429';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='10.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2102,6 +2102,12 @@ const companionActions={
   wave:'wave',salute:'wave',bento:'sushi',eat:'sushi',tea:'tea',sleep:'album',
   lantern:'tea',yawn:'yawn',book:'album',pajama:'bed',moon:'bed',quilt:'bed',pillow:'bed'
 };
+const sunnyActions={
+  ...companionActions,
+  phone:'call',map:'dragon',bento:'udon',till:'udon',ribbon:'laugh',stamp:'golf',
+  idle:'golf',stretch:'golf',sort:'call',post:'dragon',salute:'laugh',
+  lantern:'telescope',sweep:'guitar',tea:'icecream'
+};
 const rainActions={
   ...companionActions,
   sort:'nod',stamp:'cheer',post:'thanks',phone:'music',till:'thanks',
@@ -2118,13 +2124,16 @@ const companionLines={
   album:['この日、覚えてる？','また行こうね'],yawn:['ふわぁ…','あと５分だけ…'],bed:['すぅ…','むにゃ…']
 };
 const sunnyLines={
+  call:['ボーズ'],dragon:['ドラゴン行く？'],udon:['丸亀行きたい'],
+  laugh:['あはははは！','お腹いたい〜！'],golf:['入れ〜！','狙うは一発！'],
+  walk:['てくてく♪'],telescope:['星、見つけた！'],guitar:['一曲どう？'],icecream:['ひと口いる？'],
   tea:['コーヒー飲む？','窓辺、あったかい'],camera:['いい光だね！','ふたりで撮ろう'],
   letter:['僕が届けるよ','手紙っていいね'],parcel:['何が入ってる？','開けてみて！'],
   wave:['散歩しようよ','晴れたね！'],sushi:['どっち食べる？','もう一皿いこう'],
   album:['科学館、また行こう','また撮りに行こう'],yawn:['眠くなってきた','ふぁ〜…'],bed:['すやすや…','あと５分…']
 };
 const visitors={
-  clear:{actions:companionActions,travel:'letter',folder:'room-poses/sunny/',lines:sunnyLines},
+  clear:{actions:sunnyActions,travel:'walk',folder:'room-poses/sunny/',lines:sunnyLines},
   rain:{actions:rainActions,travel:'walk',folder:'room-poses/companion/',lines:companionLines}
 };
 let visitor,companionReply,companionHide;

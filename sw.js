@@ -1,5 +1,5 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261217135814';
+const C='shishi-app-20261217142429';
 const CORE=[...Array.from({length:32},(_,i)=>'wardrobe/'+(i+1)+'.webp'),'./','index.html','app.css','app.js','wx/sunny.png','wx/partly.png','wx/cloudy.png','wx/rain.png','vendor/supabase.js','vendor/photo-exif.js','memory-map.js','prefectures.json','logo-w.png','mascot.webp','mascot-face.webp','stickers/pm-salute.webp','post-shishi.png','stamp.png','icon.png','icon-faint.png','fonts/zatsu-a.woff2','fonts/zatsu-b.woff2','bg/post-keepsakes.webp','bg/post-day.webp','bg/post-evening.webp','bg/post-night.webp','frame.webp','back.webp','new.png','cheki-back.webp','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('shishi-app-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
