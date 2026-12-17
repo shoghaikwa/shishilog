@@ -1,6 +1,6 @@
 {
-const BUILD='20261217145044';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='10.9';
+const BUILD='20261217151309';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='11.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -184,7 +184,7 @@ const ordOf=p=>Number.isFinite(p.ord)?p.ord:1e9;
 const byOrder=(a,b)=>(b.date||'').localeCompare(a.date||'')||ordOf(a)-ordOf(b)||(b.at||0)-(a.at||0);
 const sibsOf=p=>photos.filter(x=>x.date===p.date).sort(byOrder);
 /* ---------- しし丸の出発案内 (JST, fixed station areas only) ---------- */
-const forecastURL='https://api.open-meteo.com/v1/forecast?latitude=35.652,35.743&longitude=139.544,139.601&current=weather_code,temperature_2m,is_day&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability,weather_code,is_day&timezone=Asia%2FTokyo&forecast_days=2';
+const forecastURL='https://api.open-meteo.com/v1/forecast?latitude=35.652,35.743&longitude=139.544,139.601&current=weather_code,temperature_2m,is_day,precipitation&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability,weather_code,is_day,precipitation&timezone=Asia%2FTokyo&forecast_days=2';
 const railLinks=[
   ['T','東西線','東京メトロ','https://www.tokyometro.jp/unkou/history/touzai.html'],
   ['SI','西武池袋線','西武鉄道','https://www.seiburailway.jp/railway/railwayinfo/']
@@ -210,20 +210,46 @@ function stationForecast(data,now){
   const valid=n=>[0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].includes(n);
   if(!(age>=-60000&&age<30*60e3&&i>=0&&j>=0)||!valid(c.weather_code)||!Number.isFinite(c.temperature_2m))return null;
   const high=d.temperature_2m_max?.[i],low=d.temperature_2m_min?.[i];
-  const hours=[1,2,3].map(n=>{
-    const k=j+n,prob=h.precipitation_probability?.[k],code=h.weather_code?.[k];
-    return {hour:(now.getUTCHours()+n)%24,prob:Number.isFinite(prob)&&prob>=0&&prob<=100?prob:null,code:valid(code)?code:null,day:h.is_day?.[k]};
-  });
-  return {time:c.time.slice(11,16),temp:Math.round(c.temperature_2m),code:c.weather_code,day:c.is_day,high,low,hours};
+  const hour=now.getUTCHours();
+  // Open-Meteo hourly precipitation values describe the hour ending at that timestamp.
+  const slot=n=>{
+    const k=j+n,prob=h.precipitation_probability?.[k],code=h.weather_code?.[k],mm=h.precipitation?.[k];
+    const end=new Date(+now+n*3600e3);
+    const ok=h.time[k]===end.toISOString().slice(0,13)+':00';
+    return {hour:end.getUTCHours(),prob:ok&&Number.isFinite(prob)&&prob>=0&&prob<=100?prob:null,
+      code:ok&&valid(code)?code:null,mm:ok&&Number.isFinite(mm)&&mm>=0?mm:null,day:h.is_day?.[k]};
+  };
+  const hours=[1,2,3].map(slot);
+  const start=hour>=21?hour:Math.max(17,hour),end=hour>=21?hour+3:21;
+  const commute=Array.from({length:end-start},(_,k)=>slot(start-hour+k+1));
+  const label=hour>=21?'この先3時間':hour>=17?'帰り・今〜21時':'帰り・17〜21時';
+  const peak=commute.every(x=>x.prob!==null)?Math.max(...commute.map(x=>x.prob)):null;
+  const peaks=peak===null?[]:commute.filter(x=>x.prob===peak);
+  const peakHour=peaks.length===1&&commute.length>1?peaks[0].hour:null;
+  const wet=x=>x.code>=51||x.mm>0;
+  const risk=commute.some(x=>wet(x)||x.prob>=60)?2:commute.some(x=>x.prob>=30)?1:
+    peak===null||commute.some(x=>x.code===null&&x.mm===null)?null:0;
+  const mm=Number.isFinite(c.precipitation)&&c.precipitation>=0?c.precipitation:null;
+  return {time:c.time.slice(11,16),temp:Math.round(c.temperature_2m),code:c.weather_code,day:c.is_day,high,low,hours,
+    label,peak,peakHour,risk,mm,minutes:c.interval/60,wet:wet({code:c.weather_code,mm})};
 }
 function weatherPanel(name,w,pending){
   const city=`<strong>${name}</strong>`;
   if(!w)return city+`<div class="br-empty">${pending?'予報を取得中…':'天気を取得できません'}</div>`;
   const deg=v=>Number.isFinite(v)?Math.round(v)+'°':'–';
   const kind=wxName(w.code);
-  return `${city}<div class="br-now">${briefIcon(w.code,w.day)}<b>${w.temp}°</b></div>
-    <div class="br-range">${kind==='partly'?(w.code===1?'晴れ':'薄曇り'):WXN[kind]}<span aria-label="今日の最高と最低">↑${deg(w.high)} ↓${deg(w.low)}</span></div>
-    <div class="br-hours">${w.hours.map(x=>`<div>${x.hour}時${x.code===null?'<i>–</i>':briefIcon(x.code,x.day)}<b>${x.prob===null?'–':x.prob+'%'}</b></div>`).join('')}</div>`;
+  const sky=kind==='partly'?(w.code===1?'晴れ':'薄曇り'):WXN[kind];
+  const state=w.wet?(w.code>=51?sky:'降水あり'):sky;
+  const amount=w.mm===null||w.minutes!==15?'':(w.mm>0&&w.mm<0.1?'＜0.1':w.mm.toFixed(1))+' mm';
+  const when=w.peakHour===null?'降水確率':((w.peakHour+23)%24)+'〜'+w.peakHour+'時';
+  const chance=w.peak===null?'降水確率 —':when+' 最大'+w.peak+'%';
+  const advice=['傘の出番は少なめ','折りたたみ傘を','傘を持っていこう'][w.risk]||'予報を確認できず';
+  const umbrella='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 2v2M2 13a10 9 0 0 1 20 0q-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0ZM12 13v6a2.5 2.5 0 0 1-5 0"/></svg>';
+  return `<div class="br-city">${city}<span aria-label="今日の最高と最低">↑${deg(w.high)} ↓${deg(w.low)}</span></div>
+    <div class="br-now">${briefIcon(w.code,w.day)}<b>${w.temp}°</b></div>
+    <div class="br-rain">今は${state}${amount?`<span>${amount}</span>`:''}</div>
+    <div class="br-hours">${w.hours.map(x=>`<div>${x.hour}時${x.code===null?'<i>–</i>':briefIcon(x.code,x.day)}<b>${x.prob===null?'–':x.prob+'%'}</b></div>`).join('')}</div>
+    <div class="br-trip" data-risk="${w.risk}"><div>${w.label}</div><b>${umbrella}${advice}</b><div>${chance}</div></div>`;
 }
 // Keep the operators' reports private. Only display a locally derived status and link.
 function railStatus(line,raw){
@@ -252,12 +278,14 @@ function railStatus(line,raw){
   return '運行情報あり';
 }
 function launchMessage(weather,rail){
-  if(rail.some(s=>s&&s!=='平常運転'))return '電車の運行情報を確認してね';
   const places=weather.filter(Boolean);
   if(weather.length&&!places.length)return '天気は今、確認できなかったよ';
   if(places.some(w=>[w,...w.hours].some(x=>x.code>=95)))return '雷に気をつけてね';
   if(places.some(w=>[w,...w.hours].some(x=>['snow','sleet'].includes(wxName(x.code)))))return '足もとに気をつけてね';
-  if(places.some(w=>w.code>=51||w.hours.some(x=>x.prob>=40||x.code>=51)))return 'お出かけには傘を忘れずにね';
+  if(places.some(w=>w.wet))return '外に出るなら傘を忘れずにね';
+  if(places.some(w=>w.hours.some(x=>x.prob>=40||x.code>=51||x.mm>0)))return 'このあと雨に備えてね';
+  if(places.some(w=>w.risk>0))return jstNow().getUTCHours()<21?'帰りに備えて傘を持ってね':'夜のお出かけには傘を持ってね';
+  if(rail.some(s=>s&&s!=='平常運転'))return '電車の運行情報を確認してね';
   if(places.some(w=>w.temp<=10))return '寒いから、暖かくしてね';
   if(places.some(w=>w.temp>=30))return 'こまめに水分をとってね';
   return 'ふたりの街の様子をお届け！';
@@ -280,7 +308,7 @@ function showBriefing(){
     <div class="br-host"><picture class="br-mascot"><img alt="しし丸"></picture><div><strong></strong><span aria-live="polite"></span></div></div>
     <div class="br-label">天気予報<small class="br-wtime"></small></div>
     <div class="br-weather"><div></div><div></div></div>
-    <div class="br-credit">時間ごとの天気・降水確率 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
+    <div class="br-credit">降水量は15分間の推定・%は降水確率 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div>
     <div class="br-label">運行情報<small>タップで公式サイトへ</small></div>
     <div class="br-rails">${railLinks.map(([line,name,company,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer"><i>${line}</i><div><small>${company}</small>${name}</div><span aria-live="polite"></span></a>`).join('')}</div>
     <button type="button" data-enter-album>アルバムを開く</button>
@@ -305,8 +333,11 @@ function showBriefing(){
   }
   function drawWeather(pending){
     const time=weather.find(Boolean)?.time;
-    el('.br-wtime').textContent=time?time+' 時点':pending?'確認中…':'取得できませんでした';
-    panel.querySelectorAll('.br-weather > div').forEach((card,i)=>card.innerHTML=weatherPanel(['調布市','石神井'][i],weather[i],pending));
+    el('.br-wtime').textContent=time?time+' 時点の推定':pending?'確認中…':'取得できませんでした';
+    panel.querySelectorAll('.br-weather > div').forEach((card,i)=>{
+      card.dataset.sky=weather[i]?.wet?'wet':weather[i]?.code<=2&&weather[i].day?'sun':'cloud';
+      card.innerHTML=weatherPanel(['調布市','石神井'][i],weather[i],pending);
+    });
     greet();
   }
   function drawRail(i,pending){
