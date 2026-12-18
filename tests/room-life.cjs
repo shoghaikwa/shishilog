@@ -51,19 +51,20 @@ for(let week=0;week<8;week++){
   const monday=Date.parse('2026-12-14T00:00:00+09:00')+week*7*86400000;
   const at=(minutes,saved)=>garden.state(monday+minutes*60000,saved);
   const g=at(0);
-  crops.add(g.name);
+  crops.add(at(9730).name);
   assert.equal(g.weekday,0);assert.equal(g.src,g.seed);
   for(let d=0;d<7;d++){
     for(const [minute,waters] of [[489,0],[490,1],[1029,1],[1030,2]]){
       const current=at(d*1440+minute);
       assert.equal(current.waters,waters);assert.equal(current.weekday,d);
-      assert.equal(current.name,g.name);assert(core.has(current.src));
+      if(current.stage<11){assert.equal(current.name,'ひみつの種');assert(!current.ripe);assert(!current.src.includes('crop'));assert(!current.upcoming)}
+      assert(core.has(current.src));
     }
   }
   assert.equal(at(4810).stage,7);assert.equal(at(9130).stage,10);
-  assert.equal(at(9130,g.monday).src,g.basket);
-  assert.equal(at(9730).src,g.basket);
-  assert.notEqual(at(10080,g.monday).name,g.name);
+  assert.equal(at(9130,g.monday).src,at(9730).src);
+  assert(at(9730).src.includes('crop'));
+  assert.equal(at(10080,g.monday).name,g.name);
 }
 assert.equal(crops.size,8);
 console.log('8 crops, daily care, manual and automatic harvest OK');

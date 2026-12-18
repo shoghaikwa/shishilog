@@ -4,17 +4,17 @@ window.ShishiGarden=(()=>{
   const tips=['赤い実のつぶつぶまで、よく見てね。','つやつやの実が、鈴なりになったよ。','小さな青い実がぎゅっと集まったよ。','皮までいい香り。レモネードにしようか。','紫の花の下に、つやつやの実ができたよ。','ひと房ずつ、ふたりで分けよう。','赤と黄色、どっちから食べる？','一粒ずつ、甘くなったよ。'];
   const asset=(kind,n)=>'bg/garden/'+kind+n+'.webp';
   const stages=[
-    [0,'種の準備','今週の種が届いたよ。朝の種まきを待っていてね。'],
+    [0,'種の準備','しし丸が種を用意したよ。'],
     [490,'種まき','種をまいて、お水をあげたよ。'],
     [1080,'発芽','土のすき間から、小さな芽が顔を出したよ。'],
     [1930,'ふたば','小さな葉っぱがふたつ、開いたよ。'],
     [2470,'葉が増えたよ','茎が伸びて、新しい葉っぱが出てきたよ。'],
     [3370,'すくすく成長中','葉を広げて、窓からの光をたっぷり浴びてるよ。'],
     [3910,'つぼみ','葉っぱの間に、つぼみを見つけたよ。'],
-    [4810,'開花','お花が咲いたよ。次は小さな実がつくよ。'],
-    [6250,'実がついたよ','まだ青いね。もう少し色づくのを待とう。'],
-    [7690,'食べごろまであと少し','日曜の朝、お水をあげたら摘めるよ。'],
-    [9130,'収穫できるよ',''],
+    [4810,'開花','小さなお花がいくつも咲いたよ。'],
+    [6250,'実がついたよ','葉っぱの下に、青い実を見つけたよ。'],
+    [7690,'実がふっくら','実がまるくふくらんできたよ。'],
+    [9130,'収穫できるよ','何が育ったかな？　収穫してみよう。'],
     [9730,'収穫しました','']
   ];
   const dayMs=86400000, jst=32400000;
@@ -25,17 +25,17 @@ window.ShishiGarden=(()=>{
     const id=((week-2971)%crops.length+crops.length)%crops.length,minute=Math.floor(local/60000)%1440;
     const stage=weekday===6&&harvest===monday&&minute>=490?11:
       stages.findLastIndex(s=>s[0]<=weekday*1440+minute);
-    const seed=asset('crop',id),basket=asset('crop',id+8);
-    const plant=Math.min(7,stage-1),ripe=asset('plant',id+8);
-    const src=stage===0?seed:stage===11?basket:stage>=9?ripe:asset('plant',plant);
-    const bottom=stage===0||stage===11?0:[10,10,10,11,7,7,7,7,8,8,8,8,15,15,15,15][stage>=9?8+id:plant];
+    // All surfaces (including previews and replays) see only the current growth
+    // stage. Resolve the variety and its artwork only once harvested.
+    const picked=stage===11,seed='bg/garden/seed.svg';
+    const plant=Math.min(7,Math.max(0,stage-1));
+    const src=stage===0?seed:picked?asset('crop',id+8):asset('plant',plant);
+    const bottom=stage===0||picked?0:[10,10,10,11,7,7,7,7][plant];
     const waters=minute<490?0:minute<1030?1:2;
-    const next=stages[stage+1];
-    const due=next?('月火水木金土日'[Math.floor(next[0]/1440)]+'曜 '+Math.floor(next[0]%1440/60)+':'+String(next[0]%60).padStart(2,'0')):'月曜 8:10';
-    const upcoming=next?['','種まき','発芽','ふたば','新しい葉','成長','つぼみ','開花','青い実','色づき','収穫開始','自動収穫'][stage+1]:crops[(id+1)%8]+'の種まき';
-    const care=stage===11?'収穫までのお世話が完了したよ':waters===2?'朝と夕方の水やりが終わったよ':waters?'朝の水やりは完了。夕方は17:10だよ':'朝8:10にお水をあげるよ';
-    return {id,name:crops[id],monday,weekday,minute,waters,stage,src,bottom,seed,basket,ripe,
-      title:stages[stage][1],line:stages[stage][2]||tips[id],care,due,upcoming,
+    const care=picked?'収穫までのお世話が完了したよ':waters===2?'朝と夕方の水やりが終わったよ':waters?'朝の水やりが終わったよ':'しし丸は朝のお世話の準備中だよ';
+    return {name:picked?crops[id]:'ひみつの種',monday,weekday,minute,waters,stage,src,bottom,seed,
+      ...(picked?{ripe:asset('plant',id+8)}:{}),
+      title:stages[stage][1],line:picked?tips[id]:stages[stage][2],care,
       key:[monday,weekday,waters,stage].join('-')};
   }
   // Draw from separate poses; seeds and droplets follow ballistic paths to the soil.
@@ -49,9 +49,9 @@ window.ShishiGarden=(()=>{
   }
   function play(canvas,g,mode,finish,ready){
     let raf,alive=true;
-    const sow=mode==='sow',pick=mode==='pick',offset=sow?3.8:0;
+    const sow=mode==='sow',pick=mode==='pick'&&g.stage===11,offset=sow?3.8:0;
     const plant=sow||g.stage===0?asset('plant',0):pick||g.stage===11?g.ripe:g.src;
-    const sources=[...Array.from({length:8},(_,i)=>asset('pose',i)),plant,g.basket,g.seed];
+    const sources=[...Array.from({length:8},(_,i)=>asset('pose',i)),plant,g.src,g.seed];
     const ctx=canvas.getContext('2d');
     canvas.width=560;canvas.height=360;
     Promise.all(sources.map(load)).then(images=>{

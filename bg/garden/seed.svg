@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
+ <defs>
+  <linearGradient id="bag" x2="0.3" y2="1"><stop stop-color="#ffedc9"/><stop offset="1" stop-color="#dcad75"/></linearGradient>
+  <linearGradient id="fold" x2="0" y2="1"><stop stop-color="#ffe9bc"/><stop offset="1" stop-color="#cb8d50"/></linearGradient>
+ </defs>
+ <rect x="38" y="30" width="204" height="248" rx="17" fill="url(#bag)" stroke="#a26c3e" stroke-width="4"/>
+ <path d="M51 84v181h178V84" stroke="#ae7647" stroke-width="3" fill="none" stroke-dasharray="5 5"/>
+ <rect x="36" y="27" width="208" height="55" rx="13" fill="url(#fold)" stroke="#ac7541" stroke-width="4"/>
+ <circle cx="140" cy="168" r="61" fill="#fff3ce"/>
+ <path d="M140 209Q142 164 116 148M138 179Q149 151 171 144" fill="none" stroke="#456437" stroke-width="9" stroke-linecap="round"/>
+ <path fill="#53834a" d="M141 171Q147 124 188 131Q185 168 141 171Z"/>
+ <path fill="#83a553" d="M135 170Q94 178 94 136Q128 134 135 170Z"/>
+ <path d="M112 210Q140 190 168 210" stroke="#936347" stroke-width="9" fill="none" stroke-linecap="round"/>
+</svg>

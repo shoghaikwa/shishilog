@@ -2146,3 +2146,8 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 .garden-film{border-radius:20px;overflow:hidden;background:url(bg/post-day.webp) center bottom/cover;display:grid;place-items:end center;aspect-ratio:1.45}
 .garden-film canvas{width:92%;filter:drop-shadow(0 3px 4px #45290945)}
 @media(max-height:680px){.garden-art{height:109px}#lifePanel .garden-card{padding:9px 0}.garden-info{font-size:13px}}
+
+/* v12.8 · Unvisited days carry no artwork. */
+.garden-week .future{color:#867254}
+.garden-week .future::before{content:"";display:block;width:65%;aspect-ratio:1;border:1px dashed #cbb691;border-radius:50%;margin:0 auto 14%}
+#lifePanel .garden-info div{justify-content:center}

@@ -185,9 +185,9 @@ window.createRoomLife=function(env){
     const stamp=d=>date(d).slice(5).split('-').map(Number).join('/');
     const dates=stamp(g.monday)+' 〜 '+stamp(g.monday+6);
     const days=[...'月火水木金土日'].map((d,i)=>{
-      const sample=window.ShishiGarden.state((g.monday+i)*dayMs+3*3600000,null);
-      const art=i===g.weekday?g.src:i===6?g.basket:sample.src;
-      return '<div class="'+(i===g.weekday?'today':i>g.weekday?'future':'')+'">'+img(art)+'<span>'+d+'</span></div>';
+      if(i>g.weekday)return '<div class="future" aria-hidden="true"><span>'+d+'</span></div>';
+      const art=i===g.weekday?g.src:window.ShishiGarden.state((g.monday+i)*dayMs+3*3600000,null).src;
+      return '<div class="'+(i===g.weekday?'today':'')+'">'+img(art)+'<span>'+d+'</span></div>';
     }).join('');
     const playMode=g.stage===11?'pick':!g.weekday?'sow':'water';
     const watch=mode=>button('watch-'+mode,'▷　'+careLabel(mode)+'を見る','lf-soft');
@@ -195,11 +195,11 @@ window.createRoomLife=function(env){
       '<div class="garden-card"><div class="garden-title"><small>'+dates+'　／　'+(g.weekday+1)+'日目</small><h3>'+g.name+'</h3></div>'+
       '<div class="garden-art">'+(g.stage>0&&g.stage<11?img(g.seed):'')+img(g.src)+'</div>'+
       '<strong>'+g.title+'</strong><p>'+g.line+'</p>'+
-      '<div class="garden-week" aria-label="月曜から日曜までの成長予定">'+days+'</div></div>'+
-      '<div class="garden-info"><div><b>今日</b><span>'+g.care+'</span></div><div><b>次は</b><span>'+g.due+'　'+g.upcoming+'</span></div></div>'+
+      '<div class="garden-week" aria-label="今日までの成長記録">'+days+'</div></div>'+
+      '<div class="garden-info"><div><b>今日</b><span>'+g.care+'</span></div></div>'+
       (g.stage===10?button('harvest','ふたりの分を収穫する','lf-primary'):'')+
-      watch(playMode)+
-      tip(g.stage===11?'ふたりの棚に収穫かごを飾ったよ。月曜日は新しい種をまこうね。':'日曜の朝、ふたりのどちらからでも収穫できます。18:10にしし丸が代わりに収穫します。'));
+      (g.stage?watch(playMode):'')+
+      (g.stage===10?tip('18:10にしし丸が代わりに収穫します。'):g.stage===11?tip('ふたりの棚に収穫かごを飾ったよ。'):''));
   }
   const draw=env.esc;
   const bar=document.createElement('nav'),dialog=document.createElement('dialog');
@@ -361,7 +361,7 @@ window.createRoomLife=function(env){
       ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
     ['day',['water','companion/flowers'],'しし丸の菜園',
       ['左の鉢をタップして、成長を見てね。','右の棚には贈り物が並ぶよ。'],
-      ['月曜に種まき、朝と夕方に水やり。','日曜の朝は、ふたりで収穫しよう！'],'','部屋の棚']
+      ['何が育つかは収穫までのお楽しみ。','今日までの成長を見てみよう。'],'','部屋の棚']
   ];
   let guideIndex=0,touch;
   function guide(index){
@@ -399,7 +399,7 @@ window.createRoomLife=function(env){
     const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
       const v=String(i+1).padStart(2,'0');return '<option value="'+v+'" '+(value===v?'selected':'')+'>'+(i+1)+label+'</option>';
     }).join('')+'</select>';
-    paint('settings','お祝いと使い方',tip('左の鉢は週替わりの菜園。月曜に種をまいて、日曜に収穫するよ。配達から戻ったら、前のチェキを見にきてね。')+
+    paint('settings','お祝いと使い方',tip('左の鉢は週替わりの菜園。何が育つかは収穫までのお楽しみ。配達から戻ったら、前のチェキを見にきてね。')+
       tip('ふたりで「集合」に参加すると3人だけの時間に。ふだんの利用状況や既読は伝わりません。')+
       '<div>自分の誕生日（月日だけを共有）<div>'+select('month',12,birth.slice(0,2),'月')+select('day',31,birth.slice(3),'日')+'</div></div>'+
       button('birthday','誕生日を登録','lf-primary')+(birth?button('forget','登録を解除','lf-link'):'')+tip('ふたりの記念日はベルの「ふたりの記録」から。写真の場所や誕生日を自動で推測することはありません。'));
