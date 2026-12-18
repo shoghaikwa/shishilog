@@ -2151,3 +2151,7 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 .garden-week .future{color:#867254}
 .garden-week .future::before{content:"";display:block;width:65%;aspect-ratio:1;border:1px dashed #cbb691;border-radius:50%;margin:0 auto 14%}
 #lifePanel .garden-info div{justify-content:center}
+
+/* v12.9 • Garden guides */
+.guide .garden-intro{display:block;text-align:center}
+#lifePanel .lf-scene img:only-child{width:32%}

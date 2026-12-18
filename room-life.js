@@ -213,7 +213,7 @@ window.createRoomLife=function(env){
   const bookIcon=glyph('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
   const guideButton=button('guide',bookIcon+'使い方','lf-guide-link');
   bar.innerHTML=button('home',icon(1)+'<span>部屋の棚</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+guideButton;
-  bar.classList.toggle('lf-new',!local('guide-v1',false));
+  bar.classList.toggle('lf-new',!local('guide-v2',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
@@ -359,26 +359,29 @@ window.createRoomLife=function(env){
     ['evening',['letter','companion/album'],'もう一度、行きたいね',
       ['しし丸が配達から戻ると、','「思い出配達便」に昔のチェキが届くよ。'],
       ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
-    ['day',['water','companion/flowers'],'しし丸の菜園',
-      ['左の鉢をタップして、成長を見てね。','右の棚には贈り物が並ぶよ。'],
-      ['何が育つかは収穫までのお楽しみ。','今日までの成長を見てみよう。'],'','部屋の棚']
+    ['day',['garden/pose0'],'今週は、ひみつの種',
+      ['月曜にしし丸が種をまいて、','毎日、朝と夕方にお水をあげるよ。'],
+      ['棚の左の鉢をタップすると、','今日までの成長を見返せるよ。','お世話の様子も再生してみてね。'],'','しし丸の菜園'],
+    ['evening',['companion/cheer','garden/pose7','sunny/laugh'],'収穫までのお楽しみ',
+      ['日曜の朝8時10分から、菜園で','「ふたりの分を収穫する」を押せるよ。'],
+      ['どちらが摘んでも、かごはふたりの棚へ。','忙しい日は、夕方6時10分に','しし丸が代わりに収穫するよ。'],'','しし丸の菜園']
   ];
   let guideIndex=0,touch;
   function guide(index){
     const total=guidePages.length;
     if(!guidePages[index])return;
     guideIndex=index;
-    bar.classList.remove('lf-new');save('guide-v1',true);
+    bar.classList.remove('lf-new');save('guide-v2',true);
     const [light,actors,title,main,note,symbol,label]=guidePages[index];
     const lines=rows=>rows.map(line=>'<span>'+line+'</span>').join('');
     const dots=guidePages.map((g,i)=>'<button type="button" data-life="step-'+i+'" aria-label="'+(i+1)+'、'+g[2]+'" aria-current="'+(index===i)+'"></button>').join('');
     paint('guide','しし丸の部屋の使い方',
       '<section class="lf-page"><div class="lf-scene" style="background-image:url(bg/post-'+light+'.webp)">'+
-      actors.map(k=>img('room-poses/'+k+'.webp')).join('')+'</div>'+
+      actors.map(k=>img((k.startsWith('garden/')?'bg/':'room-poses/')+k+'.webp')).join('')+'</div>'+
       '<div class="lf-copy"><div class="lf-chapter">'+symbol+label+'</div>'+
       '<h3>'+title+'</h3><p>'+lines(main)+'</p><p>'+lines(note)+'</p></div></section>'+
       '<div class="lf-dots" role="group" aria-label="ページを選ぶ">'+dots+'</div>'+
-      button(index===total-1?'home':'step-'+(index+1),index===total-1?'部屋の棚を開く':'次へ　›','lf-primary'),
+      button(index===total-1?'garden':'step-'+(index+1),index===total-1?'菜園を見に行く':'次へ　›','lf-primary'),
       index?'step-'+(index-1):'home');
     const heading=$('#lifeTitle');
     heading.tabIndex=-1;heading.setAttribute('aria-label',heading.textContent+'、'+(index+1)+'ページ目、'+title);
