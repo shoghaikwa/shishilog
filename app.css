@@ -2116,3 +2116,33 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
  #lifeBar .lf-news{padding-inline:4px;gap:3px;font-size:11px}
  #lifeBar .lf-news img{width:24px}
 }
+
+/* v12.7 • A pot at the left edge of the shelf, its bottom on the board. */
+#room #lifeStand,#room.hasGift #lifeStand{width:13.2%;left:38%;height:33%;top:18.6%}
+#room #lifeStand img,#room.hasGift #lifeStand img{width:94%}
+#gardenLive{position:absolute;z-index:3;width:43%;height:auto;bottom:3%;left:39%;visibility:hidden;filter:drop-shadow(0 .4cqw .5cqw #331a0877);cursor:pointer}
+#room.tending #gardenLive{visibility:visible}
+#room.tending :is(#lifeStand,#roomPet){visibility:hidden;pointer-events:none}
+#lifePanel button.lf-note{justify-content:flex-start;gap:12px}
+#lifePanel .lf-note div{flex:1}
+#lifePanel .lf-note b{font:24px system-ui;color:#996435}
+#lifePanel .garden-card{background:radial-gradient(ellipse at 50% 38%,#fffcf1,#f9ebce 90%);border-radius:21px;color:#403522;overflow:hidden;padding:15px 0 12px}
+#lifePanel .garden-title small{margin:0;color:#82613c;font-weight:650;letter-spacing:.07em}
+#lifePanel .garden-title h3{font-size:23px;margin:2px 0;letter-spacing:.09em}
+.garden-art{height:clamp(116px,22dvh,215px);position:relative;isolation:isolate;margin-bottom:10px}
+.garden-art:before{content:"";position:absolute;bottom:0;left:0;right:0;height:19%;background:linear-gradient(#eac08d,#f1cd9f 45%,#d99757 48%,#bf7c46 59%,#9d6734 76%,#6b411c15 80%,transparent)}
+.garden-art img{position:absolute;height:94%;bottom:10%;left:50%;transform:translateX(-50%);filter:drop-shadow(1px 4px 3px #53311640)}
+.garden-art img:first-child:not(:last-child){height:40%;left:23%;bottom:13%;transform:translateX(-50%) rotate(-9deg)}
+#lifePanel .garden-card strong{display:block;color:#39603b;font-size:17px;letter-spacing:.04em}
+.garden-card p{margin:5px auto 13px;padding:0 14px;font-size:14px;line-height:1.65;text-wrap:balance}
+.garden-week{margin:0 10px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px;align-items:end}
+.garden-week div{padding:5px 0 2px;border-radius:11px;color:#695337}
+.garden-week img{display:block;width:90%;margin:auto auto 3px}
+.garden-week .future img{opacity:.49}
+.garden-week .today{background:#416445;color:#fff;box-shadow:0 2px 5px #41381a33}
+.garden-info{display:grid;gap:6px;text-align:left;padding:6px;font-size:14px;line-height:1.6}
+.garden-info div{display:flex;gap:11px;align-items:baseline}
+.garden-info b{font-size:13px;color:#ffd18d;flex-shrink:0}
+.garden-film{border-radius:20px;overflow:hidden;background:url(bg/post-day.webp) center bottom/cover;display:grid;place-items:end center;aspect-ratio:1.45}
+.garden-film canvas{width:92%;filter:drop-shadow(0 3px 4px #45290945)}
+@media(max-height:680px){.garden-art{height:109px}#lifePanel .garden-card{padding:9px 0}.garden-info{font-size:13px}}

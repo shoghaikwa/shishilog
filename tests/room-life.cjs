@@ -43,16 +43,27 @@ assert.equal(truncated,0);
 assert.equal(seen.size,16);
 console.log({n,naps,truncated,cameos:seen.size});
 
-// The train stays on the rug through the last action. Only finished
-// projects replace shelf items, including when resuming mid-session.
-const stored=new Map();
-global.localStorage={setItem:(key,value)=>stored.set(key,JSON.parse(value))};
-const train=['train','tracks','loop','flag','walk'].map((k,i)=>({
-  k,start:i*10,end:(i+1)*10,focused:i<4
-}));
-for(const t of [21,35,39.9]){
-  life.remember(train,t,t*1000,'clear');
-  assert(!stored.has('sl-craft'));
+// Check all weeks and boundaries, in JST regardless of the host timezone.
+require('../garden.js');
+const garden=window.ShishiGarden;
+const crops=new Set();
+for(let week=0;week<8;week++){
+  const monday=Date.parse('2026-12-14T00:00:00+09:00')+week*7*86400000;
+  const at=(minutes,saved)=>garden.state(monday+minutes*60000,saved);
+  const g=at(0);
+  crops.add(g.name);
+  assert.equal(g.weekday,0);assert.equal(g.src,g.seed);
+  for(let d=0;d<7;d++){
+    for(const [minute,waters] of [[489,0],[490,1],[1029,1],[1030,2]]){
+      const current=at(d*1440+minute);
+      assert.equal(current.waters,waters);assert.equal(current.weekday,d);
+      assert.equal(current.name,g.name);assert(core.has(current.src));
+    }
+  }
+  assert.equal(at(4810).stage,7);assert.equal(at(9130).stage,10);
+  assert.equal(at(9130,g.monday).src,g.basket);
+  assert.equal(at(9730).src,g.basket);
+  assert.notEqual(at(10080,g.monday).name,g.name);
 }
-life.remember(train,40,40000,'clear');
-assert.deepStrictEqual(stored.get('sl-craft'),{n:13,at:40000});
+assert.equal(crops.size,8);
+console.log('8 crops, daily care, manual and automatic harvest OK');

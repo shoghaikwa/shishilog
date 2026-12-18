@@ -1,7 +1,7 @@
 // Optional room layer. All schedules are reconstructed in JST; no background job.
 window.createRoomLife=function(env){
   'use strict';
-  const {sb,esc,plan,away,thumb,openPhoto}=env;
+  const {sb,esc,away,thumb,openPhoto}=env;
   const $=s=>document.querySelector(s),room=$('#room'),dayMs=86400000;
   const day=()=>Math.floor((Date.now()+32400000)/dayMs);
   const date=d=>new Date(d*dayMs).toISOString().slice(0,10);
@@ -22,22 +22,6 @@ window.createRoomLife=function(env){
   const giftIds=giftGroups.flatMap(([,ids])=>ids);
   let giftGroup=0,viewingGift,openedGift=local('openedGift','');
   const isNewGift=g=>g&&g.id!==openedGift;
-  // Only the end of a whole activity can put an object on the shelf.
-  const made={bunny:0,cookies:1,wings:2,bloom:3,crane:4,rainbow:5,moon:6,onigiri:7,loop:13};
-  function latestCraft(track,t,start){
-    let n,completed;
-    for(let i=0;i<track.length;i++){
-      const step=track[i];
-      if(step.end>t)break;
-      if(!step.focused)continue;
-      n=made[step.k]??n;
-      if(!track[i+1]?.focused){
-        if(n!==undefined)completed={n,at:start+step.end*1000};
-        n=undefined;
-      }
-    }
-    return completed;
-  }
   // Transparent padding below each 268px sprite, measured at 45% opacity.
   const foot=[11,26,26,12,41,32,39,40,27,13,18,24,58,54,32,44,
               54,9,9,39,9,44,8,8,8,21,8,8,9,39,44,35];
@@ -81,10 +65,6 @@ window.createRoomLife=function(env){
     return null;
   }
   const monthStamp=d=>[4,1,14,7,2,5,3,8,13,11,10,15][Number(date(d).slice(5,7))-1];
-  // A common nightly parcel bridges closed sessions, even if no weather was observed.
-  const nightly=d=>festivals[date(d).slice(5)]?.[1]??[0,1,2,6,4,5,7,13][d%8];
-  const nightLines=['お耳を編み終えたよ','星を一枚、明日の分に','明日はどこへ飛ぼう','明日の朝、お水をあげよう','羽を休めています','明日は晴れるかな','お月さまが完成したよ','明日の朝ごはん、準備できたよ'];
-  const morningLines=['うさぎも一緒にお出かけする？','この星、飛行機に乗せていい？','昨日の飛行機、今日は速達便！','朝のお水、あげておいたよ','昨日の鶴、窓辺まで飛んだよ','昨日の虹、ここに飾っておこう','昨日の月をしまっておくね','昨日のおにぎり、いただきます'];
   let weatherLog=local('sky',[]),lastSky='',weatherEvent=null;
   function observeSky(sky,wx){
     if(!wx||!sky)return;
@@ -130,8 +110,7 @@ window.createRoomLife=function(env){
       const g=guest.find(s=>s.k==='golf'&&!s.focused);
       if(g){g.cameo=12;g.line=secrets[12]}
     }
-    // Callbacks are based on yesterday's recipe, not on real users' behavior.
-    if(!work&&h<8&&nightly(d-1)===0)surprise(lion,4);
+    if(!work&&h<8&&d%8===1)surprise(lion,4);
     if(h===20&&slot%6===3)surprise(lion,7);
     if(h===21&&date(d).endsWith('12-26'))surprise(lion,6);
     const nap=guest.find(s=>s.k==='nap');
@@ -147,15 +126,10 @@ window.createRoomLife=function(env){
     if(pause&&gift&&slot%3===0){
       pause.k=giftPose(gift.n,!work);
       pause.line=whispers[gift.n];
-    }else if(pause&&h===21){
-      pause.line=nightLines[nightly(d)]||whispers[nightly(d)];
-    }else if(pause&&h===7){
-      pause.line=morningLines[nightly(d-1)]||whispers[nightly(d-1)];
     }else if(pause&&hobby&&hobby.day===d-1&&slot%6===2){
       pause.line=({knit:'昨日の毛糸、まだあるよ',game:'今日は勝てそう？',golf:'昨日のボール、見つけたよ',nap:'今日もここで寝る？',puzzle:'昨日のピース、ここにあるよ'})[hobby.k];
     }
   }
-  let remembered=local('craft',null);
   function giftPose(n,home){
     return (home?{9:'noodles',10:'tea',11:'cake',1:'cake',14:'water',7:'toast'}:{9:'eat',10:'tea',11:'eat',1:'eat',14:'water',7:'bento',8:'eat'})[n]||'wave';
   }
@@ -165,29 +139,67 @@ window.createRoomLife=function(env){
     if(current===observedStep)return;
     observedStep=current;
     if(['game','knit','golf','nap','puzzle'].includes(current?.k))save('hobby-'+sky,{day:day(),k:current.k});
-    const result=latestCraft(track,t,now-t*1000);
-    if(result&&(!remembered||result.at>remembered.at+1)){
-      remembered=result;save('craft',remembered);
-    }
   }
-  let pastKey='',past;
-  function shelfStory(){
-    const d=day(),h=hh(),now=Date.now();
-    if(h>=21||h<9)return {n:nightly(h>=21?d:d-1),label:'夜の飾り'};
-    const epoch=Math.floor(now/600000),key=epoch+'/'+weatherLog.at(-1)?.at;
-    if(key!==pastKey){
-      pastKey=key;past=null;
-      for(let i=1;i<=18&&!past;i++){
-        const at=(epoch-i)*600000;
-        const observation=weatherLog.findLast(s=>s.at<=at+599999&&s.at>at-3600000);
-        if(!observation||!['clear','rain'].includes(observation.sky))continue;
-        const steps=plan(epoch-i,Math.floor(((epoch-i+54)%144)/6),observation.sky)[1];
-        past=latestCraft(steps,600,at);
-      }
+  const garden=()=>window.ShishiGarden.state(Date.now(),env.profile().slHarvest);
+  let gardenKey='',stopReplay,stopRoom,shownCare=local('garden-show','');
+  function endCare(){
+    stopRoom?.();stopRoom=null;
+    room.classList.remove('tending');
+    $('#gardenLive')?.remove();
+  }
+  let lastCareMinute=-1;
+  function care(now,away){
+    const minute=Math.floor(now/60000);
+    if(!away&&minute===lastCareMinute)return;
+    const g=garden();
+    const mode=g.stage===11?'pick':!g.weekday&&g.waters===1?'sow':'water';
+    const slot=[g.monday,g.weekday,mode==='pick'?0:g.waters,mode].join('/');
+    if(away||document.hidden){
+      if(stopRoom)endCare();return;
     }
-    const item=remembered&&(!past||remembered.at>=past.at)?remembered:past;
-    if(item&&item.at<=now&&now-item.at<10800000)return {n:item.n,label:'みんなの作品'};
-    return {n:monthStamp(d),label:'今月の飾り'};
+    if(slot===shownCare||g.minute<490||g.minute>=1140){lastCareMinute=minute;return}
+    if(stopRoom||dialog.open||!env.canTend()||!env.motion())return;
+    lastCareMinute=minute;shownCare=slot;
+    const canvas=document.createElement('canvas');
+    canvas.id='gardenLive';canvas.dataset.life='garden';
+    canvas.setAttribute('aria-hidden','true');canvas.addEventListener('click',click);
+    room.append(canvas);
+    stopRoom=window.ShishiGarden.play(canvas,g,mode,endCare,()=>{
+      save('garden-show',slot);room.classList.add('tending');
+    });
+  }
+  const careLabel=mode=>({sow:'種まきと水やり',water:'水やり',pick:'収穫'})[mode];
+  function replay(mode){
+    const g=garden();
+    paint('replay','しし丸の'+careLabel(mode),
+      '<div class="garden-film"><canvas id="gardenMovie" aria-label="'+careLabel(mode)+'の様子"></canvas></div>'+
+      '<h3>'+g.name+'のお世話</h3>'+button('garden','菜園に戻る','lf-soft'),'garden');
+    stopReplay=window.ShishiGarden.play($('#gardenMovie'),g,mode,()=>{
+      if(page!=='replay')return;
+      $('#gardenMovie').parentElement.insertAdjacentHTML('afterend',button('watch-'+mode,'もう一度見る','lf-link'));
+    });
+  }
+  function gardenPage(){
+    const g=garden();
+    gardenKey=g.key;
+    const stamp=d=>date(d).slice(5).split('-').map(Number).join('/');
+    const dates=stamp(g.monday)+' 〜 '+stamp(g.monday+6);
+    const days=[...'月火水木金土日'].map((d,i)=>{
+      const sample=window.ShishiGarden.state((g.monday+i)*dayMs+3*3600000,null);
+      const art=i===g.weekday?g.src:i===6?g.basket:sample.src;
+      return '<div class="'+(i===g.weekday?'today':i>g.weekday?'future':'')+'">'+img(art)+'<span>'+d+'</span></div>';
+    }).join('');
+    const playMode=g.stage===11?'pick':!g.weekday?'sow':'water';
+    const watch=mode=>button('watch-'+mode,'▷　'+careLabel(mode)+'を見る','lf-soft');
+    paint('garden','しし丸の菜園',
+      '<div class="garden-card"><div class="garden-title"><small>'+dates+'　／　'+(g.weekday+1)+'日目</small><h3>'+g.name+'</h3></div>'+
+      '<div class="garden-art">'+(g.stage>0&&g.stage<11?img(g.seed):'')+img(g.src)+'</div>'+
+      '<strong>'+g.title+'</strong><p>'+g.line+'</p>'+
+      '<div class="garden-week" aria-label="月曜から日曜までの成長予定">'+days+'</div></div>'+
+      '<div class="garden-info"><div><b>今日</b><span>'+g.care+'</span></div><div><b>次は</b><span>'+g.due+'　'+g.upcoming+'</span></div></div>'+
+      (g.stage===10?button('harvest','ふたりの分を収穫する','lf-primary'):'')+
+      watch(playMode)+
+      tip(g.stage===11?'ふたりの棚に収穫かごを飾ったよ。月曜日は新しい種をまこうね。':'日曜の朝、ふたりのどちらからでも収穫できます。18:10にしし丸が代わりに収穫します。'));
   }
   const draw=env.esc;
   const bar=document.createElement('nav'),dialog=document.createElement('dialog');
@@ -204,7 +216,7 @@ window.createRoomLife=function(env){
   bar.classList.toggle('lf-new',!local('guide-v1',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
-  stand.type='button';stand.id='lifeStand';stand.dataset.life='home';room.append(stand);
+  stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
   const giftStand=document.createElement('button');
   giftStand.type='button';giftStand.id='lifeGift';giftStand.dataset.life='unwrap';
   giftStand.hidden=true;room.append(giftStand);
@@ -215,6 +227,7 @@ window.createRoomLife=function(env){
   const tip=t=>'<p class="lf-tip">'+t+'</p>';
   const tile=(key,n,a,b='')=>button(key,icon(n)+'<span>'+esc(a)+'<small>'+esc(b)+'</small></span><b>›</b>','lf-tile');
   function paint(key,title,body,parent='home'){
+    stopReplay?.();stopReplay=null;
     generation++;page=key;dialog.classList.toggle('lf-reading',key==='guide');
     dialog.innerHTML='<div class="lf-top">'+(key==='home'?'<span></span>':button(parent,'‹','lf-back'))+'<h2 id="lifeTitle">'+title+'</h2>'+button('close','×','lf-x')+'</div><div class="lf-scroll">'+body+'<p id="lifeMsg" role="status"></p></div>';
     if(!dialog.open)dialog.showModal();
@@ -239,9 +252,9 @@ window.createRoomLife=function(env){
     return inFlight;
   }
   async function write(kind,value){
-    if(!env.name())throw Error('先にベルの設定で名前を決めてね');
+    if(kind!=='Harvest'&&!env.name())throw Error('先にベルの設定で名前を決めてね');
     if(inFlight)await inFlight;
-    try{await env.sync({[keyFor(kind)]:value});refreshed=Date.now();tick(true)}
+    try{await env.sync({[kind==='Harvest'?'slHarvest':keyFor(kind)]:value});refreshed=Date.now();tick(true)}
     catch{throw Error('保存できませんでした。電波の良い所でもう一度お試しください')}
   }
   function trips(d){
@@ -316,8 +329,9 @@ window.createRoomLife=function(env){
     paint('unwrap','棚の贈り物','<div class="lf-stage">'+img(actor)+icon(g.n)+'</div><h3>'+names[g.n]+'</h3>'+tip(whispers[g.n])+button('close','部屋に戻る','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
   }
   function story(){
-    const s=shelfStory(),ev=occasion(day()),wx=outside();
-    paint('home','しし丸の部屋','<div class="lf-note">'+icon(s.n)+'<div><small>左の棚　'+s.label+'</small><strong>'+names[s.n]+'</strong></div></div>'+
+    const g=garden(),ev=occasion(day()),wx=outside();
+    gardenKey=g.key;
+    paint('home','しし丸の部屋',button('garden',img(g.src)+'<div><small>しし丸の菜園　'+(g.weekday+1)+'日目</small><strong>'+g.name+'　'+g.title+'</strong></div><b>›</b>','lf-note')+
       (activeGift?tile('unwrap',activeGift.n,names[activeGift.n],isNewGift(activeGift)?'右の棚　新しい贈り物':'右の棚　贈り物'):'')+
       (ev?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div id="lf-ticket"></div>'+tile('memory',12,'思い出配達便',photo?photo.date+' の一枚':'しし丸の配達先')+
@@ -345,9 +359,9 @@ window.createRoomLife=function(env){
     ['evening',['letter','companion/album'],'もう一度、行きたいね',
       ['しし丸が配達から戻ると、','「思い出配達便」に昔のチェキが届くよ。'],
       ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
-    ['night',['lounge/star','sunny/lounge/moon'],'明日の朝も、のぞいてね',
-      ['左には、遊び終えた作品や季節の飾り。','右には、届いた贈り物が並ぶよ。'],
-      ['夜9時には、特別なひと品が棚に。','翌朝には、お話の続きが待ってるよ。'],'','小さな棚']
+    ['day',['water','companion/flowers'],'しし丸の菜園',
+      ['左の鉢をタップして、成長を見てね。','右の棚には贈り物が並ぶよ。'],
+      ['月曜に種まき、朝と夕方に水やり。','日曜の朝は、ふたりで収穫しよう！'],'','部屋の棚']
   ];
   let guideIndex=0,touch;
   function guide(index){
@@ -385,7 +399,7 @@ window.createRoomLife=function(env){
     const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
       const v=String(i+1).padStart(2,'0');return '<option value="'+v+'" '+(value===v?'selected':'')+'>'+(i+1)+label+'</option>';
     }).join('')+'</select>';
-    paint('settings','お祝いと使い方',tip('遊びが終わると、左の棚に作品を約3時間飾るよ。夜9時からは朝まで特別な一品が残るよ。配達から戻ったら、前のチェキを見にきてね。')+
+    paint('settings','お祝いと使い方',tip('左の鉢は週替わりの菜園。月曜に種をまいて、日曜に収穫するよ。配達から戻ったら、前のチェキを見にきてね。')+
       tip('ふたりで「集合」に参加すると3人だけの時間に。ふだんの利用状況や既読は伝わりません。')+
       '<div>自分の誕生日（月日だけを共有）<div>'+select('month',12,birth.slice(0,2),'月')+select('day',31,birth.slice(3),'日')+'</div></div>'+
       button('birthday','誕生日を登録','lf-primary')+(birth?button('forget','登録を解除','lf-link'):'')+tip('ふたりの記念日はベルの「ふたりの記録」から。写真の場所や誕生日を自動で推測することはありません。'));
@@ -477,13 +491,16 @@ window.createRoomLife=function(env){
     }
     if(together)trio().forEach((src,i)=>layer(src,80+i*334,156,300,300));
     else{
-      for(const slot of [stand,giftStand]){
+      const live=room.classList.contains('tending');
+      for(const slot of live?[giftStand]:[stand,giftStand]){
         const art=slot.querySelector('img');
         if(art)copy(art,art.src);
       }
       copy($('#awaySign'),'bg/home/away.webp');
       copy($('#roomCompanion img'),$('#roomCompanion img').src);
-      copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
+      if(live){
+        const a=$('#gardenLive'),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);copy(a,b);
+      }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
     }
     const caption=together?gatherings[meetIndex][0]:room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
     const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
@@ -552,6 +569,8 @@ window.createRoomLife=function(env){
     if(!['nextGroup','groupSnap'].includes(key))leave();
     if(key==='close'){dialog.close();return}
     if(key==='home'||key==='leave'){updateMail();story();return}
+    if(key==='garden'){if(garden().weekday===6&&Date.now()-refreshed>5000)refresh();return gardenPage()}
+    if(['watch-sow','watch-water','watch-pick'].includes(key))return replay(key.slice(6));
     if(key==='event')return eventPage();
     if(key==='guide')return guide(0);
     if(key.startsWith('step-'))return guide(Number(key.slice(5)));
@@ -602,6 +621,15 @@ window.createRoomLife=function(env){
     pending=true;
     const rev=generation,valid=()=>dialog.open&&generation===rev;
     try{
+      if(key==='harvest'){
+        const g=garden();
+        if(g.stage!==10||g.key!==gardenKey)return gardenPage();
+        notice('収穫しています…');
+        await write('Harvest',g.monday);
+        shownCare=[g.monday,6,0,'pick'].join('/');
+        save('garden-show',shownCare);
+        if(valid())return env.motion()?replay('pick'):gardenPage();
+      }
       if(key==='saveShot'){await storeShot('put',shot.id,shot);if(valid())showShot(true)}
       if(key==='remove'){await storeShot('delete',shot.id);if(valid())await book()}
       if(key==='birthday'||key==='forget'){
@@ -634,7 +662,7 @@ window.createRoomLife=function(env){
     });
   }
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();else click(e)});
-  dialog.addEventListener('close',()=>{leave();generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
+  dialog.addEventListener('close',()=>{stopReplay?.();stopReplay=null;leave();generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
   bar.addEventListener('click',click);stand.addEventListener('click',click);giftStand.addEventListener('click',click);
   function tick(force=false){
     const now=Date.now();
@@ -642,9 +670,12 @@ window.createRoomLife=function(env){
     lastTick=now;
     if(now-refreshed>90000&&!document.hidden&&!pending)refresh();
     if(mailEpoch!==Math.floor(now/600000))updateMail();
-    const storyItem=shelfStory(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
+    const g=garden(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
     activeGift=availableGift();
-    const item=storyItem.n;
+    if(!pending&&dialog.open&&g.key!==gardenKey){
+      if(page==='garden')gardenPage();
+      else if(page==='home')story();
+    }
     const giftItem=activeGift?String(activeGift.n):'';
     if(giftStand.dataset.item!==giftItem){
       giftStand.dataset.item=giftItem;
@@ -655,14 +686,15 @@ window.createRoomLife=function(env){
     }
     const landed=minute-delivery.last*10;
     const letter=photo&&landed>=10&&landed<70;
-    const [n,label,link]=isNewGift(activeGift)?[activeGift.n,'新しい贈り物','unwrap']:[item,'部屋の棚','home'];
+    const [src,label,link]=isNewGift(activeGift)?[prop(activeGift.n),'新しい贈り物','unwrap']:[g.src,'部屋の棚','home'];
     const headline=bar.firstElementChild;
-    if(headline.dataset.item!==String(n)||headline.textContent.trim()!==label+' ›'||headline.dataset.life!==link){
-      headline.dataset.item=n;headline.dataset.life=link;headline.innerHTML=icon(n)+'<span>'+esc(label)+'</span> <b>›</b>';
+    if(headline.dataset.item!==src||headline.dataset.life!==link){
+      headline.dataset.item=src;headline.dataset.life=link;headline.innerHTML=img(src)+'<span>'+label+'</span> <b>›</b>';
     }
-    if(stand.dataset.item!==String(item)){
-      place(stand,item);stand.dataset.item=item;
-      stand.setAttribute('aria-label','部屋の棚を開く・'+names[item]);
+    if(stand.dataset.item!==g.src){
+      stand.innerHTML=img(g.src);stand.dataset.item=g.src;
+      stand.style.setProperty('--foot',100*g.bottom/313+'%');
+      stand.setAttribute('aria-label','しし丸の菜園・'+g.name+'・'+g.title);
     }
     const guest=env.guest();
     mist.classList.toggle('show',hh()>=6&&hh()<23&&tm===3);
@@ -678,9 +710,9 @@ window.createRoomLife=function(env){
     if(slotArt.textContent!==sign)slotArt.textContent=sign;
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(party)partyMenu('アプリを離れたので集合を終了しました')}
+    if(document.hidden){endCare();if(party)partyMenu('アプリを離れたので集合を終了しました')}
     else{if(Date.now()-refreshed>12000)refresh();tick(true)}
   });
   window.addEventListener('pagehide',()=>{if(party){leave();dialog.close()}});
-  return {enrich,remember,tick,observeSky,rare,updateMail,dialog,story,live:()=>party!==null};
+  return {care,endCare,enrich,remember,tick,observeSky,rare,updateMail,dialog,story,live:()=>party!==null};
 };

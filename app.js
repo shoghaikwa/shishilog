@@ -1,6 +1,6 @@
 {
-const BUILD='20261218171717';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='12.6';
+const BUILD='20261218173405';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='12.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2813,10 +2813,10 @@ function planHome(epoch,h,sky){
     [77,'phone write',54,'map','run'],[58,'letter write',71,'stamp post','sack'],
     [76,'sort till',53,'salute','cart'],[56,'map',80,'wave','bike']
   ];
-  const chores=[[windowSeat,'water sweep'],[72,'sweep',windowSeat,'stretch']];
+  const chores=[[windowSeat,'sweep stretch'],[72,'sweep',windowSeat,'stretch']];
   const kitchen=[[windowSeat,'tea'],[windowSeat,morning?'toast tea':lunch?'bento eat':'eat tea']];
   const atHome=!onDuty(h);
-  const breakfast=[[windowSeat,'stretch yoga'],[74,'wash brush'],[58,'pancake toast'],[windowSeat,'water tea'],[71,'camera photos']];
+  const breakfast=[[windowSeat,'stretch yoga'],[74,'wash brush'],[58,'pancake toast'],[windowSeat,'stretch tea'],[71,'camera photos']];
   if(h<7)breakfast.push([56,'alarm yawn']);
   const evening=[[windowSeat,'music guitar'],[57,'game'],[72,'sketch photos'],[54,'movie'],[windowSeat,'tea read']];
   if(h===19)evening.push([74,'noodles tea'],[58,'cake']);
@@ -3097,6 +3097,7 @@ function roomAct(){
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
   windowPeek(Date.now());
   if(roomBusy){
+    life?.endCare();
     // A tap or photo notification can span a shift boundary.
     if(visitor){
       const img=$('#roomCompanion img');
@@ -3130,7 +3131,7 @@ function roomAct(){
     homeRender(lion,0,t);
   }
   if(guest)homeRender(guest,1,t);
-  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick()}
+  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick();life.care(now,away)}
   home.walking=lion.moving||guest?.moving;
 }
 // Keep only the latest of each scene while an editor covers the room.
@@ -3246,7 +3247,7 @@ function roomStart(){
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
   life=window.createRoomLife?.({
-    sb,esc,plan:planHome,away:deliverySlot,thumb:thumbOf,openPhoto,
+    sb,esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,thumb:thumbOf,openPhoto,
     profile:()=>profile,sync:syncProfile,name:()=>myName,account:()=>me,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
     guest:()=>home.current[1],weather:()=>roomWx,
