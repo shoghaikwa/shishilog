@@ -2100,3 +2100,11 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifeGift:not([hidden]){position:absolute;z-index:1;left:50%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
 #room.hasGift #lifeStand img,#lifeGift img{width:82%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
 #room.away #lifeGift{display:none}
+
+/* v12.5 · Five groups of six gifts */
+#lifePanel .lf-categories{display:grid;grid-template-columns:repeat(5,1fr);padding:3px;background:#0003;border-radius:16px;margin-bottom:4px}
+#lifePanel .lf-categories button{font-size:clamp(11px,3.3vw,14px);padding:0;background:none;color:#e1d9cd;letter-spacing:0;border-radius:13px}
+#lifePanel .lf-categories [aria-pressed=true]{background:#ffe2ab;color:#4c2b13}
+#lifePanel .lf-choices span{font-size:clamp(11px,3.2vw,14px);letter-spacing:0;text-wrap:balance}
+#lifePanel .lf-choices img{aspect-ratio:1}
+#lifePanel .lf-choices .lf-salmon{white-space:nowrap}

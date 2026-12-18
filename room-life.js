@@ -13,9 +13,27 @@ window.createRoomLife=function(env){
   const icon=(n,cls='')=>'<img class="'+cls+'" alt="" src="'+prop(n)+'">';
   const img=path=>'<img alt="" src="'+esc(path)+'">';
   const pose=(who,k,h=hh())=>'room-poses/'+(who?who+'/':'')+((h<8||h>=19)&&k!=='bed'?'lounge/':'')+k+'.webp';
-  const giftIds=[8,9,10,11,14,0,7,1];
+  // Stable IDs are shared across versions. Categories only affect the picker.
+  const giftGroups=[
+    ['ごはん',[8,9,7,16,17,18]],['おやつ',[11,1,20,21,22,23]],
+    ['カフェ',[10,19,24,25,26,27]],['おもちゃ',[0,28,29,30,31,13]],
+    ['飾り',[14,3,4,2,5,6]]
+  ];
+  const giftIds=giftGroups.flatMap(([,ids])=>ids);
+  let giftGroup=0,viewingGift,openedGift=local('openedGift','');
+  const isNewGift=g=>g&&g.id!==openedGift;
   const made={bunny:0,hug:0,cookies:1,wings:2,fly:2,bloom:3,crane:4,rainbow:5,moon:6,onigiri:7,loop:13};
   const whispers=['こっちの耳、よく聞こえるよ','星をひとつ、取っておいたよ','窓ぎわの席、空いてます','お水、当番ね','手紙じゃなくて、鶴だよ','雨上がりの色、覚えてる？','最後のピースはどこかな','中身は鮭かな？','マヨ、多めにしたよ','丸亀行きたい','ふーふーしてね','ひと口、どうぞ','お届けものです','終点はおやつ駅です','お部屋が明るくなったね','開けてみる？'];
+  for(const [name,line] of [
+    ['オムライス','ケチャップで何を描こう？'],['バーガー','大きなお口で、せーの！'],
+    ['エビフライ','一本ずつ、半分こしよっ'],['クロワッサン','焼きたてのいい匂い！'],
+    ['いちごケーキ','いちご、最後に取っておいたよ'],['たい焼き','頭から？ しっぽから？'],
+    ['抹茶アイス','溶けちゃう前にどうぞ'],['三色だんご','お花見に持っていこう'],
+    ['いちごミルク','まぜるとピンクになるよ'],['カフェラテ','葉っぱ、上手に描けたかな'],
+    ['クリームソーダ','さくらんぼ、あげるね'],['お茶','ちょっとひと休みしよっ'],
+    ['くまさん','ぎゅっと抱っこしてね'],['ひよこ','ぴよぴよ、ついてくるよ'],
+    ['お昼寝ねこ','しーっ、夢の中だよ'],['赤いミニカー','次のお出かけ、どこにする？']
+  ]){names.push(name);whispers.push(line)}
   const secrets=['あと一面だけ…！','宛先、混ざってないよね？','えっ、口に何かついてる？','風に負けました…','昨日の子と、ぎゅーっ','あと１回…が重い！','すやぁ…','映画の前に食べちゃった','本日、局長ですっ','何皿あるでしょう','えっ、どこが端っこ？','似てる？','ボール見かけなかった？','ドラゴン行く？','もう３回もやったよ','まだ見ちゃだめ！'];
   const festivals={
     '01-01':['あけましておめでとう',4],'01-02':['初夢、覚えてる？',6],'02-13':['明日のために味見中',10],'02-14':['甘いものを半分こ',1],
@@ -264,24 +282,30 @@ window.createRoomLife=function(env){
     return photos[index];
   }
   function gifts(){
-    const g=availableGift(),out=env.profile()[keyFor('Gift')];
-    paint('gifts','小さな贈り物',(g?tile('unwrap',g.n,'届いた '+names[g.n],'棚で見る'):'')+
-      tip('ひとつ選んで、相手の棚へ。お返しも既読もありません。')+
-      '<div class="lf-choices">'+giftIds.map(n=>button('pick-'+n,icon(n)+'<span>'+names[n]+'</span>')).join('')+'</div>'+
-      tip(out?'前に贈ったものは「'+esc(names[out.n]||'贈り物')+'」。次に贈ると入れ替わります。':'贈ったものは最長7日間、相手の棚に残ります。'));
+    const out=env.profile()[keyFor('Gift')];
+    const groups=giftGroups.map(([label],i)=>'<button type="button" data-life="category-'+i+'" aria-pressed="'+(i===giftGroup)+'">'+label+'</button>').join('');
+    paint('gifts','小さな贈り物',tip('ひとつ選んで、相手の棚へ。')+
+      '<div class="lf-categories" role="group" aria-label="贈り物の種類">'+groups+'</div>'+
+      '<div class="lf-choices">'+giftGroups[giftGroup][1].map(n=>button('pick-'+n,icon(n)+'<span>'+(n===8?'炙り<wbr><span class="lf-salmon">サーモンマヨ</span>':names[n])+'</span>')).join('')+'</div>'+
+      tip(out?'前に贈ったものは「'+esc(names[out.n]||'贈り物')+'」。':'贈り物は最長7日間、相手の棚に残ります。'));
   }
   function unwrap(){
-    const g=availableGift();if(!g)return gifts();
+    const g=availableGift();if(!g)return story();
+    viewingGift=g.id;
+    // Viewing a gift never updates the shared profile.
+    if(isNewGift(g)){
+      openedGift=g.id;save('openedGift',g.id);tick(true);
+    }
     const lounge=hh()<8||hh()>=19;
     const who=[8,14,0,1].includes(g.n)?'companion':'sunny';
     const action=({8:'salmon',9:'udon',10:'tea',11:'icecream',14:'flowers',0:lounge?'hug':'happy',7:lounge?'onigiri':'sushi',1:lounge?'cookies':'cake'})[g.n];
-    const actor=(who==='sunny'&&lastSky==='clear'||who==='companion'&&lastSky==='rain')?pose(who,action):pose('',giftPose(g.n,lounge));
-    paint('unwrap','お届けものです','<div class="lf-stage">'+img(actor)+icon(g.n)+'</div><h3>'+names[g.n]+'</h3>'+tip(whispers[g.n])+button('home','棚に飾っておく','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
+    const actor=action&&(who==='sunny'&&lastSky==='clear'||who==='companion'&&lastSky==='rain')?pose(who,action):pose('',giftPose(g.n,lounge));
+    paint('unwrap','棚の贈り物','<div class="lf-stage">'+img(actor)+icon(g.n)+'</div><h3>'+names[g.n]+'</h3>'+tip(whispers[g.n])+button('close','部屋に戻る','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
   }
   function story(){
     const s=shelfStory(),ev=occasion(day()),wx=outside();
     paint('home','しし丸の部屋','<div class="lf-note">'+icon(s.n)+'<div><small>'+s.label+'　/　'+names[s.n]+'</small><strong>'+esc(s.title)+'</strong></div></div>'+
-      (activeGift?tile('unwrap',activeGift.n,'小さな贈り物が届いたよ',names[activeGift.n]):'')+
+      (activeGift?tile('unwrap',activeGift.n,isNewGift(activeGift)?'新しい贈り物':'棚の贈り物',names[activeGift.n]):'')+
       (ev?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div id="lf-ticket"></div>'+tile('memory',12,'思い出配達便',photo?photo.date+' の一枚':'しし丸の配達先')+
       tile('outside',wx?.n??3,wx?.title||'窓の外と、今日の暮らし','季節のおはなし')+
@@ -520,13 +544,22 @@ window.createRoomLife=function(env){
     if(key.startsWith('step-'))return guide(Number(key.slice(5)));
     if(key==='settings')return settings();
     if(key==='outside')return viewOutside();
+    if(key.startsWith('category-')){
+      const index=Number(key.slice(9));
+      if(!giftGroups[index])return;
+      giftGroup=index;gifts();
+      dialog.querySelector('[aria-pressed="true"]').focus({preventScroll:true});return;
+    }
     if(key==='gifts')return gifts();
     if(key==='memory'){updateMail();return memory()}
     if(key==='unwrap')return unwrap();
     if(key==='party')return partyMenu();
     if(key==='join')return join();
     if(key==='nextGroup')return party?.next?.();
-    if(key==='awayGift'){const g=availableGift();if(g)save('putAway',g.id);tick(true);return story()}
+    if(key==='awayGift'){
+      if(availableGift()?.id===viewingGift&&!save('putAway',viewingGift))throw Error('この端末に保存できませんでした');
+      tick(true);return story();
+    }
     if(key==='album'||key==='pairOpen'){
       const target=key==='album'?photo:await matched();
       if(!target||!env.photos().some(p=>p.id===target.id))throw Error('今はこの一枚を開けません');
@@ -611,7 +644,7 @@ window.createRoomLife=function(env){
     const landed=minute-delivery.last*10;
     const letter=photo&&landed>=10&&landed<70;
     const matchedTicket=env.profile()[keyFor('Ticket')]&&peers('Ticket').includes(env.profile()[keyFor('Ticket')]);
-    const [n,label,link]=activeGift&&minute%3===2?[activeGift.n,'贈り物が届いたよ','unwrap']:ev&&minute%2===0?[ev[1],ev[0],'event']:
+    const [n,label,link]=isNewGift(activeGift)?[activeGift.n,'新しい贈り物','unwrap']:ev&&minute%2===0?[ev[1],ev[0],'event']:
       matchedTicket&&minute%3===0?[13,'ペア切符が届いたよ','pairTicket']:
       letter&&minute%2===0?[12,'思い出配達便','memory']:wx&&minute%3===1?[wx.n,wx.title,'outside']:[item,storyItem.title,'home'];
     const headline=bar.firstElementChild;
