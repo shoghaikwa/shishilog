@@ -1,5 +1,5 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261218171032';
+const C='shishi-app-20261218171717';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
 const CORE=[...lounge,'room-life.js',
   ...['prop','rare'].flatMap(k=>Array.from({length:k==='prop'?32:16},(_,i)=>'bg/life/'+k+i+'.webp')),

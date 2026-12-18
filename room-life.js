@@ -22,8 +22,30 @@ window.createRoomLife=function(env){
   const giftIds=giftGroups.flatMap(([,ids])=>ids);
   let giftGroup=0,viewingGift,openedGift=local('openedGift','');
   const isNewGift=g=>g&&g.id!==openedGift;
-  const made={bunny:0,hug:0,cookies:1,wings:2,fly:2,bloom:3,crane:4,rainbow:5,moon:6,onigiri:7,loop:13};
-  const whispers=['こっちの耳、よく聞こえるよ','星をひとつ、取っておいたよ','窓ぎわの席、空いてます','お水、当番ね','手紙じゃなくて、鶴だよ','雨上がりの色、覚えてる？','最後のピースはどこかな','中身は鮭かな？','マヨ、多めにしたよ','丸亀行きたい','ふーふーしてね','ひと口、どうぞ','お届けものです','終点はおやつ駅です','お部屋が明るくなったね','開けてみる？'];
+  // Only the end of a whole activity can put an object on the shelf.
+  const made={bunny:0,cookies:1,wings:2,bloom:3,crane:4,rainbow:5,moon:6,onigiri:7,loop:13};
+  function latestCraft(track,t,start){
+    let n,completed;
+    for(let i=0;i<track.length;i++){
+      const step=track[i];
+      if(step.end>t)break;
+      if(!step.focused)continue;
+      n=made[step.k]??n;
+      if(!track[i+1]?.focused){
+        if(n!==undefined)completed={n,at:start+step.end*1000};
+        n=undefined;
+      }
+    }
+    return completed;
+  }
+  // Transparent padding below each 268px sprite, measured at 45% opacity.
+  const foot=[11,26,26,12,41,32,39,40,27,13,18,24,58,54,32,44,
+              54,9,9,39,9,44,8,8,8,21,8,8,9,39,44,35];
+  function place(slot,n){
+    slot.style.setProperty('--foot',100*foot[n]/268+'%');
+    slot.innerHTML=icon(n);
+  }
+  const whispers=['こっちの耳、よく聞こえるよ','星をひとつ、取っておいたよ','窓ぎわの席、空いてます','お水、当番ね','手紙じゃなくて、鶴だよ','雨上がりの色、覚えてる？','最後のピースはどこかな','中身は鮭かな？','マヨ、多めにしたよ','丸亀行きたい','ふーふーしてね','ひと口、どうぞ','お届けものです','機関車を走らせよう','お部屋が明るくなったね','開けてみる？'];
   for(const [name,line] of [
     ['オムライス','ケチャップで何を描こう？'],['バーガー','大きなお口で、せーの！'],
     ['エビフライ','一本ずつ、半分こしよっ'],['クロワッサン','焼きたてのいい匂い！'],
@@ -143,22 +165,15 @@ window.createRoomLife=function(env){
     if(current===observedStep)return;
     observedStep=current;
     if(['game','knit','golf','nap','puzzle'].includes(current?.k))save('hobby-'+sky,{day:day(),k:current.k});
-    for(const s of track){
-      if(s.start>t)break;
-      if(!s.focused||made[s.k]===undefined)continue;
-      const at=now-(t-s.start)*1000;
-      if(!remembered||at>remembered.at+1){
-        remembered={n:made[s.k],at};save('craft',remembered);
-      }
+    const result=latestCraft(track,t,now-t*1000);
+    if(result&&(!remembered||result.at>remembered.at+1)){
+      remembered=result;save('craft',remembered);
     }
   }
   let pastKey='',past;
   function shelfStory(){
-    const d=day(),h=hh(),now=Date.now(),yesterday=nightly(d-1),night=nightly(d);
-    if(h>=21||h<9){
-      const n=h>=21?night:yesterday;
-      return {n,title:(h>=5&&h<9?morningLines:nightLines)[n]||whispers[n],label:h>=5&&h<9?'きのうの続き':'おやすみの棚'};
-    }
+    const d=day(),h=hh(),now=Date.now();
+    if(h>=21||h<9)return {n:nightly(h>=21?d:d-1),label:'夜の飾り'};
     const epoch=Math.floor(now/600000),key=epoch+'/'+weatherLog.at(-1)?.at;
     if(key!==pastKey){
       pastKey=key;past=null;
@@ -167,14 +182,12 @@ window.createRoomLife=function(env){
         const observation=weatherLog.findLast(s=>s.at<=at+599999&&s.at>at-3600000);
         if(!observation||!['clear','rain'].includes(observation.sky))continue;
         const steps=plan(epoch-i,Math.floor(((epoch-i+54)%144)/6),observation.sky)[1];
-        const completed=steps.findLast(s=>s.focused&&s.start<600&&made[s.k]!==undefined);
-        if(completed)past={n:made[completed.k],at:at+completed.start*1000};
+        past=latestCraft(steps,600,at);
       }
     }
     const item=remembered&&(!past||remembered.at>=past.at)?remembered:past;
-    if(item&&item.at<=now&&now-item.at<10800000)return {...item,label:'できたての棚',title:whispers[item.n]};
-    const n=h<12?yesterday:night;
-    return {n,label:h<12?'朝のお届けもの':'今夜の予告',title:h<12?whispers[n]:'今夜は「'+names[n]+'」の出番'};
+    if(item&&item.at<=now&&now-item.at<10800000)return {n:item.n,label:'みんなの作品'};
+    return {n:monthStamp(d),label:'今月の飾り'};
   }
   const draw=env.esc;
   const bar=document.createElement('nav'),dialog=document.createElement('dialog');
@@ -187,7 +200,7 @@ window.createRoomLife=function(env){
   const pair=glyph('M3 20v-2a5 5 0 0 1 10 0v2 M11 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M15 4a3 3 0 1 1 0 6 M16 13q5 0 5 6v1');
   const bookIcon=glyph('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
   const guideButton=button('guide',bookIcon+'使い方','lf-guide-link');
-  bar.innerHTML=button('home',icon(1)+'<span>しし丸の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+guideButton;
+  bar.innerHTML=button('home',icon(1)+'<span>部屋の棚</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+guideButton;
   bar.classList.toggle('lf-new',!local('guide-v1',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
@@ -304,8 +317,8 @@ window.createRoomLife=function(env){
   }
   function story(){
     const s=shelfStory(),ev=occasion(day()),wx=outside();
-    paint('home','しし丸の部屋','<div class="lf-note">'+icon(s.n)+'<div><small>'+s.label+'　/　'+names[s.n]+'</small><strong>'+esc(s.title)+'</strong></div></div>'+
-      (activeGift?tile('unwrap',activeGift.n,isNewGift(activeGift)?'新しい贈り物':'棚の贈り物',names[activeGift.n]):'')+
+    paint('home','しし丸の部屋','<div class="lf-note">'+icon(s.n)+'<div><small>左の棚　'+s.label+'</small><strong>'+names[s.n]+'</strong></div></div>'+
+      (activeGift?tile('unwrap',activeGift.n,names[activeGift.n],isNewGift(activeGift)?'右の棚　新しい贈り物':'右の棚　贈り物'):'')+
       (ev?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div id="lf-ticket"></div>'+tile('memory',12,'思い出配達便',photo?photo.date+' の一枚':'しし丸の配達先')+
       tile('outside',wx?.n??3,wx?.title||'窓の外と、今日の暮らし','季節のおはなし')+
@@ -333,7 +346,7 @@ window.createRoomLife=function(env){
       ['しし丸が配達から戻ると、','「思い出配達便」に昔のチェキが届くよ。'],
       ['ふたりが同じ一枚に','「また行きたい切符」を置くと、','ペア切符ができるよ。'],'','思い出配達便'],
     ['night',['lounge/star','sunny/lounge/moon'],'明日の朝も、のぞいてね',
-      ['棚の左には作品、右には届いた贈り物。','気になる小物をタップしてみてね。'],
+      ['左には、遊び終えた作品や季節の飾り。','右には、届いた贈り物が並ぶよ。'],
       ['夜9時には、特別なひと品が棚に。','翌朝には、お話の続きが待ってるよ。'],'','小さな棚']
   ];
   let guideIndex=0,touch;
@@ -372,7 +385,7 @@ window.createRoomLife=function(env){
     const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
       const v=String(i+1).padStart(2,'0');return '<option value="'+v+'" '+(value===v?'selected':'')+'>'+(i+1)+label+'</option>';
     }).join('')+'</select>';
-    paint('settings','お祝いと使い方',tip('小さな棚には作ったものを約3時間。夜9時からは朝まで特別な一品が残るよ。配達から戻ったら、前のチェキを見にきてね。')+
+    paint('settings','お祝いと使い方',tip('遊びが終わると、左の棚に作品を約3時間飾るよ。夜9時からは朝まで特別な一品が残るよ。配達から戻ったら、前のチェキを見にきてね。')+
       tip('ふたりで「集合」に参加すると3人だけの時間に。ふだんの利用状況や既読は伝わりません。')+
       '<div>自分の誕生日（月日だけを共有）<div>'+select('month',12,birth.slice(0,2),'月')+select('day',31,birth.slice(3),'日')+'</div></div>'+
       button('birthday','誕生日を登録','lf-primary')+(birth?button('forget','登録を解除','lf-link'):'')+tip('ふたりの記念日はベルの「ふたりの記録」から。写真の場所や誕生日を自動で推測することはありません。'));
@@ -629,30 +642,26 @@ window.createRoomLife=function(env){
     lastTick=now;
     if(now-refreshed>90000&&!document.hidden&&!pending)refresh();
     if(mailEpoch!==Math.floor(now/600000))updateMail();
-    const storyItem=shelfStory(),ev=occasion(day()),wx=outside(),minute=Math.floor(now/60000),tm=minute%20;
+    const storyItem=shelfStory(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
     activeGift=availableGift();
-    // The clock rotates announcements, never the two shelf positions.
     const item=storyItem.n;
     const giftItem=activeGift?String(activeGift.n):'';
     if(giftStand.dataset.item!==giftItem){
       giftStand.dataset.item=giftItem;
       giftStand.hidden=!activeGift;
-      giftStand.innerHTML=activeGift?icon(activeGift.n):'';
+      if(activeGift)place(giftStand,activeGift.n);else giftStand.replaceChildren();
       giftStand.setAttribute('aria-label',activeGift?'届いた贈り物を開く・'+names[activeGift.n]:'');
       room.classList.toggle('hasGift',!!activeGift);
     }
     const landed=minute-delivery.last*10;
     const letter=photo&&landed>=10&&landed<70;
-    const matchedTicket=env.profile()[keyFor('Ticket')]&&peers('Ticket').includes(env.profile()[keyFor('Ticket')]);
-    const [n,label,link]=isNewGift(activeGift)?[activeGift.n,'新しい贈り物','unwrap']:ev&&minute%2===0?[ev[1],ev[0],'event']:
-      matchedTicket&&minute%3===0?[13,'ペア切符が届いたよ','pairTicket']:
-      letter&&minute%2===0?[12,'思い出配達便','memory']:wx&&minute%3===1?[wx.n,wx.title,'outside']:[item,storyItem.title,'home'];
+    const [n,label,link]=isNewGift(activeGift)?[activeGift.n,'新しい贈り物','unwrap']:[item,'部屋の棚','home'];
     const headline=bar.firstElementChild;
     if(headline.dataset.item!==String(n)||headline.textContent.trim()!==label+' ›'||headline.dataset.life!==link){
       headline.dataset.item=n;headline.dataset.life=link;headline.innerHTML=icon(n)+'<span>'+esc(label)+'</span> <b>›</b>';
     }
     if(stand.dataset.item!==String(item)){
-      stand.innerHTML=icon(item);stand.dataset.item=item;
+      place(stand,item);stand.dataset.item=item;
       stand.setAttribute('aria-label','部屋の棚を開く・'+names[item]);
     }
     const guest=env.guest();

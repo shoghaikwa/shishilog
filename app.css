@@ -2108,3 +2108,11 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifePanel .lf-choices span{font-size:clamp(11px,3.2vw,14px);letter-spacing:0;text-wrap:balance}
 #lifePanel .lf-choices img{aspect-ratio:1}
 #lifePanel .lf-choices .lf-salmon{white-space:nowrap}
+
+/* v12.6 · Align visible edges to the top of the board (51% of room height). */
+#room #lifeStand,#room #lifeGift{height:32.6%}
+#room #lifeStand img,#room #lifeGift img{transform:translateY(var(--foot,0%));filter:drop-shadow(0 .2cqw .22cqw #51270b78);pointer-events:none}
+@media(max-width:375px){
+ #lifeBar .lf-news{padding-inline:4px;gap:3px;font-size:11px}
+ #lifeBar .lf-news img{width:24px}
+}

@@ -42,3 +42,17 @@ for(const f of files)assert(fs.existsSync(f),f);
 assert.equal(truncated,0);
 assert.equal(seen.size,16);
 console.log({n,naps,truncated,cameos:seen.size});
+
+// The train stays on the rug through the last action. Only finished
+// projects replace shelf items, including when resuming mid-session.
+const stored=new Map();
+global.localStorage={setItem:(key,value)=>stored.set(key,JSON.parse(value))};
+const train=['train','tracks','loop','flag','walk'].map((k,i)=>({
+  k,start:i*10,end:(i+1)*10,focused:i<4
+}));
+for(const t of [21,35,39.9]){
+  life.remember(train,t,t*1000,'clear');
+  assert(!stored.has('sl-craft'));
+}
+life.remember(train,40,40000,'clear');
+assert.deepStrictEqual(stored.get('sl-craft'),{n:13,at:40000});
