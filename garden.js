@@ -26,11 +26,11 @@ window.ShishiGarden=(()=>{
     const stage=weekday===6&&harvest===monday&&minute>=490?11:
       stages.findLastIndex(s=>s[0]<=weekday*1440+minute);
     // All surfaces (including previews and replays) see only the current growth
-    // stage. Resolve the variety and its artwork only once harvested.
+    // stage. Sunday shows the ripe fruit but keeps the name secret until picked.
     const picked=stage===11,seed='bg/garden/seed.svg';
     const plant=Math.min(7,Math.max(0,stage-1));
-    const src=stage===0?seed:picked?asset('crop',id+8):asset('plant',plant);
-    const bottom=stage===0||picked?0:[10,10,10,11,7,7,7,7][plant];
+    const src=stage===0?seed:picked?asset('crop',id+8):asset('plant',stage===10?id+8:plant);
+    const bottom=stage===0||picked?0:stage===10?(id<4?7:14):[10,10,10,11,7,7,7,7][plant];
     const waters=minute<490?0:minute<1030?1:2;
     const care=picked?'収穫までのお世話が完了したよ':waters===2?'朝と夕方の水やりが終わったよ':waters?'朝の水やりが終わったよ':'しし丸は朝のお世話の準備中だよ';
     return {name:picked?crops[id]:'ひみつの種',monday,weekday,minute,waters,stage,src,bottom,seed,

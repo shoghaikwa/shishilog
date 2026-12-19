@@ -1,6 +1,6 @@
 {
-const BUILD='20261220002027';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='13.0';
+const BUILD='20261220034926';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='13.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -11,7 +11,7 @@ let month=(()=>{try{return localStorage.getItem('shishi-month')||'all'}catch(e){
 let tagF=(()=>{try{return localStorage.getItem('shishi-tag')||''}catch(e){return ''}})();
 let q='';
 /* one busy test for every reload path: a sheet or confirm dialog is open, or a draft / queued upload / send / photo upload is in flight */
-window.__shishiBusy=()=>{try{const a=document.getElementById('askd');return !!(document.querySelector('#lifePanel[open]')||(typeof dlg!=='undefined'&&dlg.open)||(a&&a.open)||pending.length||drafts.length||sendFiles||posting||photos.some(p=>p.busy))}catch(e){return true}};
+window.__shishiBusy=()=>{try{const a=document.getElementById('askd');return !!(document.querySelector('#lifePanel[open],.room-scene,#gardenLive')||(typeof dlg!=='undefined'&&dlg.open)||(a&&a.open)||pending.length||drafts.length||sendFiles||posting||photos.some(p=>p.busy))}catch(e){return true}};
 const qMatch=p=>{if(!q)return true;const t=q.trim().toLowerCase();if(!t)return true;if((p.memo||'').toLowerCase().includes(t))return true;if((p.tags||[]).some(x=>x.toLowerCase().includes(t)))return true;if((p.date||'').includes(t)||penDate(p.date).includes(t)||monthLabel((p.date||'').slice(0,7)).includes(t))return true;const w=wxC[wxKey(p)];if(w&&WXN[wxName(w[0])]&&WXN[wxName(w[0])].includes(t))return true;return false};
 const cleanTag=t=>String(t||'').replace(/^[#＃\s]+/,'').trim().slice(0,20);
 const allTags=()=>{const m=new Map();for(const p of photos)for(const t of p.tags)m.set(t,(m.get(t)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).map(x=>x[0])};
@@ -2155,7 +2155,7 @@ async function start(){
     const box=dlg.open&&sheet.querySelector('.lbox');
     if(box&&box.querySelector('.mailPrint .noimg'))showBox(box.dataset.tab,true);
     if(cur&&!isDraft(cur)&&dlg.open&&NAV.cur&&VIEWK.has(NAV.cur.k)){const n=photos.find(p=>p.id===cur.id);if(!n)dlg.close();else cur=n}
-    roomWall();life?.updateMail();
+    roomWall();
     if(dlg.open&&$('#mapBody'))updateMap();
     render();if(selMode)selUI();if(sheet.querySelector('.trash'))showTrash();if(!snap.metadata.fromCache){autoPurge();backfill();cacheThumbs();importOld();loadWx()}
   },err=>{clearTimeout(timer);loaded=true;$('#status').innerHTML='アルバムを読み込めませんでした。電波の良い所で <button type="button" class="relink" data-reload>読み込み直す</button>';render()});
@@ -3260,7 +3260,7 @@ function roomStart(){
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
   life=window.createRoomLife?.({
-    sb,esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,thumb:thumbOf,openPhoto,
+    sb,esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,toyBucket:sb.storage.from(BUCKET),
     profile:()=>profile,sync:syncProfile,name:()=>myName,account:()=>me,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
     guest:()=>home.current[1],weather:()=>roomWx,
