@@ -496,11 +496,14 @@ window.createRoomLife=function(env){
     ['day',['companion/flowers','wave','sunny/camera'],'しし丸の部屋へようこそ',
       ['晴れの日と雨の日で、来る子が変わるよ。','ときどき窓から顔を出す子もいるよ。'],
       ['朝8時から夜7時までは郵便屋さん。','お仕事が終わったら、部屋着でのんびり。'],'','部屋の暮らし'],
+    ['day',[],'コイン１枚でガチャ１回',
+      ['朝６時〜夜10時に、１日８回。','いつ現れるかは毎日のお楽しみ。','「コインあげる！」のしし丸をタップ！'],
+      ['１回の登場は30分。ひとり１枚ずつだよ。','部屋の下の「ガチャ」で使ってね。','貯めたコインは明日も使えるよ。'],'','雑貨ガチャ','bg/coin-news.webp'],
     ['day',['companion/flowers','wave','sunny/laugh'],'今日の二択、どっちにする？',
       ['「今日の部屋」を開いて、','好きなほうをひとつ選んでね。'],
       ['ふたりが選ぶと、その場で答え合わせ。','別々の時間に遊んでも大丈夫。','お題は毎日、夜の０時に変わるよ。'],'','今日の部屋'],
     ['evening',['companion/salmon','ribbon'],'小さな贈り物を届けよう',
-      ['「贈る」で、好きなものを選んでね。','「この贈り物を届ける」で相手の棚へ。'],
+      ['「贈る」から相手の棚へ届けよう。','自分で引いた雑貨も贈れるよ。','贈っても自分の手元に残るよ。'],
       ['贈り物は相手の棚の右側に最長7日間。','既読はつかないし、お返しもいらないよ。'],bow,'贈る'],
     ['night',['companion/lounge/tea','lounge/movie','sunny/lounge/icecream'],'ふたりで集まると、3人に',
       ['ふたりとも「集合」を開いて、','それぞれ「参加する」を押してね。'],
@@ -508,9 +511,6 @@ window.createRoomLife=function(env){
     ['day',['sunny/camera','wave'],'今の部屋をミニチェキに',
       ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
       ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
-    ['day',['companion/cheer','ribbon','sunny/laugh'],'雑貨ガチャ',
-      ['朝６時〜夜10時の間に８回、','30分ずつコインを持って現れるよ。'],
-      ['しし丸をタップ。１枚で１回引けるよ。','コインは明日も使えるよ。'],'','ガチャ'],
     ['evening',['map','companion/album'],'しし丸のおでかけ',
       ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
       ['「今日の部屋」の「おでかけ」から、','旅の記録も見返せるよ。'],'','おでかけ'],
@@ -527,12 +527,12 @@ window.createRoomLife=function(env){
     if(!guidePages[index])return;
     guideIndex=index;
     bar.classList.remove('lf-new');save('guide-v4',true);
-    const [light,actors,title,main,note,symbol,label]=guidePages[index];
+    const [light,actors,title,main,note,symbol,label,cover]=guidePages[index];
     const lines=rows=>rows.map(line=>'<span>'+line+'</span>').join('');
     const dots=guidePages.map((g,i)=>'<button type="button" data-life="step-'+i+'" aria-label="'+(i+1)+'、'+g[2]+'" aria-current="'+(index===i)+'"></button>').join('');
     paint('guide','しし丸の部屋の使い方',
-      '<section class="lf-page"><div class="lf-scene" style="background-image:url(bg/post-'+light+'.webp)">'+
-      actors.map(k=>img((k.startsWith('garden/')?'bg/':'room-poses/')+k+'.webp')).join('')+'</div>'+
+      '<section class="lf-page">'+(cover?img(cover):'<div class="lf-scene" style="background-image:url(bg/post-'+light+'.webp)">'+
+      actors.map(k=>img((k.startsWith('garden/')?'bg/':'room-poses/')+k+'.webp')).join('')+'</div>')+
       '<div class="lf-copy"><div class="lf-chapter">'+symbol+label+'</div>'+
       '<h3>'+title+'</h3><p>'+lines(main)+'</p><p>'+lines(note)+'</p></div></section>'+
       '<div class="lf-dots" role="group" aria-label="ページを選ぶ">'+dots+'</div>'+

@@ -1925,18 +1925,24 @@ button.composeMail{width:100%;border:0;flex:none}
   #mailCam .camFrame{aspect-ratio:4/3;width:min(100%,calc((100dvh - 150px)*4/3))}
 }
 
-/* One-time camera introduction after the forecast */
-.mailIntro{text-align:center}
-.mailIntro>img{display:block;height:clamp(76px,17dvh,148px);margin:0 auto 14px}
-.mailIntro>p{margin:0;color:#ffb44e;font-size:14px;letter-spacing:.06em}
-.mailIntro h2::after{content:none}
-.introPaper span,.introPaper strong{white-space:nowrap}
-.mailIntro h2{display:block;color:#fffbf5;font-weight:700;line-height:1.35;margin:7px 0 20px;font-size:clamp(21px,6vw,26px);letter-spacing:.03em}
-.introPaper{background:#fffbf1;border-radius:22px;color:#3b3229;text-align:left;padding:clamp(16px,5vw,24px);font-size:clamp(14px,4vw,16px);line-height:1.75;line-break:strict}
-.introPaper p{margin:0}
-.introPaper p+p{margin-top:12px}
-.introPaper strong{color:#9d4708;font-weight:800}
-.introPaper p:last-child{padding-top:12px;border-top:1px dashed #d6c7af;font-size:.9em;color:#645b51}
+/* One-time coin introduction after the forecast */
+.coinIntro{text-align:center;container-type:inline-size}
+.coinIntro article{overflow:hidden;border-radius:24px;background:#fff9ed;color:#473123;box-shadow:0 8px 24px #19110a35}
+.coinIntro article>img,#lifePanel .lf-page>img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.coinCopy{padding:6cqw 3cqw 5cqw;font-size:clamp(13px,4.25cqw,17px);line-height:1.75}
+.coinCopy p{margin:0}
+.coinCopy .coinKicker{font-size:.85em;letter-spacing:.08em;color:#905217}
+.coinCopy h2{display:block;margin:1cqw 0 3cqw;font-size:6.5cqw;line-height:1.45;color:#432916;letter-spacing:.02em}
+.coinCopy h2::after{content:none}
+.coinCopy strong{color:#a44808}
+.coinHours{display:flex;justify-content:center;align-items:center;margin:4cqw auto 3cqw;padding:2cqw 0;background:#ffebc6;color:#743c0c;font-size:.94em;border-radius:12px;width:94%}
+.coinHours span{border-left:1px solid #dfb881;margin-left:3cqw;padding-left:3cqw}
+.coinCopy small{display:block;font-size:3.62cqw;color:#725541;margin-top:3.5cqw}
+@media(max-height:700px){
+ .coinCopy{padding-block:3cqw;line-height:1.55}
+ .coinHours{margin-block:2.5cqw}
+ .coinCopy small{margin-top:2.5cqw}
+}
 
 /* v10.3 — rainy-day visitor */
 #roomCompanion{padding:0;border:0;background:none;pointer-events:auto;transition:left ease-in-out}
