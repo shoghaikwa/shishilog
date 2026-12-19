@@ -1,7 +1,7 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261220041435';
+const C='shishi-app-20261220042312';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
-const CORE=[...lounge,'bg/home/journeys.png','item-model.js','plush-model.js','plush.js','journeys.js','room-life.js','garden.js','bg/garden/seed.svg',
+const CORE=[...lounge,'bg/home/journeys.png',...Array.from({length:31},(_,i)=>'bg/goods/'+i+'.webp'),'plush.js','journeys.js','room-life.js','garden.js','bg/garden/seed.svg',
   ...['pose','plant','crop'].flatMap(k=>Array.from({length:k==='pose'?8:16},(_,i)=>'bg/garden/'+k+i+'.webp')),
   ...['prop','rare'].flatMap(k=>Array.from({length:k==='prop'?32:16},(_,i)=>'bg/life/'+k+i+'.webp')),
   ...'paper fold crane plane pot plant sprinkle bloom pencil rainbow duck crepe umbrella binoculars doze nap'.split(' ').map(k=>'room-poses/companion/'+k+'.webp'),

@@ -307,9 +307,9 @@ window.createRoomLife=function(env){
     const panel=onStage(machine+words('ふたりのガチャ','残り回数を確認中…',button('collection','コレクション')));
     const box=panel.querySelector('.stage-words');
     try{
-      const left=(await vault.slots(day(),env.name())).length;
+      const {left,total}=await vault.status(day(),env.name());
       if(scene!==panel)return;
-      box.outerHTML=words('ふたりのガチャ',left?'今日はあと '+left+' 回':'続きは明日のお楽しみ',
+      box.outerHTML=words('ふたりのガチャ',total===31?'全31種類そろったよ！':left?'あと '+left+' 回　・　'+total+' / 31 種':'続きは明日のお楽しみ',
         (left?button('pull','１回引く','draw-now'):'')+button('collection','コレクション ›'));
     }catch{box.querySelector('span').textContent='通信を確認してもう一度試してね'}
   }
@@ -334,11 +334,11 @@ window.createRoomLife=function(env){
     paint('collection','ふたりのコレクション',tip('読み込み中…'));
     const rev=generation;
     try{
-      const [keys,tag]=await Promise.all([vault.list(start),P.owner(env.name())]);
+      const [{keys,more,total},tag]=await Promise.all([vault.list(start),P.owner(env.name())]);
       if(rev!==generation||!dialog.open)return;
       const cards=keys.map(key=>button('item-'+key,img(P.image(key))+'<span>'+esc(P.traits(key).name)+'</span><small>'+date(Number(key.slice(0,5))).slice(5)+' ・ '+(key.endsWith(tag)?'自分':'相手')+'</small>')).join('');
-      paint('collection','ふたりのコレクション',tip(keys.length?'選んで窓辺に飾ったり、相手に贈ったりできます。':start?'ここまでが全部だよ。':'ガチャで集めたアイテムが並ぶよ。')+
-        (windowItem()?button('clearWindow','窓辺の飾りを片づける','lf-link'):'')+'<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(keys.length===24?button('older','もっと見る','lf-soft'):'')+button('gacha','部屋でガチャを引く','lf-primary'));
+      paint('collection','ふたりのコレクション',tip('雑貨 '+total+' / 31 種')+tip(keys.length?'選んで窓辺に飾ったり、相手に贈ったりできます。':start?'ここまでが全部だよ。':'ガチャで集めたアイテムが並ぶよ。')+
+        (windowItem()?button('clearWindow','窓辺の飾りを片づける','lf-link'):'')+'<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(more?button('older','もっと見る','lf-soft'):'')+(total===31?tip('ふたりで全種類集めたよ！'):button('gacha','部屋でガチャを引く','lf-primary')));
     }catch{if(rev===generation)paint('collection','ふたりのコレクション',tip('読み込めませんでした。')+button('collection','もう一度試す','lf-primary'))}
   }
   function gifts(){
@@ -443,7 +443,7 @@ window.createRoomLife=function(env){
       ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
       ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
     ['day',['companion/cheer','ribbon','sunny/laugh'],'ふたりのガチャ',
-      ['「ガチャ」で１人１日２回、','いろんな雑貨が出てくるよ。'],
+      ['「ガチャ」で１人１日２回、','ふたりで全31種類を集めよう。'],
       ['窓辺に飾っても、相手に贈っても、','ふたりのコレクションに残るよ。'],'','ガチャ'],
     ['evening',['map','companion/album'],'しし丸のおでかけ',
       ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
@@ -785,6 +785,13 @@ window.createRoomLife=function(env){
       const top=dialog.scrollTop;story();dialog.scrollTop=top;
     }
     const decor=windowItem();
+    for(const key of [decor,activeGift?.toy]){
+      if(P.legacy(key)&&P.image(key)==='bg/life/prop15.webp')vault.restore(key).then(()=>{
+        if(P.image(key)==='bg/life/prop15.webp')return;
+        sill.dataset.item=giftStand.dataset.item=bar.firstElementChild.dataset.item='';
+        homeKey='';tick(true);
+      });
+    }
     if(sill.dataset.item!==decor){
       sill.dataset.item=decor;sill.hidden=!decor;
       sill.dataset.life='item-'+decor;
