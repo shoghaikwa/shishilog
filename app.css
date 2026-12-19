@@ -2155,3 +2155,44 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 /* v12.9 • Garden guides */
 .guide .garden-intro{display:block;text-align:center}
 #lifePanel .lf-scene img:only-child{width:32%}
+
+/* Today's room */
+#lifeBar .lf-news{position:relative;background:#51473b;color:#ffe1ae}
+#lifeBar .lf-alert:after{content:"";position:absolute;right:3px;top:0;width:9px;height:9px;background:#ffac3b;border-radius:50%;box-shadow:0 0 0 2px #393736}
+#lifePanel .lf-daily{background:radial-gradient(ellipse at top,#fffdf6,#ffe9c4);border-radius:21px;color:#482f22;padding:16px 14px 13px}
+#lifePanel .lf-daily>small{display:flex;align-items:center;justify-content:center;gap:10px;color:#925621;font-weight:700;letter-spacing:.13em;margin:0}
+.lf-daily>small:before,.lf-daily>small:after{content:"";width:26px;height:1px;background:#cb9558}
+#lifePanel .lf-daily h3{margin:4px 0 12px;font-size:clamp(15px,4.4vw,19px);text-wrap:balance}
+#lifePanel .answers,#lifePanel .lf-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#lifePanel .answer{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:#fffdf8;box-shadow:0 2px 6px #6b421925;border-radius:16px;padding:9px 2px;color:#503521;font-size:clamp(12px,3.4vw,15px);letter-spacing:0;line-height:1.5}
+#lifePanel .answer img{width:clamp(54px,17vw,78px);aspect-ratio:1;filter:drop-shadow(0 4px 3px #76340922)}
+#lifePanel .answer.chosen,#lifePanel button.answer:active{box-shadow:inset 0 0 0 2px #dd8522;background:#fff8eb}
+#lifePanel .answer small{background:#93511d;color:white;font-weight:bold;padding:1px 11px;border-radius:16px;margin:0;min-height:20px}
+#lifePanel .answer small:empty{visibility:hidden}
+#lifePanel .lf-daily p{color:#765131;margin:12px 0 0;font-size:clamp(11px,3vw,13px);line-height:1.6;text-wrap:balance}
+#lifePanel .lf-place{display:flex;gap:8px;text-align:left;justify-content:start;padding:13px 9px;font-size:clamp(12px,3.45vw,15px);background:#ffffff10;min-height:80px}
+#lifePanel .lf-place img{width:30%;max-width:54px;filter:drop-shadow(0 3px 3px #0004)}
+#lifePanel .lf-place small{font-size:clamp(11px,2.9vw,13px);margin:3px 0 0;color:#e0cbb0}
+#lifePanel .lf-place:active{background:#fff2}
+#lifePanel .lf-tools{display:grid;grid-template-columns:repeat(3,1fr)}
+#lifePanel .lf-tools button{background:none;font-size:13px;color:#d6ccc3}
+#lifePanel .lf-actions button{min-height:50px;background:#ffbd541a}
+@media(max-width:365px){
+ #lifePanel .lf-place{flex-direction:column;gap:4px;text-align:center;padding:8px 3px}
+ #lifePanel .lf-place img{width:38px}
+ #lifePanel .lf-daily{padding-inline:8px}
+ #lifePanel .lf-dots button{width:29px}
+ #lifeBar .lf-news b{display:none}
+}
+#filterState:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;padding-left:10px}
+#filterState button{border:0;background:transparent;color:#ffcb83;font-weight:bold;min-height:42px}
+#weatherAgain{padding:0;background:none;display:block;border:0}
+.mailTabs .mailNew{color:#ffcb83;font-size:11px}
+#lifePanel .lf-daily p:has(img){display:flex;align-items:center;justify-content:center;gap:6px}
+#lifePanel .lf-daily p img{width:29px}
+#lifeBar .lf-news small{font-size:10px;color:#ffc17b;display:block}
+@media(max-width:355px){#lifeBar .lf-news:has(small) img{display:none}}
+@media(max-width:375px){.lbox .mailTabs button{gap:4px;font-size:13px}.lbox .mailTabs button:has(.mailNew) svg{display:none}}
+#filterState span{color:#fff;font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#filterState button{flex-shrink:0}
+body.searchingPhotos :is(#room,#lifeBar){display:none}

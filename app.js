@@ -1,6 +1,6 @@
 {
-const BUILD='20261218174244';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='12.9';
+const BUILD='20261220002027';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='13.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -228,11 +228,12 @@ function stationForecast(data,now){
   const peaks=peak===null?[]:commute.filter(x=>x.prob===peak);
   const peakHour=peaks.length===1&&commute.length>1?peaks[0].hour:null;
   const wet=x=>x.code>=51||x.mm>0;
-  const risk=commute.some(x=>wet(x)||x.prob>=60)?2:commute.some(x=>x.prob>=30)?1:
-    peak===null||commute.some(x=>x.code===null&&x.mm===null)?null:0;
   const mm=Number.isFinite(c.precipitation)&&c.precipitation>=0?c.precipitation:null;
+  const wetNow=wet({code:c.weather_code,mm}),includeNow=hour>=17&&wetNow;
+  const risk=includeNow||commute.some(x=>wet(x)||x.prob>=60)?2:commute.some(x=>x.prob>=30)?1:
+    peak===null||commute.some(x=>x.code===null&&x.mm===null)?null:0;
   return {time:c.time.slice(11,16),temp:Math.round(c.temperature_2m),code:c.weather_code,day:c.is_day,high,low,hours,
-    label,peak,peakHour,risk,mm,minutes:c.interval/60,wet:wet({code:c.weather_code,mm})};
+    label,peak,peakHour,risk,mm,minutes:c.interval/60,wet:wetNow,includeNow};
 }
 function weatherPanel(name,w,pending){
   const city=`<strong>${name}</strong>`;
@@ -243,7 +244,7 @@ function weatherPanel(name,w,pending){
   const state=w.wet?(w.code>=51?sky:'降水あり'):sky;
   const amount=w.mm===null||w.minutes!==15?'':(w.mm>0&&w.mm<0.1?'＜0.1':w.mm.toFixed(1))+' mm';
   const when=w.peakHour===null?'降水確率':((w.peakHour+23)%24)+'〜'+w.peakHour+'時';
-  const chance=w.peak===null?'降水確率 —':when+' 最大'+w.peak+'%';
+  const chance=w.includeNow?'現在、降水あり':w.peak===null?'降水確率 —':when+' 最大'+w.peak+'%';
   const advice=['出番は少なめ','折りたたみ傘','傘を忘れずに'][w.risk]||'予報を確認できず';
   const umbrella='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 2v2M2 13a10 9 0 0 1 20 0q-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0-2.5-2-5 0ZM12 13v6a2.5 2.5 0 0 1-5 0"/></svg>';
   return `<div class="br-city">${city}<span aria-label="今日の最高と最低">↑${deg(w.high)} ↓${deg(w.low)}</span></div>
@@ -357,7 +358,9 @@ async function fadeLogo(){
   logo.classList.add('out');
   setTimeout(()=>logo.remove(),300);
 }
-function showBriefing(){
+$('#weatherAgain')?.addEventListener('click',()=>showBriefing(true));
+function showBriefing(reopen=false){
+  if($('#briefing'))return;
   const panel=document.createElement('div');
   panel.id='briefing';
   panel.setAttribute('role','dialog');
@@ -495,16 +498,17 @@ function showBriefing(){
   function enterAlbum(){
     panel.classList.add('out');
     behind.forEach(node=>node.inert=false);
-    setTimeout(()=>panel.remove(),280);
+    setTimeout(()=>{panel.remove();if(reopen)$('#weatherAgain')?.focus({preventScroll:true})},280);
   }
   const next=el('[data-enter-album]');
-  if(needsNotice())next.textContent='次へ';
+  if(reopen)next.textContent='アルバムに戻る';
+  else if(needsNotice())next.textContent='次へ';
   next.onclick=()=>{
     clearInterval(interval);
     document.removeEventListener('visibilitychange',resume);
     window.removeEventListener('online',refresh);
     request?.abort();request=null;
-    if(!needsNotice())return enterAlbum();
+    if(reopen||!needsNotice())return enterAlbum();
     panel.setAttribute('aria-label','しし丸からのお知らせ');
     panel.innerHTML=`<div class="br-wrap mailIntro">
       <img src="mascot.webp" alt="カメラを持ったしし丸">
@@ -611,13 +615,20 @@ function render(){
   const tagChip=tl.length?`<button type="button" class="tagpick" data-tp aria-pressed="${!!tagF}" aria-label="タグで絞り込む">${tagF?`#${esc(tagF)}<span class="x">✕</span>`:'＃タグ'}</button>`:'';
   const reChip='<button type="button" class="rechip" data-reload aria-label="写真を読み込み直す"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>';
   setHtml('#months',reChip+tagChip+(keys.length<2?'':[['all',photos.length?`すべて ${photos.length}`:'すべて'],...[...keys].sort().reverse().map(k=>[k,monthLabel(k)])].map(([k,l])=>`<button type="button" data-m="${esc(k)}" aria-pressed="${month===k}">${esc(l)}</button>`).join('')));
+  document.body.classList.toggle('searchingPhotos',!!q&&!!all.length);
+  const filterState=$('#filterState');
+  if(filterState)filterState.hidden=!all.length||!(q||tagF||month!=='all');
   if(!all.length){lastKey='';
-    $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><img src="mascot-face.webp" alt="" style="height:84px;width:auto"><p>まだ写真がありません。<br>右下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
+    $('#main').innerHTML=loaded&&db?`<div class="empty"><div class="cheki">${topHtml({date:today(),id:'e'})}<div class="ph"></div>${mgHtml({memo:'はじまり',id:'e'})}</div><img src="mascot-face.webp" alt="" style="height:84px;width:auto"><p>まだ写真がありません。<br>画面下の「写真を追加」から最初の1枚をどうぞ。</p></div>`:'';
     return;
   }
   const groups=new Map();
   let shown=0;for(const p of all){const k=(p.date||'').slice(0,7);if(month!=='all'&&k!==month)continue;if(tagF&&!(p.tags||[]).includes(tagF))continue;if(!qMatch(p))continue;shown++;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
-  if(!shown){lastKey='';$('#main').innerHTML=`<div class="empty"><img src="mascot-face.webp" alt="" style="height:84px;width:auto"><p>${q?`「${esc(q)}」は見つかりませんでした。`:'この条件の写真はありません。'}</p><button type="button" class="btn pri" data-clearf>絞り込みを解除する</button></div>`;return}
+  if(filterState&&!filterState.hidden){
+    const scope=[month!=='all'&&monthLabel(month),tagF&&'#'+tagF].filter(Boolean).join('・');
+    filterState.querySelector('span').textContent=shown+'枚　'+(scope||'検索結果');
+  }
+  if(!shown){lastKey='';$('#main').innerHTML=`<div class="empty"><img src="mascot-face.webp" alt="" style="height:84px;width:auto"><p>${q?`「${esc(q)}」は見つかりませんでした。`:'この条件の写真はありません。'}</p></div>`;return}
   /* nothing on screen changed but lighter copies: swap those in place and leave the page alone */
   const vis=[...groups].flatMap(([k,list])=>list);
   if(viewMode==='cal'&&!selMode){renderCal(groups,shown);return}
@@ -628,7 +639,7 @@ function render(){
   }
   const memHtml=memoryHtml();
   lastKey=key;const keepY=(typeof dlg!=='undefined'&&dlg.open&&openY!=null)?openY:window.scrollY;
-  const html=memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
+  const html=memHtml+[...groups].map(([k,list])=>`<h2 data-mk="${esc(k)}">${esc(monthLabel(k))}<small style="font-size:13px">${list.length}枚</small></h2><div class="wall">${list.map(p=>chekiHtml({...p,src:p.busy?p.preview:thumbOf(p),net:p.thumb?blobUrl(p.thumb):srcOf(p)},'button',p.busy?`disabled aria-label="アップロード中" data-tmp="${esc(p.id)}"`:`data-id="${esc(p.id)}" data-k="${esc(sig(p))}" aria-label="${esc(penDate(p.date))}の写真"${selMode?` aria-pressed="${sel.has(p.id)}"`:''}`)).join('')}</div>`).join('');
   /* keep cards whose content did not change, so their loaded photos never reload or flash */
   // The same photo has two independent DOM nodes in memories and the monthly wall.
   const cardKey=n=>(n.closest('.memrow')?'memory:':'wall:')+n.dataset.id;
@@ -648,7 +659,7 @@ function renderCal(groups,shown){
   if(key===lastKey&&$('#main').querySelector('.cal'))return;
   const memHtml=memoryHtml();
   lastKey=key;const keepY=window.scrollY,td=today();
-  const html=memHtml+(q?`<h2 style="color:#fff;font-size:20px">「${esc(q)}」<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:tagF?`<h2 style="color:#fff;font-size:20px">#${esc(tagF)}<small style="font-size:13px;color:var(--on)">${shown}枚</small></h2>`:'')+[...groups].map(([k,list])=>{
+  const html=memHtml+[...groups].map(([k,list])=>{
     const [y,m]=k.split('-').map(Number);if(!y||!m)return '';
     const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),byDay=new Map();
     for(const p of list){const d=+(p.date||'').slice(8,10);if(!byDay.has(d))byDay.set(d,[]);byDay.get(d).push(p)}
@@ -1518,7 +1529,7 @@ function showActs(keep){
     <span class="tx"><b>${esc(a.actor)}</b> ${actLine(a)}${isNew?'<i class="new"></i>':''}${multi?`<span class="strip">${ps.slice(0,5).map(q=>`<img data-op="${esc(String(q.id))}" data-tiny="${esc(String(q.id))}" src="${tinyC[q.id]||blank}" alt="${esc(md(q.date))}の写真">`).join('')}${ps.length>5?`<em>+${ps.length-5}</em>`:''}</span>`:p&&a.kind==='add'?`<small class="pd">${esc(md(p.date))}の写真</small>`:''}</span>
     ${p&&!multi?(a.kind==='reaction'?`<img class="th rxth" src="stickers/${esc(a.memo)}.webp" alt="">`:`<img class="th" data-tiny="${esc(String(p.id))}" src="${tinyC[p.id]||blank}" alt="">`):''}<button type="button" class="adel" data-del-act="${esc(String(a.id))}" aria-label="この通知を消す"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`}).join('')}</ul>`:'<div class="alist aempty"><img src="mascot.webp" alt="" style="height:92px;width:auto"><svg viewBox="0 0 24 24" width="28" height="28" style="display:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><p>まだアクティビティはありません。<br><span class="aem2">写真の追加や書き込みが、ここに表示されます。</span></p></div>'}
   <div class="lsec"><b>設定</b><button class="duoLink" data-duo="home">ふたりの記録 ›</button></div>
-  <div class="lmenu"><button type="button" class="tgl" data-a="sound" aria-pressed="${soundOn()}"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span class="t2"><b>シャッター音</b><small>写真を追加したときに鳴らす</small></span><em class="sw2"></em></button>${canBadge?'<button type="button" data-a="badgeOn"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="18" cy="6" r="3" fill="currentColor"/></svg></i><span class="t2"><b>アイコンに件数を表示</b><small>朝6時までに届いた分を、ホーム画面のアイコンに数字で出します</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':''}<button type="button" data-a="trash"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></i><span class="t2"><b>最近削除した項目</b><small>${trash.length?`${trash.length}枚・30日間は元に戻せます`:'削除した写真は30日間ここに残ります'}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="lmenu"><button type="button" data-a="weather"><i><img src="mascot-face.webp" width="30" alt=""></i><span class="t2"><b>天気と運行情報</b><small>アルバム左上のロゴからも開けます</small></span><span class="chev">›</span></button><button type="button" class="tgl" data-a="sound" aria-pressed="${soundOn()}"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><span class="t2"><b>シャッター音</b><small>写真を追加したときに鳴らす</small></span><em class="sw2"></em></button>${canBadge?'<button type="button" data-a="badgeOn"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="18" cy="6" r="3" fill="currentColor"/></svg></i><span class="t2"><b>アイコンに件数を表示</b><small>朝6時までに届いた分を、ホーム画面のアイコンに数字で出します</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>':''}<button type="button" data-a="trash"><i><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></i><span class="t2"><b>最近削除した項目</b><small>${trash.length?`${trash.length}枚・30日間は元に戻せます`:'削除した写真は30日間ここに残ります'}</small></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <button class="btn lclose" type="button" data-a="close">閉じる</button></div>`;
   if(acts.length&&!keep)localStorage.setItem('shishi-seen',acts[0].created_at);updBadge();fillTiny();
 }
@@ -1546,7 +1557,7 @@ const GUIDE=[
  {art:'<span class="gbtn wide">＋ 写真を追加</span>',t:'写真を追加する',d:'画面下のボタンから、<br>iPhoneの写真を選びます。<br>そのまま載せるか、加工してから載せるかを選べます。'},
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
- {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
+ {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">ロゴ　天気と運行情報をもう一度見る</span><span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
  {art:'<img src="bg/garden/pose0.webp" alt="" style="height:90px;width:auto">',t:'しし丸の菜園',d:'<span class="garden-intro">部屋の左の鉢をタップすると、<br>今日までの成長を見返せます。<br>何が育つかは、収穫までひみつ。<br>詳しくは部屋の下の「使い方」へ。</span>'},
  {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、カメラで今撮ったチェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>バッジとベルの数字でも分かります。<br>既読はなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
@@ -1582,6 +1593,7 @@ sheet.addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a;
   if(a==='rename')askName(()=>showActs());
   else if(a==='saveName'){const v=$('#nmIn').value.trim().slice(0,12);if(!v){$('#nmIn').focus();return}myName=v;localStorage.setItem('shishi-name',v);const t=askName.then;askName.then=null;if(t)t();else if(!localStorage.getItem('shishi-guide'))showGuide(0);else dlg.close();updBadge()}
+  else if(a==='weather'){dlg.close();showBriefing(true)}
   else if(a==='sound'){const on=!soundOn();try{localStorage.setItem('shishi-sound',on?'on':'off')}catch(err){}if(on){unlockAudio();shutter()}showActs(true)}
   else if(a==='trash')showTrash();
   else if(a==='badgeOn'){try{await Notification.requestPermission()}catch(err){}updBadge();showActs(true)}
@@ -1966,10 +1978,10 @@ function showBox(tab='in',keep){
   sheet.innerHTML=`<div class="act lbox" data-tab="${tab}">
   <header class="mailHead"><img src="stickers/pm-letter.webp" alt=""><h3>おてがみ</h3>
     <button class="mailCircle" data-a="close" aria-label="閉じる">${mailIcon('M6 6l12 12M18 6L6 18')}</button></header>
-  <div class="mailTabs tabs"><button type="button" data-tab="in" aria-pressed="${inbox}">${mailIcon('M3 5h18v14H3zM3 6l9 7 9-7')}もらった<em>${got.length}</em></button>
+  <div class="mailTabs tabs"><button type="button" data-tab="in" aria-pressed="${inbox}">${mailIcon('M3 5h18v14H3zM3 6l9 7 9-7')}もらった<em>${got.length}</em>${unread.size?`<span class="mailNew">未開封 ${unread.size}</span>`:''}</button>
     <button type="button" data-tab="out" aria-pressed="${!inbox}">${plane}送った<em>${mine.length}</em></button></div>
   <div class="boxsc mailList ${list.length===1?'solo':''}">${body}</div>
-  ${list.length?'<p class="mailHint">長押しで削除できます</p>':''}
+  ${list.length?'<p class="mailHint">既読はつきません　・　長押しで削除</p>':''}
   <button type="button" class="composeMail" data-ma="camera">${mailIcon('M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0')}撮って送る</button>
   <p class="mailPrivacy">その場で撮影します。アルバムには載りません</p></div>`;
   setLite(true);if(!dlg.open)dlg.showModal();
@@ -3284,6 +3296,7 @@ function roomStart(){
     if(document.hidden){home.current=[];return}
     const peekMotion=!r.querySelector('.winPeek').hidden&&peekVisit?.rise<1&&motionOK();
     timer=setTimeout(loop,!home.visible||dlg.open?1000:peekMotion?50:home.walking?80:300);
+    if(life?.dialog.open)life.tick();
     if(home.visible){
       if(!home.lastWall||Math.abs(Date.now()-home.lastWall)>5000){
         home.lastWall=Date.now();roomSky();roomWall();
