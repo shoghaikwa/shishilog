@@ -2252,3 +2252,9 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
  @keyframes shell{0%,30%{translate:0 0;opacity:1}100%{translate:-8% -118%;rotate:-20deg;opacity:0}}
  @keyframes shell-base{0%,30%{translate:0 0;opacity:1}100%{translate:10% 112%;rotate:14deg;opacity:0}}
 }
+
+/* Window ledge, separate from the gift and the pot. */
+#roomSill:not([hidden]){position:absolute;z-index:2;left:14.5%;width:13%;bottom:40.7%;padding:0;border:0;display:block;background:none;line-height:0}
+#roomSill img{width:100%;filter:drop-shadow(0 .45cqw .45cqw #3017087a)}
+#lifePanel .toy-grid button span{letter-spacing:0;font-size:clamp(11px,3vw,14px);text-wrap:balance}
+@media(max-width:370px){#lifePanel .toy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

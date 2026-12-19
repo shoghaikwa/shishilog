@@ -1,7 +1,7 @@
 // No login or network. Run from the repository root with Node 22+.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 global.window={};
-for(const file of ['plush-model','plush','garden','journeys'])require('../'+file+'.js');
+for(const file of ['plush-model','item-model','plush','garden','journeys'])require('../'+file+'.js');
 const {Plush,ShishiGarden,Journeys}=window;
 const app=fs.readFileSync('app.js','utf8');
 const away=new Function(app.slice(app.indexOf('function deliverySlot('),app.indexOf('function setDeliveryAway('))+'return deliverySlot')();
@@ -27,7 +27,12 @@ for(let i=0;i<8;i++){
   const v=Plush.vault({list:async(_,o)=>({data:[...stored].filter(k=>k.includes(o.search)).map(name=>({name}))})});
   const a=await v.slots(20807,'A'),b=await v.slots(20807,'B');
   assert.equal(new Set([...a,...b]).size,4);
-  a.forEach(k=>stored.add(k+'.png'));
+  assert(a.every(k=>Plush.traits(k).item));
+  const old=a[0].replace('-i','-');
+  assert(!Plush.traits(old).item);
+  stored.add(old+'.png');
+  assert.deepEqual(await v.slots(20807,'A'),[a[1]]);
+  stored.add(a[1]+'.png');
   assert.equal((await v.slots(20807,'A')).length,0);
   assert.equal((await v.slots(20807,'B')).length,2);
   assert.equal((await v.slots(20808,'A')).length,2);

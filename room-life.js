@@ -22,7 +22,7 @@ window.createRoomLife=function(env){
               54,9,9,39,9,44,8,8,8,21,8,8,9,39,44,35];
   function place(slot,g){
     const n=g.n;
-    slot.style.setProperty('--foot',g.toy?'4%':100*foot[n]/268+'%');
+    slot.style.setProperty('--foot',g.toy?'5%':100*foot[n]/268+'%');
     slot.innerHTML=toyArt(g);
   }
   const whispers=['こっちの耳、よく聞こえるよ','星をひとつ、取っておいたよ','窓ぎわの席、空いてます','お水、当番ね','手紙じゃなくて、鶴だよ','雨上がりの色、覚えてる？','最後のピースはどこかな','中身は鮭かな？','マヨ、多めにしたよ','丸亀行きたい','ふーふーしてね','ひと口、どうぞ','お届けものです','機関車を走らせよう','お部屋が明るくなったね','開けてみる？'];
@@ -41,7 +41,7 @@ window.createRoomLife=function(env){
     '01-01':['あけましておめでとう',4],'01-02':['初夢、覚えてる？',6],'02-13':['明日のために味見中',10],'02-14':['甘いものを半分こ',1],
     '03-14':['お返しはお花にしたよ',14],'04-01':['桜の下でお弁当',7],'05-05':['空まで飛ばそう',2],
     '07-06':['短冊に何書く？',4],'07-07':['ふたりの願いごと',1],'10-30':['仮装の準備中',15],'10-31':['お菓子をくれなきゃ…',11],
-    '12-20':['飾りの設計図',5],'12-21':['ツリーのてっぺんに',1],'12-22':['飾りを折ってるよ',4],'12-23':['包むのは得意だよ',15],
+    '12-21':['ツリーのてっぺんに',1],'12-22':['飾りを折ってるよ',4],'12-23':['包むのは得意だよ',15],
     '12-24':['今夜はごちそう',11],'12-25':['メリークリスマス！',15],'12-26':['食べすぎたかも…',10],'12-31':['今年もありがとう',9]
   };
   const lunar=d=>((d-10962.4)%29.53059+29.53059)%29.53059;
@@ -121,7 +121,7 @@ window.createRoomLife=function(env){
     const pause=lion.find(s=>!s.moving&&!s.focused&&!s.line&&s.cameo===undefined&&s.end-s.start>=4&&s.end<600);
     if(pause&&gift&&slot%3===0){
       pause.k=giftPose(gift.n,!work);
-      pause.line=gift.toy?'新しい友だちだよ！':whispers[gift.n];
+      pause.line=gift.toy?'棚にぴったりだね！':whispers[gift.n];
     }else if(pause&&hobby&&hobby.day===d-1&&slot%6===2){
       pause.line=({knit:'昨日の毛糸、まだあるよ',game:'今日は勝てそう？',golf:'昨日のボール、見つけたよ',nap:'今日もここで寝る？',puzzle:'昨日のピース、ここにあるよ'})[hobby.k];
     }
@@ -213,7 +213,7 @@ window.createRoomLife=function(env){
   const pair=glyph('M3 20v-2a5 5 0 0 1 10 0v2 M11 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M15 4a3 3 0 1 1 0 6 M16 13q5 0 5 6v1');
   const bookIcon=glyph('M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
   const guideButton=button('guide',bookIcon+'使い方','lf-guide-link');
-  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+button('gacha',icon(0)+'ガチャ')+guideButton;
+  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span> <b>›</b>','lf-news')+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+button('gacha',icon(15)+'ガチャ')+guideButton;
   bar.classList.toggle('lf-new',!local('guide-v4',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
@@ -255,11 +255,15 @@ window.createRoomLife=function(env){
   async function write(kind,value){
     if(kind!=='Harvest'&&!env.name())throw Error('先にベルの設定で名前を決めてね');
     if(inFlight)await inFlight;
-    try{await env.sync({[kind==='Harvest'?'slHarvest':keyFor(kind)]:value});refreshed=Date.now();tick(true)}
+    try{await env.sync({[kind==='Harvest'?'slHarvest':kind==='Window'?'slWindow':keyFor(kind)]:value});refreshed=Date.now();tick(true)}
     catch{throw Error('保存できませんでした。電波の良い所でもう一度お試しください')}
   }
   const P=window.Plush,J=window.Journeys;
   const vault=env.toyBucket&&P.vault(env.toyBucket);
+  const windowItem=()=>P?.valid(env.profile().slWindow)?env.profile().slWindow:'';
+  const sill=document.createElement('button');
+  sill.type='button';sill.id='roomSill';sill.hidden=true;
+  sill.addEventListener('click',click);room.append(sill);
   const toyName=g=>g.toy?P.traits(g.toy).name:names[g.n];
   const toySrc=g=>g.toy?P.image(g.toy):prop(g.n);
   const toyArt=g=>img(toySrc(g));
@@ -332,13 +336,13 @@ window.createRoomLife=function(env){
     try{
       const [keys,tag]=await Promise.all([vault.list(start),P.owner(env.name())]);
       if(rev!==generation||!dialog.open)return;
-      const cards=keys.map(key=>button('wrap-'+key,img(P.image(key))+'<span>'+esc(P.traits(key).name)+'</span><small>'+date(Number(key.slice(0,5))).slice(5)+' ・ '+(key.endsWith(tag)?'自分':'相手')+'</small>')).join('');
-      paint('collection','ふたりのコレクション',tip(keys.length?'好きな子を相手の棚に贈れます。贈ってもここに残ります。':start?'ここまでが全部だよ。':'ガチャから生まれた子がここに並ぶよ。')+
-        '<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(keys.length===24?button('older','もっと見る','lf-soft'):'')+button('gacha','部屋でガチャを引く','lf-primary'));
+      const cards=keys.map(key=>button('item-'+key,img(P.image(key))+'<span>'+esc(P.traits(key).name)+'</span><small>'+date(Number(key.slice(0,5))).slice(5)+' ・ '+(key.endsWith(tag)?'自分':'相手')+'</small>')).join('');
+      paint('collection','ふたりのコレクション',tip(keys.length?'選んで窓辺に飾ったり、相手に贈ったりできます。':start?'ここまでが全部だよ。':'ガチャで集めたアイテムが並ぶよ。')+
+        (windowItem()?button('clearWindow','窓辺の飾りを片づける','lf-link'):'')+'<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(keys.length===24?button('older','もっと見る','lf-soft'):'')+button('gacha','部屋でガチャを引く','lf-primary'));
     }catch{if(rev===generation)paint('collection','ふたりのコレクション',tip('読み込めませんでした。')+button('collection','もう一度試す','lf-primary'))}
   }
   function gifts(){
-    paint('gifts','小さな贈り物',button('collection',icon(0)+'<span>ガチャの子を贈る<small>ふたりのコレクションから</small></span><b>›</b>','lf-note')+
+    paint('gifts','小さな贈り物',button('collection',icon(15)+'<span>ガチャのアイテムを贈る<small>ふたりのコレクションから</small></span><b>›</b>','lf-note')+
       tip('いつもの贈り物から選ぶ')+'<div class="lf-choices">'+giftIds.map(n=>button('pick-'+n,icon(n)+'<span>'+names[n]+'</span>')).join('')+'</div>'+tip('相手の棚に最長７日間。既読はつきません。'));
   }
   function unwrap(){
@@ -352,7 +356,7 @@ window.createRoomLife=function(env){
     const who=[8,14,0,1].includes(g.n)?'companion':'sunny';
     const action=({8:'salmon',9:'udon',10:'tea',11:'icecream',14:'flowers',0:lounge?'hug':'happy',7:lounge?'onigiri':'sushi',1:lounge?'cookies':'cake'})[g.n];
     const actor=action&&(who==='sunny'&&lastSky==='clear'||who==='companion'&&lastSky==='rain')?pose(who,action):pose('',giftPose(g.n,lounge));
-    paint('unwrap','棚の贈り物','<div class="lf-stage">'+img(actor)+toyArt(g)+'</div><h3>'+toyName(g)+'</h3>'+tip(g.toy?'ふたりのガチャからやってきたよ。':whispers[g.n])+button('close','部屋に戻る','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
+    paint('unwrap','棚の贈り物','<div class="lf-stage">'+img(actor)+toyArt(g)+'</div><h3>'+toyName(g)+'</h3>'+tip(g.toy?'ガチャの贈り物を棚に飾ったよ。':whispers[g.n])+button('close','部屋に戻る','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
   }
   // One answer per person, overwritten on their next play. No presence or read flag.
   const pairs=[
@@ -402,10 +406,10 @@ window.createRoomLife=function(env){
   let homeKey='';
   function dashboardKey(g){
     const {d,picked,mine,other}=answers();
-    return [g.key,activeGift?.id,trip().day,d,picked?mine.pick:'',other?.pick].join('|');
+    return [g.key,activeGift?.id,windowItem(),trip().day,d,picked?mine.pick:'',other?.pick].join('|');
   }
   function story(){
-    const g=garden(),ev=occasion(day()),today=daily();
+    const g=garden(),ev=occasion(day()),today=daily(),decor=windowItem();
     if(today.both&&local('result-day',null)!==today.d)save('result-day',today.d);
     gardenKey=g.key;homeKey=dashboardKey(g);
     const card=(key,art,title,caption)=>button(key,art+'<span>'+title+'<small>'+esc(caption)+'</small></span>','lf-place');
@@ -414,9 +418,10 @@ window.createRoomLife=function(env){
     paint('home','今日の部屋',
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+gift+
-      card('gacha',icon(0),'ガチャ','１日２回ずつ')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
-      card('collection',icon(28),'コレクション','ふたりのガチャ')+card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
-      (ev?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
+      card('gacha',icon(15),'ガチャ','１日２回ずつ')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
+      card('collection',icon(2),'コレクション','ふたりのガチャ')+card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
+      button('collection',(decor?img(P.image(decor)):icon(14))+'<span>'+(decor?'窓辺の飾りを替える':'窓辺に飾る')+'<small>'+(decor?P.traits(decor).name:'コレクションから１つ選ぶ')+'</small></span><b>›</b>','lf-tile')+
+      (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-actions">'+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+'</div>'+
       '<div class="lf-tools">'+button('outside','窓の外')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
   }
@@ -438,8 +443,8 @@ window.createRoomLife=function(env){
       ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
       ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
     ['day',['companion/cheer','ribbon','sunny/laugh'],'ふたりのガチャ',
-      ['「ガチャ」で１人１日２回、','新しい子が部屋にやってくるよ。'],
-      ['「贈る」から相手の棚に贈っても、','ふたりのコレクションに残るよ。'],'','ガチャ'],
+      ['「ガチャ」で１人１日２回、','いろんな雑貨が出てくるよ。'],
+      ['窓辺に飾っても、相手に贈っても、','ふたりのコレクションに残るよ。'],'','ガチャ'],
     ['evening',['map','companion/album'],'しし丸のおでかけ',
       ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
       ['「今日の部屋」の「おでかけ」から、','旅の記録も見返せるよ。'],'','おでかけ'],
@@ -576,6 +581,8 @@ window.createRoomLife=function(env){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
     }
+    const decoration=sill.querySelector('img');
+    if(decoration)copy(decoration,decoration.src);
     if(together)trio().forEach((src,i)=>layer(src,80+i*334,156,300,300));
     else{
       const live=room.classList.contains('tending');
@@ -674,9 +681,17 @@ window.createRoomLife=function(env){
     if(key==='journey')return journey();
     if(key==='passport')return passport();
     if(key.startsWith('visit-'))return journey(false,J.state(Number(key.slice(6)),Infinity,away));
+    if(key.startsWith('item-')&&P.valid(key.slice(5))){
+      carrying=key.slice(5);
+      const placed=windowItem()===carrying;
+      return paint('item',P.traits(carrying).name,'<div class="lf-stage">'+img(P.image(carrying))+'</div>'+
+        tip('窓辺はふたりで共有。相手の棚の贈り物はそのままです。')+
+        button(placed?'clearWindow':'decorate',placed?'窓辺から片づける':'ふたりの窓辺に飾る','lf-primary')+
+        button('wrap-'+carrying,'相手に贈る','lf-soft'),'collection');
+    }
     if(key.startsWith('wrap-')&&P.valid(key.slice(5))){
       carrying=key.slice(5);
-      return paint('send','贈り物を包む','<div class="lf-stage">'+img(P.image(carrying))+'</div><h3>'+P.traits(carrying).name+'</h3>'+tip('相手の棚に飾ります。前の贈り物は入れ替わります。')+button('sendToy','この子を贈る','lf-primary'),'collection');
+      return paint('send','贈り物を包む','<div class="lf-stage">'+img(P.image(carrying))+'</div><h3>'+P.traits(carrying).name+'</h3>'+tip('相手の棚に飾ります。前の贈り物は入れ替わります。')+button('sendToy','このアイテムを贈る','lf-primary'),'collection');
     }
     if(key==='gifts')return gifts();
     if(key==='unwrap')return unwrap();
@@ -729,6 +744,11 @@ window.createRoomLife=function(env){
         await write('Birthday',key==='forget'?null:birth);
         if(valid()){settings();notice('設定を保存しました')}
       }
+      if(key==='clearWindow'||(key==='decorate'&&P.valid(carrying))){
+        await write('Window',key==='decorate'?carrying:null);
+        if(valid()){dialog.close();window.scrollTo({top:0,behavior:'instant'})}
+        return;
+      }
       if(key==='sendToy'&&P.valid(carrying)){
         const toy=carrying;
         await write('Gift',{day:day(),n:15,toy,id:crypto.randomUUID()});
@@ -763,6 +783,13 @@ window.createRoomLife=function(env){
     if(!pending&&dialog.open&&g.key!==gardenKey&&page==='garden')gardenPage();
     if(!pending&&dialog.open&&page==='home'&&homeKey!==dashboardKey(g)){
       const top=dialog.scrollTop;story();dialog.scrollTop=top;
+    }
+    const decor=windowItem();
+    if(sill.dataset.item!==decor){
+      sill.dataset.item=decor;sill.hidden=!decor;
+      sill.dataset.life='item-'+decor;
+      sill.innerHTML=decor?img(P.image(decor)):'';
+      sill.setAttribute('aria-label',decor?'窓辺の飾り・'+P.traits(decor).name:'');
     }
     const giftItem=activeGift?activeGift.toy||String(activeGift.n):'';
     if(giftStand.dataset.item!==giftItem){
