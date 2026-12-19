@@ -40,12 +40,28 @@ window.Plush=(()=>{
     'ピクニックかご','星のランプ','青いじょうろ'
   ];
   const id=k=>Number(k.slice(9,11));
-  const modern=k=>typeof k==='string'&&/^\d{5}-[01]-g(?:[012]\d|30)[0-9a-f]{24}$/.test(k);
+  const modern=k=>typeof k==='string'&&/^\d{5}-[01c]-g(?:[012]\d|30)[0-9a-f]{24}$/.test(k);
   const valid=k=>modern(k)||legacy(k);
   const traits=k=>modern(k)?{name:names[id(k)]}:oldName(k);
   const oldImages=new Map();
   const image=k=>modern(k)?'bg/goods/'+id(k)+'.webp':oldImages.get(k)||'bg/life/prop15.webp';
   const previous='room-plush-v1',shared='room-goods-v1';
+  // One half-hour visit per two-hour block, stable across reloads, in JST.
+  function offer(now,away){
+    const minute=Math.floor((now+32400000)/60000),day=Math.floor(minute/1440);
+    const block=Math.floor((minute%1440-360)/120);
+    if(block<0||block>=8)return '';
+    const base=day*144+36+block*12-54;
+    const choices=[];
+    for(let i=0;i<=9;i++){
+      const start=base+i;
+      if(![start,start+1,start+2].some(t=>away(t)))choices.push(start);
+    }
+    let seed=Math.imul(day*8+block+1,0x9e3779b1);
+    seed=Math.imul(seed^(seed>>>16),0x85ebca6b);
+    const start=choices[((seed^(seed>>>13))>>>0)%choices.length]*600000;
+    return now>=start&&now<start+1800000?day+'-'+block:'';
+  }
   function vault(bucket){
     // Earlier versions saved actual PNG thumbnails. Never regenerate those images.
     const loading=new Map();
@@ -105,21 +121,35 @@ window.Plush=(()=>{
       await Promise.all(keys.map(restore));
       return {keys,total:new Set(fresh.map(id)).size,more:start+24<fresh.length+old.length};
     }
-    async function status(d,name){
-      const tag=await owner(name),{fresh,old,count}=await load(tag);
-      const used=new Set(fresh.concat(old).filter(k=>k.startsWith(d+'-')&&k.endsWith(tag)).map(k=>Number(k[6])));
-      const next=[0,1].filter(n=>!used.has(n));
+    // Receipts are immutable. A paid prize is itself the debit, so a failed
+    // upload never costs a coin and earlier free prizes remain untouched.
+    const purse=tag=>'room-coins-v1-'+tag;
+    async function status(name){
+      const tag=await owner(name);
+      const [{fresh,count},receipts]=await Promise.all([load(tag),files(purse(tag))]);
+      const earned=receipts.filter(k=>/^\d{5}-[0-7]\.json$/.test(k)).map(k=>k.slice(0,-5));
+      const coins=Math.max(0,earned.length-fresh.filter(k=>k[6]==='c').length);
       const remaining=names.map((_,n)=>n).filter(n=>!fresh.some(k=>id(k)===n));
-      return {remaining,tag,count,next,left:Math.min(next.length,remaining.length),total:new Set(fresh.map(id)).size};
+      return {remaining,tag,count,earned,coins,total:names.length-remaining.length};
+    }
+    async function claim(slot,name,away){
+      if(!slot||offer(Date.now(),away)!==slot)throw Error('また今度ね！');
+      const {tag,earned,coins,remaining}=await status(name);
+      if(earned.includes(slot))return false;
+      if(coins>=remaining.length)throw Error('全種類ぶん貯まったよ！');
+      const {error}=await bucket.upload(purse(tag)+'/'+slot+'.json',new Blob(['1'],{type:'application/json'}),{contentType:'application/json',upsert:false});
+      if(!error)return true;
+      if(Number(error.statusCode)===409||/duplicate|exists/i.test(error.message||''))return false;
+      throw Error('もう一度タップしてね');
     }
     // Two devices drawing the same owner's slot share one immutable record.
     async function draw(d,name){
-      const {remaining,next,tag,count}=await status(d,name);
+      const {remaining,coins,tag,count}=await status(name);
       if(!remaining.length)throw Error('全31種類そろったよ！');
-      if(!next.length)throw Error('今日は２回引いたよ。また明日！');
+      if(!coins)throw Error('コインが１枚必要だよ');
       if(Math.floor((Date.now()+32400000)/86400000)!==d)throw Error('日付が変わったよ。もう一度試してね');
       const n=remaining[Math.floor(Math.random()*remaining.length)];
-      const key=d+'-'+next[0]+'-g'+String(n).padStart(2,'0')+tag;
+      const key=d+'-c-g'+String(n).padStart(2,'0')+tag;
       const file=personal(tag)+'/'+filename(count);
       const {error}=await bucket.upload(file,new Blob([JSON.stringify(key)],{type:'application/json'}),{contentType:'application/json',upsert:false});
       if(!error){records.set(file,key);return key}
@@ -128,7 +158,7 @@ window.Plush=(()=>{
       if(winner.endsWith(tag))return winner;
       throw Error('保存できませんでした。コレクションを確認してね');
     }
-    return {list,status,draw,restore,owns};
+    return {list,status,claim,draw,restore,owns};
   }
-  return {traits,image,valid,legacy,owner,vault};
+  return {traits,image,valid,legacy,owner,offer,vault};
 })();

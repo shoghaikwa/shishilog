@@ -316,17 +316,67 @@ window.createRoomLife=function(env){
         return button('visit-'+t.day,'<span>'+t.souvenir+'</span>'+t.region+'<small>'+t.item+'</small>');
       }).join('')+'</div>');
   }
+  const coinButton=document.createElement('button');
+  coinButton.type='button';coinButton.id='coinVisit';coinButton.hidden=true;
+  coinButton.setAttribute('aria-label','しし丸をタップしてコインを１枚受け取る');
+  coinButton.innerHTML='<span aria-live="polite"></span><img alt=""><i aria-hidden="true">★</i>';
+  room.append(coinButton);
+  const speech=coinButton.querySelector('span');
+  let checked='',checking='',claiming=false,thanks=false,retryAfter=0;
+  function hideCoin(){
+    room.classList.remove('coinTime');
+    coinButton.hidden=true;
+  }
+  async function coinVisit(now){
+    if(!vault||claiming||thanks)return;
+    const slot=P.offer(now,away),name=env.name();
+    if(!slot||!name||document.hidden){
+      checked='';
+      if(!coinButton.hidden)hideCoin();
+      return;
+    }
+    const id=name+'/'+slot;
+    if(checked===id||checking===id||now<retryAfter)return;
+    hideCoin();
+    checking=id;
+    try{
+      const state=await vault.status(name);
+      if(checking!==id||env.name()!==name||P.offer(Date.now(),away)!==slot||document.hidden)return;
+      checked=id;
+      if(state.earned.includes(slot)||state.coins>=state.remaining.length)return;
+      coinButton.dataset.slot=slot;
+      coinButton.querySelector('img').src=pose('','wave');
+      speech.textContent='コインあげる！';
+      coinButton.hidden=false;
+      room.classList.add('coinTime');
+    }catch{retryAfter=Date.now()+30000}
+    finally{if(checking===id)checking=''}
+  }
+  coinButton.addEventListener('click',async e=>{
+    e.stopPropagation();
+    if(claiming||thanks||coinButton.hidden)return;
+    const slot=coinButton.dataset.slot,name=env.name();
+    if(checked!==name+'/'+slot)return hideCoin();
+    claiming=true;speech.textContent='お届け中…';
+    try{
+      const won=await vault.claim(slot,name,away);
+      speech.textContent=won?'１枚ゲット！':'受け取り済みだよ';
+      thanks=true;coinButton.classList.toggle('won',won);
+      setTimeout(()=>{hideCoin();coinButton.classList.remove('won');thanks=false},2050);
+    }catch(err){speech.textContent=err.message==='また今度ね！'?err.message:'もう一度タップしてね'}
+    finally{claiming=false}
+  });
   const machine='<div class="dispenser"><div>'+Array.from({length:9},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div><b>✦</b></div>';
   async function gacha(){
     if(drawing)return;
-    const panel=onStage(machine+words('雑貨ガチャ','残り回数を確認中…',button('collection','コレクション')));
+    const panel=onStage(machine+words('雑貨ガチャ','コインを確認中…',button('collection','コレクション')));
     const box=panel.querySelector('.stage-words');
     try{
-      const {left,total}=await vault.status(day(),env.name());
+      const {coins,total}=await vault.status(env.name());
       if(scene!==panel)return;
-      box.outerHTML=words('雑貨ガチャ',total===31?'全31種類そろったよ！':left?'あと '+left+' 回　・　'+total+' / 31 種':'続きは明日のお楽しみ',
-        (left?button('pull','１回引く','draw-now'):'')+button('collection','コレクション ›'));
-    }catch{box.querySelector('span').textContent='通信を確認してもう一度試してね'}
+      box.outerHTML=words('雑貨ガチャ',total===31?'全31種類そろったよ！':coins?'コイン '+coins+' 枚　・　'+total+' / 31 種':'コイン 0 枚<br>金色のコインを持った<br>しし丸をタップしてね',
+        (coins&&total<31?button('pull','１枚で引く','draw-now'):'')+button('collection','コレクション ›'));
+    }catch{box.querySelector('span').textContent=env.name()?'通信を確認してもう一度試してね':'ベルから名前を決めてね'}
   }
   async function pull(){
     if(drawing||!scene||!scene.querySelector('[data-life=pull]'))return;
@@ -434,7 +484,7 @@ window.createRoomLife=function(env){
     paint('home','今日の部屋',
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+gift+
-      card('gacha',icon(15),'ガチャ','１日２回ずつ')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
+      card('gacha',icon(15),'ガチャ','コイン１枚で１回')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
       card('collection',icon(2),'コレクション','自分の持ち物')+card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       button('collection',(decor?img(P.image(decor)):icon(14))+'<span>'+(decor?'窓辺の飾りを替える':'窓辺に飾る')+'<small>'+(decor?P.traits(decor).name:'コレクションから１つ選ぶ')+'</small></span><b>›</b>','lf-tile')+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
@@ -459,8 +509,8 @@ window.createRoomLife=function(env){
       ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
       ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
     ['day',['companion/cheer','ribbon','sunny/laugh'],'雑貨ガチャ',
-      ['「ガチャ」で１人１日２回、','ひとりずつ全31種類を集めよう。'],
-      ['贈ると相手の棚に届くよ。','自分のコレクションに残るよ。'],'','ガチャ'],
+      ['朝６時〜夜10時の間に８回、','30分ずつコインを持って現れるよ。'],
+      ['しし丸をタップ。１枚で１回引けるよ。','コインは明日も使えるよ。'],'','ガチャ'],
     ['evening',['map','companion/album'],'しし丸のおでかけ',
       ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
       ['「今日の部屋」の「おでかけ」から、','旅の記録も見返せるよ。'],'','おでかけ'],
@@ -799,6 +849,7 @@ window.createRoomLife=function(env){
     lastTick=now;
     if(now-refreshed>(dialog.open&&page==='home'?15000:90000)&&!document.hidden&&!pending)refresh();
 
+    coinVisit(now);
     const g=garden(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
     activeGift=availableGift();
     if(!pending&&dialog.open&&g.key!==gardenKey&&page==='garden')gardenPage();
@@ -860,7 +911,7 @@ window.createRoomLife=function(env){
     if(slotArt.textContent!==sign)slotArt.textContent=sign;
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){dismiss();endCare();if(party)partyMenu('アプリを離れたので集合を終了しました')}
+    if(document.hidden){checked='';hideCoin();dismiss();endCare();if(party)partyMenu('アプリを離れたので集合を終了しました')}
     else{if(Date.now()-refreshed>12000)refresh();tick(true)}
   });
   window.addEventListener('pagehide',()=>{if(party){leave();dialog.close()}});

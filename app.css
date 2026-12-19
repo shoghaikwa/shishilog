@@ -2258,3 +2258,19 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #roomSill img{width:100%;filter:drop-shadow(0 .45cqw .45cqw #3017087a)}
 #lifePanel .toy-grid button span{letter-spacing:0;font-size:clamp(11px,3vw,14px);text-wrap:balance}
 @media(max-width:370px){#lifePanel .toy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Coin visit — the ordinary room schedule continues underneath. */
+#coinVisit{position:absolute;z-index:6;bottom:4%;left:54%;width:27%;aspect-ratio:1;background:none;border:0;padding:0;overflow:visible;filter:drop-shadow(0 3px 2px #45230942)}
+#coinVisit img{display:block;width:100%}
+#room.coinTime:not(.busy) #roomPet{visibility:hidden}
+#room:is(.showtime,.tending,.away,.replaying,.busy) #coinVisit{display:none}
+#coinVisit span{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-size:3.1cqw;line-height:1.3;font-weight:700;color:#68370e;background:#fffae8;padding:1.25cqw 2.5cqw;border-radius:4cqw;white-space:nowrap}
+#coinVisit span::after{content:'';position:absolute;top:98%;left:45%;border:1.35cqw solid transparent;border-top-color:#fffae8}
+#coinVisit i{display:grid;place-items:center;position:absolute;top:35%;left:10%;width:25%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#fff9a3,#ffab13);color:#bb6505;font:700 4.2cqw/1 system-ui;border:.55cqw solid #ffec8b;box-shadow:inset 0 0 0 .38cqw #ed9910,0 .6cqw 0 #b9680f,0 0 2cqw #ffdc67}
+#coinVisit i::before{content:'✦';position:absolute;left:-45%;top:-48%;color:#fff6b4;font-size:3.2cqw}
+@media(prefers-reduced-motion:no-preference){
+ #coinVisit i{animation:coinGlow 2.2s ease-in-out infinite}
+ #coinVisit.won i{animation:coinTake .8s ease-out forwards}
+}
+@keyframes coinGlow{50%{translate:0 -.55cqw;filter:brightness(1.17)}}
+@keyframes coinTake{to{translate:-6cqw -10cqw;rotate:45deg;opacity:0}}
