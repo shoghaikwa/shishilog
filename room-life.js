@@ -255,12 +255,27 @@ window.createRoomLife=function(env){
   async function write(kind,value){
     if(kind!=='Harvest'&&!env.name())throw Error('先にベルの設定で名前を決めてね');
     if(inFlight)await inFlight;
-    try{await env.sync({[kind==='Harvest'?'slHarvest':kind==='Window'?'slWindow':keyFor(kind)]:value});refreshed=Date.now();tick(true)}
+    try{await env.sync({[kind==='Harvest'?'slHarvest':keyFor(kind)]:value});refreshed=Date.now();tick(true)}
     catch{throw Error('保存できませんでした。電波の良い所でもう一度お試しください')}
   }
   const P=window.Plush,J=window.Journeys;
   const vault=env.toyBucket&&P.vault(env.toyBucket);
-  const windowItem=()=>P?.valid(env.profile().slWindow)?env.profile().slWindow:'';
+  // Retain the previous window decoration only for its original drawer.
+  let windowOwner='',windowTag='';
+  function windowItem(){
+    const name=env.name(),profile=env.profile();
+    if(!name||!P)return '';
+    const key=keyFor('Window');
+    const item=Object.hasOwn(profile,key)?profile[key]:profile.slWindow;
+    if(!P.valid(item))return '';
+    if(windowOwner!==name){
+      windowOwner=name;windowTag='';
+      P.owner(name).then(tag=>{
+        if(windowOwner===name){windowTag=tag;tick(true)}
+      }).catch(()=>{windowOwner=''});
+    }
+    return windowTag&&item.endsWith(windowTag)?item:'';
+  }
   const sill=document.createElement('button');
   sill.type='button';sill.id='roomSill';sill.hidden=true;
   sill.addEventListener('click',click);room.append(sill);
@@ -304,12 +319,12 @@ window.createRoomLife=function(env){
   const machine='<div class="dispenser"><div>'+Array.from({length:9},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div><b>✦</b></div>';
   async function gacha(){
     if(drawing)return;
-    const panel=onStage(machine+words('ふたりのガチャ','残り回数を確認中…',button('collection','コレクション')));
+    const panel=onStage(machine+words('雑貨ガチャ','残り回数を確認中…',button('collection','コレクション')));
     const box=panel.querySelector('.stage-words');
     try{
       const {left,total}=await vault.status(day(),env.name());
       if(scene!==panel)return;
-      box.outerHTML=words('ふたりのガチャ',total===31?'全31種類そろったよ！':left?'あと '+left+' 回　・　'+total+' / 31 種':'続きは明日のお楽しみ',
+      box.outerHTML=words('雑貨ガチャ',total===31?'全31種類そろったよ！':left?'あと '+left+' 回　・　'+total+' / 31 種':'続きは明日のお楽しみ',
         (left?button('pull','１回引く','draw-now'):'')+button('collection','コレクション ›'));
     }catch{box.querySelector('span').textContent='通信を確認してもう一度試してね'}
   }
@@ -326,23 +341,24 @@ window.createRoomLife=function(env){
       onStage('<div class="prize opening">'+img(P.image(key))+'<i></i><b></b></div>'+words(name,'コレクションに保存したよ',button('wrap-'+key,'相手に贈る','draw-now')+button('gacha','ガチャに戻る')));
     }catch(e){if(panel===scene){
       panel.classList.remove('rolling');
-      panel.querySelector('.stage-words').outerHTML=words('ふたりのガチャ',esc(e.message),button('gacha','確認する'));
+      panel.querySelector('.stage-words').outerHTML=words('雑貨ガチャ',esc(e.message),button('gacha','確認する'));
     }}finally{drawing=false}
   }
   async function collection(start=0){
     offset=start;
-    paint('collection','ふたりのコレクション',tip('読み込み中…'));
+    paint('collection','自分のコレクション',tip('読み込み中…'));
     const rev=generation;
     try{
-      const [{keys,more,total},tag]=await Promise.all([vault.list(start),P.owner(env.name())]);
+      const name=env.name(),{keys,more,total}=await vault.list(name,start);
+      if(name!==env.name())return collection();
       if(rev!==generation||!dialog.open)return;
-      const cards=keys.map(key=>button('item-'+key,img(P.image(key))+'<span>'+esc(P.traits(key).name)+'</span><small>'+date(Number(key.slice(0,5))).slice(5)+' ・ '+(key.endsWith(tag)?'自分':'相手')+'</small>')).join('');
-      paint('collection','ふたりのコレクション',tip('雑貨 '+total+' / 31 種')+tip(keys.length?'選んで窓辺に飾ったり、相手に贈ったりできます。':start?'ここまでが全部だよ。':'ガチャで集めたアイテムが並ぶよ。')+
-        (windowItem()?button('clearWindow','窓辺の飾りを片づける','lf-link'):'')+'<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(more?button('older','もっと見る','lf-soft'):'')+(total===31?tip('ふたりで全種類集めたよ！'):button('gacha','部屋でガチャを引く','lf-primary')));
-    }catch{if(rev===generation)paint('collection','ふたりのコレクション',tip('読み込めませんでした。')+button('collection','もう一度試す','lf-primary'))}
+      const cards=keys.map(key=>button('item-'+key,img(P.image(key))+'<span>'+esc(P.traits(key).name)+'</span><small>'+date(Number(key.slice(0,5))).slice(5)+'</small>')).join('');
+      paint('collection','自分のコレクション',tip('雑貨 '+total+' / 31 種')+tip(keys.length?'選んで窓辺に飾ったり、相手に贈ったりできます。':start?'ここまでが全部だよ。':'ガチャで集めたアイテムが並ぶよ。')+
+        (windowItem()?button('clearWindow','窓辺の飾りを片づける','lf-link'):'')+'<div class="toy-grid">'+cards+'</div>'+(start?button('newer','新しい順へ','lf-soft'):'')+(more?button('older','もっと見る','lf-soft'):'')+(total===31?tip('全種類集めたよ！'):button('gacha','部屋でガチャを引く','lf-primary')));
+    }catch{if(rev===generation)paint('collection','自分のコレクション',tip('読み込めませんでした。')+button('collection','もう一度試す','lf-primary'))}
   }
   function gifts(){
-    paint('gifts','小さな贈り物',button('collection',icon(15)+'<span>ガチャのアイテムを贈る<small>ふたりのコレクションから</small></span><b>›</b>','lf-note')+
+    paint('gifts','小さな贈り物',button('collection',icon(15)+'<span>ガチャのアイテムを贈る<small>自分のコレクションから</small></span><b>›</b>','lf-note')+
       tip('いつもの贈り物から選ぶ')+'<div class="lf-choices">'+giftIds.map(n=>button('pick-'+n,icon(n)+'<span>'+names[n]+'</span>')).join('')+'</div>'+tip('相手の棚に最長７日間。既読はつきません。'));
   }
   function unwrap(){
@@ -419,7 +435,7 @@ window.createRoomLife=function(env){
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+gift+
       card('gacha',icon(15),'ガチャ','１日２回ずつ')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
-      card('collection',icon(2),'コレクション','ふたりのガチャ')+card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
+      card('collection',icon(2),'コレクション','自分の持ち物')+card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       button('collection',(decor?img(P.image(decor)):icon(14))+'<span>'+(decor?'窓辺の飾りを替える':'窓辺に飾る')+'<small>'+(decor?P.traits(decor).name:'コレクションから１つ選ぶ')+'</small></span><b>›</b>','lf-tile')+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-actions">'+button('gifts',bow+'贈る')+button('party',pair+'集合')+button('snap',cam+'撮る')+'</div>'+
@@ -442,9 +458,9 @@ window.createRoomLife=function(env){
     ['day',['sunny/camera','wave'],'今の部屋をミニチェキに',
       ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
       ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],cam,'撮る'],
-    ['day',['companion/cheer','ribbon','sunny/laugh'],'ふたりのガチャ',
-      ['「ガチャ」で１人１日２回、','ふたりで全31種類を集めよう。'],
-      ['窓辺に飾っても、相手に贈っても、','ふたりのコレクションに残るよ。'],'','ガチャ'],
+    ['day',['companion/cheer','ribbon','sunny/laugh'],'雑貨ガチャ',
+      ['「ガチャ」で１人１日２回、','ひとりずつ全31種類を集めよう。'],
+      ['贈ると相手の棚に届くよ。','自分のコレクションに残るよ。'],'','ガチャ'],
     ['evening',['map','companion/album'],'しし丸のおでかけ',
       ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
       ['「今日の部屋」の「おでかけ」から、','旅の記録も見返せるよ。'],'','おでかけ'],
@@ -685,13 +701,13 @@ window.createRoomLife=function(env){
       carrying=key.slice(5);
       const placed=windowItem()===carrying;
       return paint('item',P.traits(carrying).name,'<div class="lf-stage">'+img(P.image(carrying))+'</div>'+
-        tip('窓辺はふたりで共有。相手の棚の贈り物はそのままです。')+
-        button(placed?'clearWindow':'decorate',placed?'窓辺から片づける':'ふたりの窓辺に飾る','lf-primary')+
+        tip('自分の窓辺に飾れます。相手に見せたいときは贈ってね。')+
+        button(placed?'clearWindow':'decorate',placed?'窓辺から片づける':'自分の窓辺に飾る','lf-primary')+
         button('wrap-'+carrying,'相手に贈る','lf-soft'),'collection');
     }
     if(key.startsWith('wrap-')&&P.valid(key.slice(5))){
       carrying=key.slice(5);
-      return paint('send','贈り物を包む','<div class="lf-stage">'+img(P.image(carrying))+'</div><h3>'+P.traits(carrying).name+'</h3>'+tip('相手の棚に飾ります。前の贈り物は入れ替わります。')+button('sendToy','このアイテムを贈る','lf-primary'),'collection');
+      return paint('send','贈り物を包む','<div class="lf-stage">'+img(P.image(carrying))+'</div><h3>'+P.traits(carrying).name+'</h3>'+tip('相手の棚に最長７日間飾ります。前の贈り物と入れ替わり、自分の手元にも残ります。')+button('sendToy','このアイテムを贈る','lf-primary'),'collection');
     }
     if(key==='gifts')return gifts();
     if(key==='unwrap')return unwrap();
@@ -744,8 +760,13 @@ window.createRoomLife=function(env){
         await write('Birthday',key==='forget'?null:birth);
         if(valid()){settings();notice('設定を保存しました')}
       }
+      if(key==='decorate'||key==='sendToy'){
+        const name=env.name();
+        if(!await vault.owns(carrying,name))throw Error('自分のコレクションから選んでね');
+        if(!valid()||name!==env.name())return;
+      }
       if(key==='clearWindow'||(key==='decorate'&&P.valid(carrying))){
-        await write('Window',key==='decorate'?carrying:null);
+        await write('Window',key==='decorate'?carrying:'');
         if(valid()){dialog.close();window.scrollTo({top:0,behavior:'instant'})}
         return;
       }

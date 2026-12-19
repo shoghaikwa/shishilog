@@ -45,7 +45,7 @@ window.Plush=(()=>{
   const traits=k=>modern(k)?{name:names[id(k)]}:oldName(k);
   const oldImages=new Map();
   const image=k=>modern(k)?'bg/goods/'+id(k)+'.webp':oldImages.get(k)||'bg/life/prop15.webp';
-  const previous='room-plush-v1',folder='room-goods-v1';
+  const previous='room-plush-v1',shared='room-goods-v1';
   function vault(bucket){
     // Earlier versions saved actual PNG thumbnails. Never regenerate those images.
     const loading=new Map();
@@ -57,13 +57,13 @@ window.Plush=(()=>{
       return loading.get(key);
     }
     const records=new Map();
-    async function read(filename){
-      if(records.has(filename))return records.get(filename);
-      const {data,error}=await bucket.download(folder+'/'+filename);
+    async function read(path){
+      if(records.has(path))return records.get(path);
+      const {data,error}=await bucket.download(path);
       if(error||!data)throw Error('記録を確認できません');
       const key=JSON.parse(await data.text());
       if(!modern(key))throw Error('記録を確認できません');
-      records.set(filename,key);
+      records.set(path,key);
       return key;
     }
     async function files(path,offset=0){
@@ -71,52 +71,64 @@ window.Plush=(()=>{
       if(error||!data)throw Error('コレクションを読み込めませんでした');
       return data.map(f=>f.name);
     }
-    async function load(){
-      const [entries,old]=await Promise.all([files(folder),files(previous)]);
+    const personal=tag=>'room-goods-v2-'+tag;
+    async function draws(folder){
+      const entries=await files(folder);
+      const paths=entries.filter(n=>/^\d\d\.json$/.test(n)).sort();
+      if(paths.some((n,i)=>n!==filename(i)))throw Error('記録を確認できません');
+      return Promise.all(paths.map(n=>read(folder+'/'+n)));
+    }
+    async function load(tag){
+      const [mine,prior,old]=await Promise.all([draws(personal(tag)),draws(shared),files(previous)]);
+      if(mine.some(k=>!k.endsWith(tag)))throw Error('記録を確認できません');
       while(old.length&&old.length%100===0){
         const more=await files(previous,old.length);
         if(!more.length)break;
         old.push(...more);
       }
-      const filesInOrder=entries.filter(n=>/^\d\d\.json$/.test(n)).sort();
-      const fresh=await Promise.all(filesInOrder.map(read));
-      if(new Set(fresh.map(id)).size!==fresh.length||filesInOrder.some((n,i)=>n!==filename(i)))throw Error('記録を確認できません');
-      return {fresh,old:old.map(n=>n.replace(/\.png$/,'')).filter(legacy).reverse()};
+      // Import earlier draws in place. Only the original drawer keeps each item.
+      const fresh=prior.filter(k=>k.endsWith(tag)).concat(mine);
+      const legacyKeys=old.map(n=>n.replace(/\.png$/,'')).filter(k=>legacy(k)&&k.endsWith(tag)).reverse();
+      return {fresh,old:legacyKeys,count:mine.length};
     }
     function filename(i){return String(i).padStart(2,'0')+'.json'}
-    async function list(start=0){
-      const {fresh,old}=await load();
+    async function owns(key,name){
+      if(!valid(key)||!name)return false;
+      const tag=await owner(name);
+      if(!key.endsWith(tag))return false;
+      const {fresh,old}=await load(tag);
+      return fresh.includes(key)||old.includes(key);
+    }
+    async function list(name,start=0){
+      const {fresh,old}=await load(await owner(name));
       const keys=fresh.slice().reverse().concat(old).slice(start,start+24);
       await Promise.all(keys.map(restore));
-      return {keys,total:fresh.length,more:start+24<fresh.length+old.length};
+      return {keys,total:new Set(fresh.map(id)).size,more:start+24<fresh.length+old.length};
     }
     async function status(d,name){
-      const [{fresh,old},tag]=await Promise.all([load(),owner(name)]);
+      const tag=await owner(name),{fresh,old,count}=await load(tag);
       const used=new Set(fresh.concat(old).filter(k=>k.startsWith(d+'-')&&k.endsWith(tag)).map(k=>Number(k[6])));
       const next=[0,1].filter(n=>!used.has(n));
       const remaining=names.map((_,n)=>n).filter(n=>!fresh.some(k=>id(k)===n));
-      return {remaining,tag,next,left:Math.min(next.length,remaining.length),total:fresh.length};
+      return {remaining,tag,count,next,left:Math.min(next.length,remaining.length),total:new Set(fresh.map(id)).size};
     }
-    // The Nth shared draw always claims the same immutable path. If both phones
-    // race, the loser reloads the shared list before choosing another item.
+    // Two devices drawing the same owner's slot share one immutable record.
     async function draw(d,name){
-      for(let attempt=0;attempt<3;attempt++){
-        const {remaining,next,tag,total}=await status(d,name);
-        if(!remaining.length)throw Error('全31種類そろったよ！');
-        if(!next.length)throw Error('今日は２回引いたよ。また明日！');
-        if(Math.floor((Date.now()+32400000)/86400000)!==d)throw Error('日付が変わったよ。もう一度試してね');
-        const n=remaining[Math.floor(Math.random()*remaining.length)];
-        const key=d+'-'+next[0]+'-g'+String(n).padStart(2,'0')+tag;
-        const file=filename(total);
-        const {error}=await bucket.upload(folder+'/'+file,new Blob([JSON.stringify(key)],{type:'application/json'}),{contentType:'application/json',upsert:false});
-        if(!error){records.set(file,key);return key}
-        if(Number(error.statusCode)!==409&&!/duplicate|exists/i.test(error.message||''))break;
-        const winner=await read(file);
-        if(winner.endsWith(tag))return winner;
-      }
+      const {remaining,next,tag,count}=await status(d,name);
+      if(!remaining.length)throw Error('全31種類そろったよ！');
+      if(!next.length)throw Error('今日は２回引いたよ。また明日！');
+      if(Math.floor((Date.now()+32400000)/86400000)!==d)throw Error('日付が変わったよ。もう一度試してね');
+      const n=remaining[Math.floor(Math.random()*remaining.length)];
+      const key=d+'-'+next[0]+'-g'+String(n).padStart(2,'0')+tag;
+      const file=personal(tag)+'/'+filename(count);
+      const {error}=await bucket.upload(file,new Blob([JSON.stringify(key)],{type:'application/json'}),{contentType:'application/json',upsert:false});
+      if(!error){records.set(file,key);return key}
+      if(Number(error.statusCode)!==409&&!/duplicate|exists/i.test(error.message||''))throw Error('保存できませんでした。コレクションを確認してね');
+      const winner=await read(file);
+      if(winner.endsWith(tag))return winner;
       throw Error('保存できませんでした。コレクションを確認してね');
     }
-    return {list,status,draw,restore};
+    return {list,status,draw,restore,owns};
   }
   return {traits,image,valid,legacy,owner,vault};
 })();
