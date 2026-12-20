@@ -2294,3 +2294,12 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
  #snowGuest img{animation:roombreath 3.6s ease-in-out infinite}
  #snowGuest:active img{scale:.94}
 }
+
+/* Two-line choices stay aligned even if the other card has a short label. */
+#lifePanel .lf-daily h3{line-height:1.5;line-break:strict}
+#lifePanel .answer strong{display:flex;align-items:center;justify-content:center;min-height:3em;text-align:center;line-break:strict}
+#lifePanel .answer img{width:clamp(46px,14vw,65px)}
+#lifePanel .lf-insight{margin-top:14px;padding-top:12px;border-top:1px dashed #d9b889;text-align:center;line-break:strict}
+#lifePanel .lf-insight b{font-size:13px;letter-spacing:.08em;color:#924616}
+#lifePanel .lf-insight p{margin-top:5px;font-size:clamp(12px,3.55vw,15px);color:#4f3221}
+#lifePanel .lf-insight p:last-child{margin-top:9px;background:#fffaf1;border-radius:13px;padding:8px 10px;font-weight:650}

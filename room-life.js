@@ -460,49 +460,95 @@ window.createRoomLife=function(env){
     paint('unwrap','棚の贈り物','<div class="lf-stage">'+img(actor)+toyArt(g)+'</div><h3>'+toyName(g)+'</h3>'+tip(g.toy?'ガチャの贈り物を棚に飾ったよ。':whispers[g.n])+button('close','部屋に戻る','lf-primary')+button('awayGift','この端末で片づける','lf-link'));
   }
   // One answer per person, overwritten on their next play. No presence or read flag.
+  // Question, two [illustration, choice, value] tuples and a conversation starter.
+  // The day and deck version must match on both phones before revealing answers.
   const pairs=[
-    ['今夜のごはん、どっちにする？',8,9],['ふたりで飼うなら？',30,29],
-    ['喫茶店で頼むなら？',26,25],['休日の朝、食べたいのは？',7,19],
-    ['一緒に遊ぶなら？',6,13],['お風呂あがりに食べたいのは？',22,11],
-    ['部屋に飾るなら？',14,3],['次のランチ、どっちの気分？',16,17],
-    ['お散歩のおともは？',21,23],['一緒に作ってみたいのは？',4,2],
-    ['寝る前に飲むなら？',10,27],['おそろいにするなら？',0,28],
-    ['お弁当の主役は？',18,7],['ひと口もらうなら？',20,11],
-    ['次のデート、乗りたいのは？',31,13,'ドライブ','汽車の旅'],
-    ['しし丸に差し入れるなら？',24,1],['お昼に並んでも食べたいのは？',9,17],
-    ['一緒に写真を撮るなら？',5,3,'雨上がりの虹','ひまわり畑'],
-    ['今からひと休みするなら？',30,25,'お昼寝','カフェ'],
-    ['お祭りで買うなら？',21,26],['今夜、一緒に眺めるなら？',6,1,'お月さま','星空'],
-    ['おやつを半分こするなら？',22,20],['朝の一杯は？',24,27],
-    ['次のお出かけは？',7,8,'ピクニック','お寿司屋さん'],
-    ['しし丸と競争するなら？',2,31,'飛行機飛ばし','ミニカーレース'],
-    ['夕方、寄り道するなら？',14,19,'お花屋さん','パン屋さん'],
-    ['雨の日、家で何する？',6,16,'パズル','一緒に料理'],
-    ['今日は何で乾杯する？',26,24],['作ってもらえたらうれしいのは？',11,9],
-    ['しし丸に似合うのは？',3,1,'ひまわり帽子','星のバッジ'],
-    ['夜ふかしのおともは？',10,22]
+    ['一度だけ、ふたりの時間を旅できるなら？',
+      [1,'初デートを|もう一度','ときめきの原点'],[23,'10年後の|ふたりに会う','未来への期待'],'その日の相手に、何を聞いてみたい？'],
+    ['明日から一生、残せる記録はどっちかだけ。どうする？',
+      [2,'音のない写真','目に映る表情'],[3,'声だけの録音','声に宿る気持ち'],'今の相手のどんな瞬間を残したい？'],
+    ['ふたりに届いた魔法の切符。行けるのは片道だけなら？',
+      [26,'大好きな街で|ずっと暮らす','居場所の安心感'],[24,'毎年違う国で|暮らし続ける','変化の刺激'],'一緒に暮らすなら、何があれば安心？'],
+    ['けんかの夜、ひとつだけ魔法を使えるなら？',
+      [13,'相手の本音が|全部聞こえる','相手を理解すること'],[17,'自分の本音が|全部伝わる','素直でいられること'],'本当はどんな言葉を言いそびれそう？'],
+    ['一生、片方のデートしかできないとしたら？',
+      [28,'毎週半日だけ|近所でデート','日々の積み重ね'],[4,'年に一度だけ|豪華な世界一周','忘れられない特別感'],'これまでのデートで、またしたいのは？'],
+    ['月のない夜、森で道に迷った。持っていけるのは？',
+      [12,'足元を照らす|消えない灯り','今できる一歩'],[5,'遠くに見える|帰り道の目印','先の見通し'],'不安なとき、相手にどう支えてほしい？'],
+    ['一日だけ、相手の世界をのぞけるなら？',
+      [19,'出会う前の|相手の記憶','今につながる物語'],[2,'相手の目に映る|今の自分','相手から見た自分'],'どんな場面を一番見てみたい？'],
+    ['ふたりの思い出、残せるのはどっち？',
+      [22,'たった一日の|完璧な記憶','特別な瞬間の鮮やかさ'],[19,'全ての日々を|ぼんやりと','ふたりの歩みそのもの'],'一日だけなら、いつを選ぶ？'],
+    ['明日から相手に「好き」を伝える方法がひとつだけに。どっち？',
+      [0,'言葉で伝える|触れられない','言葉で確かめる安心'],[8,'行動で示す|言葉にできない','そっと伝わる優しさ'],'最近、どんなときに愛情を感じた？'],
+    ['ふたりの未来が書かれた本。最後のページを開く？',
+      [19,'結末を知って|今を生きる','心の準備'],[15,'封をしたまま|手放す','未知の楽しみ'],'未来を一問だけ聞けるなら、何を聞く？'],
+    ['魔法の時計をひとつだけもらえるなら？',
+      [1,'失敗したとき|５分戻せる','やり直せる安心'],[23,'幸せなとき|１時間止める','幸せを味わう余白'],'ふたりの時間を止めたかった瞬間は？'],
+    ['ふたりの家に、部屋をひとつだけ増やせるなら？',
+      [6,'ひとりずつ使う|秘密の書斎','自分に戻れる時間'],[16,'ふたり専用の|小さな劇場','一緒に夢中になる時間'],'理想の休日は、どこまで一緒に過ごす？'],
+    ['10年後に届く手紙。今、封筒に入れるなら？',
+      [17,'今だから書ける|本当の気持ち','ありのままの自分'],[15,'絶対に叶えたい|ふたりの約束','一緒に目指す未来'],'一行目はどんな言葉にする？'],
+    ['大切な人のために、ひとつだけ持てる力は？',
+      [12,'つらい記憶を|ひとつ消せる','痛みを和らげること'],[30,'小さな喜びを|毎日ひとつ作る','幸せを増やすこと'],'今日してもらえたらうれしい小さなことは？'],
+    ['一生に一度の旅。予約できるのはどっち？',
+      [5,'絶景が確約された|自由時間ゼロの旅','確かな感動'],[25,'行き先も宿も|決めない旅','偶然の出会い'],'道に迷ったら、どっちが楽しみそう？'],
+    ['もう会えない昔の自分に、ひとつだけ渡すなら？',
+      [2,'今のふたりの|写真を一枚','未来への希望'],[0,'５分だけ話せる|電話','気持ちに寄り添うこと'],'昔の自分に伝えたい一言は？'],
+    ['恋の魔法をひとつだけ。一生続くなら？',
+      [11,'会うたびに|初恋の緊張','新鮮なときめき'],[9,'初めからずっと|家族の安心感','気を抜ける関係'],'今でも相手にドキドキするのはどんなとき？'],
+    ['無人島から一度だけ、外の世界とつながるなら？',
+      [3,'みんなの声を|聞けるだけ','つながりを感じること'],[17,'自分の言葉を|届けるだけ','誰かを安心させること'],'誰の声を思い浮かべた？'],
+    ['ふたりで見つけた宝箱。中身をひとつ選ぶなら？',
+      [15,'今すぐ使える|100万円','今を変える自由'],[1,'毎月ふたりの|休日が１日増える','一緒に過ごせる余裕'],'最初に何に使いたい？'],
+    ['大切な約束と夢のチャンスが重なったら？',
+      [14,'約束を守って|夢を見送る','信頼を守ること'],[7,'約束を延期して|夢に挑む','一度きりの可能性'],'逆の立場なら、何と声をかける？'],
+    ['雨宿りした店で、不思議な香水を買うなら？',
+      [21,'ひと吹きで|懐かしい日に戻る','記憶のぬくもり'],[11,'ひと吹きで|初めての気分に','新しい自分との出会い'],'どんな香りで、どの日を思い出す？'],
+    ['ふたりで１年間、どちらかを手放すなら？',
+      [2,'写真を撮ること','今に集中すること'],[24,'初めての場所へ|行くこと','思い出を形に残すこと'],'写真がなくても鮮明に覚えている日は？'],
+    ['誰にも見せられない夢を、一度だけ共有できるなら？',
+      [6,'自分の夢に|相手を招く','自分を知ってもらう喜び'],[20,'相手の夢に|飛び込む','知らない一面への好奇心'],'ふたりでどんな夢を見たい？'],
+    ['ふたりの記念日、毎年どちらかしか選べないなら？',
+      [15,'中身は当日まで|完全にひみつ','予想を超える驚き'],[19,'何もかも|一緒に計画する','準備から分け合う楽しさ'],'最高のサプライズってどんなもの？'],
+    ['友達全員の記憶に残るなら、どんなふたり？',
+      [27,'いつも周りを|笑わせるふたり','楽しい空気を作る力'],[26,'困ったときに|頼れるふたり','安心できる存在感'],'ふたりだけのときは、どんなふたり？'],
+    ['過去を一度だけ変えられる。どっちを選ぶ？',
+      [18,'後悔をひとつ|なかったことに','心残りからの解放'],[23,'後悔も含めて|今を変えない','今に続く道のり'],'あの失敗があってよかったと思うことは？'],
+    ['星に願うなら、どちらかひとつだけ。どっち？',
+      [29,'相手の願いが|必ず叶う','相手の笑顔'],[6,'ふたりの願いに|一度だけ挑める','一緒に挑む過程'],'相手は今、何を願うと思う？'],
+    ['10年後のふたりへ、ひとつだけ残せるなら？',
+      [3,'何でもない日の|会話を１時間','素顔のままの日常'],[2,'最高の旅行の|写真を100枚','一緒に見た景色'],'普段の会話で残しておきたい口ぐせは？'],
+    ['ふたりの人生が映画になるなら？',
+      [17,'自分で脚本を書く|結末は相手次第','自分で道を作ること'],[2,'途中は相手任せ|結末だけ決める','最後にたどり着く場所'],'ふたりの映画にタイトルをつけるなら？'],
+    ['魔法の庭で、一株だけ育てられるなら？',
+      [11,'一晩だけ咲く|世界一美しい花','一瞬の輝き'],[10,'花は咲かないけど|一生枯れない木','変わらず続く安心'],'ずっと変わらないでほしいことは？'],
+    ['明日から一生、ふたりの距離を選ぶなら？',
+      [26,'毎日会えるけど|１日10分だけ','毎日顔を見られる安心'],[4,'月に一度だけ|丸２日一緒','じっくり向き合う時間'],'10分しかなかったら、何をする？']
   ];
   function answers(){
     const d=day(),valid=v=>v?.day===d&&(v.pick===0||v.pick===1);
-    const mine=env.profile()[keyFor('Today')],picked=valid(mine);
-    const other=picked&&peers('Today').find(valid);
+    const mine=env.profile()[keyFor('Dilemma')],picked=valid(mine);
+    const other=picked&&peers('Dilemma').find(valid);
     return {d,mine,picked,other,both:!!other};
   }
   function daily(){
     const {d,mine,other,picked,both}=answers();
-    const [question,a,b,left=names[a],right=names[b]]=pairs[d%pairs.length];
-    const cards=[left,right].map((label,i)=>{
+    const [question,a,b,prompt]=pairs[d%pairs.length],options=[a,b];
+    const cards=options.map(([art,label],i)=>{
       const tag=!picked?'':mine.pick===i?both&&other.pick===i?'ふたり':'自分':both&&other.pick===i?'相手':'';
-      const face=icon(i?b:a)+'<strong>'+label+'</strong>';
+      const face=img('bg/goods/'+art+'.webp')+'<strong>'+label.replace('|','<br>')+'</strong>';
       return picked?'<div class="answer '+(tag?'chosen':'')+'">'+face+'<small>'+tag+'</small></div>':
         button('vote-'+d+'-'+i,face,'answer');
     }).join('');
-    const same=both&&mine.pick===other.pick;
-    const replies=same?['おそろいだ！ どうしてそっちにしたの？','息ぴったり！ しし丸もまぜて〜','ふたりとも、迷わず決めたのかな？']:
-      ['答えが分かれたね。選んだ理由、聞いてみたいな','今度はお互いの好きなほうも試してみる？','どっちもいいね。しし丸は迷っちゃうな'];
-    const hint=both?replies[d%replies.length]:picked?'ふたりが選ぶと、ここで答え合わせ。':'ひとつ選んでね。ふたりが選ぶと答えを公開。';
-    return {d,both,html:'<small>今日の二択</small><h3>'+question+'</h3><div class="answers">'+cards+'</div><p>'+
-      (both?img('mascot-face.webp'):'')+hint+'</p>'};
+    let result='<p>'+(picked?'ふたりが選ぶと、しし丸が読み解くよ。':'直感で選んでね。答えはふたりが選んでから。')+'</p>';
+    if(both){
+      const mineValue=options[mine.pick][2],otherValue=options[other.pick][2];
+      const reading=mine.pick===other.pick?'ふたりとも「'+mineValue+'」を大切にしたいのかも。':
+        '自分は「'+mineValue+'」、相手は「'+otherValue+'」に惹かれたのかも。';
+      result='<div class="lf-insight"><b>しし丸の読み解き</b><p>'+reading+'</p><p>'+img('mascot-face.webp')+prompt+'</p></div>';
+    }
+    return {d,both,html:'<small>今日の究極の二択</small><h3>'+question+'</h3><div class="answers">'+cards+'</div>'+result};
   }
   let homeKey='';
   function dashboardKey(g){
@@ -511,7 +557,7 @@ window.createRoomLife=function(env){
   }
   function story(){
     const g=garden(),ev=occasion(day()),today=daily(),decor=windowItem();
-    if(today.both&&local('result-day',null)!==today.d)save('result-day',today.d);
+    if(today.both&&local('dilemma-result-day',null)!==today.d)save('dilemma-result-day',today.d);
     gardenKey=g.key;homeKey=dashboardKey(g);
     const card=(key,art,title,caption)=>button(key,art+'<span>'+title+'<small>'+esc(caption)+'</small></span>','lf-place');
     const gift=activeGift?card('unwrap',toyArt(activeGift),isNewGift(activeGift)?'新しい贈り物':'届いた贈り物',toyName(activeGift)):
@@ -534,9 +580,9 @@ window.createRoomLife=function(env){
     ['day',[],'コイン１枚でガチャ１回',
       ['朝６時〜夜10時に、１日８回。','いつ現れるかは毎日のお楽しみ。','「コインあげる！」のしし丸をタップ！'],
       ['１回の登場は30分。ひとり１枚ずつだよ。','部屋の下の「ガチャ」で使ってね。','貯めたコインは明日も使えるよ。'],'','雑貨ガチャ','bg/coin-news.webp'],
-    ['day',['companion/flowers','wave','sunny/laugh'],'今日の二択、どっちにする？',
-      ['「今日の部屋」を開いて、','好きなほうをひとつ選んでね。'],
-      ['ふたりが選ぶと、その場で答え合わせ。','別々の時間に遊んでも大丈夫。','お題は毎日、夜の０時に変わるよ。'],'','今日の部屋'],
+    ['day',['companion/flowers','wave','sunny/laugh'],'今日の究極の二択',
+      ['「今日の部屋」を開いて、','直感でどちらかを選んでね。'],
+      ['ふたりが選んだら、しし丸が読み解くよ。','選んだ理由も話してみてね。','お題は毎日、夜の０時に変わるよ。'],'','今日の部屋'],
     ['evening',['companion/salmon','ribbon'],'小さな贈り物を届けよう',
       ['「贈る」から相手の棚へ届けよう。','自分で引いた雑貨も贈れるよ。','贈っても自分の手元に残るよ。'],
       ['贈り物は相手の棚の右側に最長7日間。','既読はつかないし、お返しもいらないよ。'],bow,'贈る'],
@@ -824,10 +870,10 @@ window.createRoomLife=function(env){
     try{
       if(key.startsWith('vote-')){
         const [,stamp,answer]=key.split('-'),d=day();
-        if(Number(stamp)!==d||!['0','1'].includes(answer)||env.profile()[keyFor('Today')]?.day===d)return story();
+        if(Number(stamp)!==d||!['0','1'].includes(answer)||env.profile()[keyFor('Dilemma')]?.day===d)return story();
         const section=dialog.querySelector('.lf-daily');
         section.querySelector('p').textContent='答えを保存中…';
-        try{await write('Today',{day:d,pick:Number(answer)})}
+        try{await write('Dilemma',{day:d,pick:Number(answer)})}
         catch(err){if(valid())section.querySelector('p').textContent=err.message;return}
         if(valid())story();
         return;
@@ -924,7 +970,7 @@ window.createRoomLife=function(env){
     }
     const fresh=isNewGift(activeGift),src=fresh?toySrc(activeGift):g.src;
     const headline=bar.firstElementChild;
-    const badge=fresh?'新しい贈り物':g.stage===10?'収穫できます':answers().both&&local('result-day',null)!==day()?'答え合わせ':'';
+    const badge=fresh?'新しい贈り物':g.stage===10?'収穫できます':answers().both&&local('dilemma-result-day',null)!==day()?'答え合わせ':'';
     headline.classList.toggle('lf-alert',!!badge);
     headline.setAttribute('aria-label','今日の部屋'+(badge?'、'+badge:''));
     const token=(fresh?activeGift.id:src)+badge;
