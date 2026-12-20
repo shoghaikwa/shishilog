@@ -14,7 +14,26 @@ const life=createRoomLife({away,weather:()=>({wind:31}),profile:()=>({}),name:()
 const {isSnow,recentRoomWeather}=new Function(part('const isSnow=', 'function applyRoomWeather(')+'return {isSnow,recentRoomWeather}')();
 for(const code of [71,73,75,77,85,86])assert(isSnow(code));
 for(const code of [0,3,51,57,63,67,80,82,95,null])assert(!isSnow(code));
-for(let i=0;i<3;i++)assert(core.has('bg/home/snow'+i+'.webp'));
+for(let i=0;i<11;i++)assert(core.has('bg/home/snow'+i+'.webp'));
+const visit=new Function(part('function deliverySlot(', 'function setDeliveryAway(')+'return rareVisit')();
+const schedules=new Set();
+for(let d=20803;d<21168;d++){
+  const starts=[];
+  let duration=0;
+  for(let m=0;m<1440;m++){
+    const t=(d*1440+m-540)*60000;
+    if(visit(t)){
+      assert(!away(Math.floor(t/600000)));
+      if(!duration)starts.push(m);
+      duration++;
+    }else if(duration){assert.equal(duration,3);duration=0}
+  }
+  assert.equal(starts.length,3);
+  assert(starts[0]>=360&&starts[0]<660&&starts[1]>=660&&starts[1]<1020&&starts[2]>=1020&&starts[2]<1380);
+  schedules.add(starts.join(','));
+}
+assert(schedules.size>350);
+assert(!fs.readFileSync('room-life.js','utf8').includes('🌈'));
 assert(recentRoomWeather({code:71,reading:0},600000,1199999));
 assert(!recentRoomWeather({code:71,reading:0},600000,1200000));
 assert(!recentRoomWeather({code:71},0,1200000));

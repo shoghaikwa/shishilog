@@ -1,6 +1,6 @@
 {
-const BUILD='20261221002554';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='13.9';
+const BUILD='20261221012431';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='14.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2674,7 +2674,8 @@ let roomRain;
 const tokyoHour=()=>new Date(Date.now()+9*3600e3).getUTCHours();
 function roomSky(){
   const r=$('#room');if(!r)return;
-  const h=tokyoHour(),sig=JSON.stringify([today(),h,roomWx]);
+  const visit=rareVisit(Date.now());
+  const h=tokyoHour(),sig=JSON.stringify([today(),h,roomWx,visit]);
   if(sig===roomSky.sig)return;
   roomSky.sig=sig;
   const per=h>=19||h<5?'night':h>=16?(roomWx?.isDay===0&&h>=18?'night':'evening'):h<7&&roomWx?.isDay===0?'night':'day';
@@ -2683,8 +2684,10 @@ function roomSky(){
   const w=c<0?'':isSnow(c)?'snow':[45,48].includes(c)?'fog':c>=51?'rain':
     c===3||cover>=80?'cloud':c===1||c===2||cover>=25?'pcloud':'clear';
   ['clear','pcloud','cloud','rain','snow','fog'].forEach(x=>r.classList.toggle('wx-'+x,x===w));
-  companionWeather(w);
-  life?.observeSky(w,roomWx);
+  // Reserve the window seat without changing the real sky or its weather log.
+  roomSky.visit=visit;
+  companionWeather(visit?'':w);
+  life?.observeSky(w,roomWx,visit);
   drawClouds(r.querySelector('.winCloud'),w,per,cover);
   if(w==='rain'&&!roomRain)roomRain=createRoomRain(r.querySelector('.winRain'));
   roomRain?.(w==='rain'?c:null);
@@ -2806,6 +2809,22 @@ function deliverySlot(epoch){
   const local=epoch+54,day=Math.floor(local/144),slot=local%144;
   const seed=Math.imul(day,2654435761)>>>0;
   return slot===9*6+seed%18||slot===12*6+3+(seed>>>6)%6||slot===14*6+(seed>>>12)%18;
+}
+// One three-minute visit per JST period. Seeded so both phones see the
+// same visitor, even if opened midway through a visit. Avoid delivery rounds.
+function rareVisit(now){
+  const minute=Math.floor(now/60000)+540,day=Math.floor(minute/1440),m=minute%1440;
+  if(m<360||m>=1380)return false;
+  const [start,end]=m<660?[360,660]:m<1020?[660,1020]:[1020,1380];
+  let seed=Math.imul(day*1440+start,0x9e3779b1);
+  seed=Math.imul(seed^(seed>>>16),0x85ebca6b);
+  seed=(seed^(seed>>>13))>>>0;
+  const slots=[];
+  for(let t=start+10;t<end-10;t+=10){
+    if(!deliverySlot(day*144+t/10-54))slots.push(t);
+  }
+  const first=slots[seed%slots.length]+((seed>>>16)%8);
+  return m>=first&&m<first+3;
 }
 function setDeliveryAway(away){
   const room=$('#room');
@@ -3121,7 +3140,7 @@ function homeRender(step,id,t){
     else roomSay(step.line==='auto'?rp(!onDuty(tokyoHour())&&loungeLines[k]||ROOM_LINES[k]):step.line,2200);
   }
 }
-function homeSky(){return roomSnow?'snow':visitor===visitors.rain?'rain':visitor?'clear':'solo'}
+function homeSky(){return roomSnow||roomSky.visit?'snow':visitor===visitors.rain?'rain':visitor?'clear':'solo'}
 function homeKey(epoch){return epoch+homeSky()}
 function roomAct(){
   $("#room").classList.toggle("busy",roomBusy);

@@ -62,13 +62,22 @@ window.createRoomLife=function(env){
   }
   const monthStamp=d=>[4,1,14,7,2,5,3,8,13,11,10,15][Number(date(d).slice(5,7))-1];
   let weatherLog=local('sky',[]),lastSky='',weatherEvent=null;
-  // Snow has its own guest. Keep it separate from the fair/rainy-day wardrobe.
+  // Snowfall and short surprise visits share one guest and one set of poses.
   const snowGuest=document.createElement('button');
   snowGuest.id='snowGuest';snowGuest.type='button';snowGuest.hidden=true;
-  snowGuest.setAttribute('aria-label','雪の日のお客さんに話しかける');
+  snowGuest.setAttribute('aria-label','白いお客さんに話しかける');
   snowGuest.innerHTML='<span class="roomBubble" aria-live="polite" hidden></span><img alt="">';
   room.append(snowGuest);
-  const snowLines=['やっほー！','雪の結晶、みつけた！','ここ、あったかいね'];
+  const snowLines=['やっほー！','雪の結晶、みつけた！','ここ、落ち着くね','りんご、半分こ！',
+    'お花、どうぞ！','はい、チーズ！','あと１ページ…','ふーふー、あつい！',
+    'ぽろん、ぽろん♪','お星さま、ぎゅっ','すやすや…'];
+  function guestPoses(){
+    const h=hh();
+    if(h>=22||h<5)return [10,9,2];
+    const poses=h<11?[0,3,4,5,7,6,2]:h<17?[5,4,8,3,6,0,2]:[8,7,9,6,5,2,10];
+    if(lastSky==='snow')poses.splice(1,0,1);
+    return poses;
+  }
   let snowTalk,heldUntil=0;
   function snowPose(n){
     if(snowGuest.dataset.pose===String(n))return;
@@ -77,13 +86,15 @@ window.createRoomLife=function(env){
   }
   function snowRest(now){
     if(!snowGuest.hidden&&now>=heldUntil){
-      snowPose(hh()>=22||hh()<5?2:[0,1,2,1][Math.floor(now/24000)%4]);
+      const poses=guestPoses();
+      snowPose(poses[Math.floor(now/24000)%poses.length]);
     }
   }
   snowGuest.addEventListener('click',e=>{
     e.stopPropagation();
     if(snowGuest.hidden)return;
-    const n=(Number(snowGuest.dataset.pose)+1)%3;
+    const poses=guestPoses();
+    const n=poses[(poses.indexOf(Number(snowGuest.dataset.pose))+1)%poses.length];
     snowPose(n);
     heldUntil=Date.now()+6000;
     const bubble=snowGuest.querySelector('span');
@@ -91,24 +102,25 @@ window.createRoomLife=function(env){
     clearTimeout(snowTalk);
     snowTalk=setTimeout(()=>bubble.hidden=true,2500);
   });
-  function observeSky(sky,wx){
-    snowGuest.hidden=!wx||sky!=='snow';
-    if(snowGuest.hidden){
+  function observeSky(sky,wx,visit=false){
+    const previous=lastSky;
+    lastSky=wx?sky:'';
+    snowGuest.hidden=!visit&&lastSky!=='snow';
+    if(snowGuest.hidden||lastSky!==previous){
       clearTimeout(snowTalk);heldUntil=0;
       snowGuest.querySelector('span').hidden=true;
-    }else snowRest(Date.now());
-    if(!wx||!sky){lastSky='';weatherEvent=null;return}
-    if(sky==='snow')weatherEvent=null;
+    }
+    snowRest(Date.now());
+    if(lastSky!=='rain')weatherEvent=null;
+    if(!lastSky)return;
     const time=Date.now(),prev=weatherLog.at(-1);
     if(prev&&prev.sky!==sky&&time-prev.at<3600000){
-      if(prev.sky==='rain'&&sky!=='snow')weatherEvent={at:time,n:5,title:'雨がやんだね。虹を探そう'};
       if(sky==='rain')weatherEvent={at:time,n:10,title:'降ってきた。雨音、聞こえる？'};
     }
     if(!prev||prev.sky!==sky||time-prev.at>=900000){
       weatherLog=weatherLog.filter(s=>time-s.at<dayMs*3).slice(-110);
       weatherLog.push({at:time,sky});save('sky',weatherLog);
     }
-    lastSky=sky;
   }
   function outside(){
     const wx=env.weather(),h=hh(),d=day(),town=env.towns();
@@ -118,7 +130,7 @@ window.createRoomLife=function(env){
     if(town&&town[0].wet!==town[1].wet)return {n:5,title:(town[0].wet?'調布':'石神井')+'は雨かな？ そっちは？'};
     if(wx?.temp>=30)return {n:11,title:'ひんやりプリンで涼もう'};
     if(wx?.temp<=7)return {n:10,title:'冷えるね、温かいうちにどうぞ'};
-    if(lastSky==='rain'&&weatherLog.some(s=>s.sky==='rain'&&Date.now()-s.at>dayMs))return {n:5,title:'この前も雨だったね'};
+    if(lastSky==='rain'&&weatherLog.some(s=>s.sky==='rain'&&Date.now()-s.at>dayMs))return {n:10,title:'この前も雨だったね'};
     if(h>=18&&Math.abs(lunar(d)-14.76)<.65)return {n:6,title:'今夜はまんまるお月さまの頃'};
     if(h>=19&&/^(08-1[1234]|12-1[2345])$/.test(date(d).slice(5)))return {n:6,title:'流れ星、見つかるかな'};
     if(h<10&&lastSky==='clear')return {n:3,title:'窓辺でひなたぼっこしよう'};
@@ -745,7 +757,7 @@ window.createRoomLife=function(env){
         const a=$('#gardenLive'),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);copy(a,b);
       }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
     }
-    const caption=together?gatherings[meetIndex][0]:!snowGuest.hidden?'雪の日のお客さん':room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
+    const caption=together?gatherings[meetIndex][0]:!snowGuest.hidden?(lastSky==='snow'?'雪の日のお客さん':'小さなお客さん'):room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
     const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
     const items=await Promise.all(layers.map(l=>l.source));
     ctx.fillStyle='#fffdf5';ctx.fillRect(0,0,1200,700);ctx.save();ctx.translate(40,40);
@@ -804,7 +816,7 @@ window.createRoomLife=function(env){
   }
   function viewOutside(){
     const wx=outside(),today=date(day()),month=Number(today.slice(5,7)),n=monthStamp(day());
-    const line=['初夢、覚えてる？','あったかいもの飲む？','お花見、行きたいね','お弁当を持って出発！','風に乗れるかな','雨のち虹を待っています','夏のお花が咲いたよ','夏休みはどこ行く？','秋の小旅行、計画中','おやつの季節だね','手をあっためてね','年末の準備中だよ'][month-1];
+    const line=['初夢、覚えてる？','あったかいもの飲む？','お花見、行きたいね','お弁当を持って出発！','風に乗れるかな','雨音を聞きながらひと休み','夏のお花が咲いたよ','夏休みはどこ行く？','秋の小旅行、計画中','おやつの季節だね','手をあっためてね','年末の準備中だよ'][month-1];
     paint('outside','窓の向こう',icon(wx?.n??n,'lf-big')+'<h3>'+esc(wx?.title||line)+'</h3>'+tip('今月の切手　・　'+names[n])+button('event','記念切手を見る','lf-soft')+button('settings','お祝いの設定','lf-link'));
   }
   async function action(key){
@@ -984,7 +996,7 @@ window.createRoomLife=function(env){
     const guest=env.guest();
     mist.classList.toggle('show',hh()>=6&&hh()<23&&tm===3);
     const weather=env.weather(),md=date(day()).slice(5),night=hh()>=18;
-    const sky=lastSky==='snow'?'⛄':weatherEvent?.n===5&&now-weatherEvent.at<1800000?'🌈':
+    const sky=lastSky==='snow'?'⛄':
       night&&/^(08-1[1234]|12-1[2345])$/.test(md)?'🌠':night&&Math.abs(lunar(day())-14.76)<.65?'🌕':
       !night&&/^(03-2[0-9]|04-0[1-9])$/.test(md)?'🌸':weather?.temp>=30?'🎐':'';
     if(skyArt.textContent!==sky)skyArt.textContent=sky;
