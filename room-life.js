@@ -62,11 +62,46 @@ window.createRoomLife=function(env){
   }
   const monthStamp=d=>[4,1,14,7,2,5,3,8,13,11,10,15][Number(date(d).slice(5,7))-1];
   let weatherLog=local('sky',[]),lastSky='',weatherEvent=null;
+  // Snow has its own guest. Keep it separate from the fair/rainy-day wardrobe.
+  const snowGuest=document.createElement('button');
+  snowGuest.id='snowGuest';snowGuest.type='button';snowGuest.hidden=true;
+  snowGuest.setAttribute('aria-label','雪の日のお客さんに話しかける');
+  snowGuest.innerHTML='<span class="roomBubble" aria-live="polite" hidden></span><img alt="">';
+  room.append(snowGuest);
+  const snowLines=['やっほー！','雪の結晶、みつけた！','ここ、あったかいね'];
+  let snowTalk,heldUntil=0;
+  function snowPose(n){
+    if(snowGuest.dataset.pose===String(n))return;
+    snowGuest.dataset.pose=String(n);
+    snowGuest.querySelector('img').src='bg/home/snow'+n+'.webp';
+  }
+  function snowRest(now){
+    if(!snowGuest.hidden&&now>=heldUntil){
+      snowPose(hh()>=22||hh()<5?2:[0,1,2,1][Math.floor(now/24000)%4]);
+    }
+  }
+  snowGuest.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(snowGuest.hidden)return;
+    const n=(Number(snowGuest.dataset.pose)+1)%3;
+    snowPose(n);
+    heldUntil=Date.now()+6000;
+    const bubble=snowGuest.querySelector('span');
+    bubble.textContent=snowLines[n];bubble.hidden=false;
+    clearTimeout(snowTalk);
+    snowTalk=setTimeout(()=>bubble.hidden=true,2500);
+  });
   function observeSky(sky,wx){
-    if(!wx||!sky)return;
+    snowGuest.hidden=!wx||sky!=='snow';
+    if(snowGuest.hidden){
+      clearTimeout(snowTalk);heldUntil=0;
+      snowGuest.querySelector('span').hidden=true;
+    }else snowRest(Date.now());
+    if(!wx||!sky){lastSky='';weatherEvent=null;return}
+    if(sky==='snow')weatherEvent=null;
     const time=Date.now(),prev=weatherLog.at(-1);
     if(prev&&prev.sky!==sky&&time-prev.at<3600000){
-      if(prev.sky==='rain')weatherEvent={at:time,n:5,title:'雨がやんだね。虹を探そう'};
+      if(prev.sky==='rain'&&sky!=='snow')weatherEvent={at:time,n:5,title:'雨がやんだね。虹を探そう'};
       if(sky==='rain')weatherEvent={at:time,n:10,title:'降ってきた。雨音、聞こえる？'};
     }
     if(!prev||prev.sky!==sky||time-prev.at>=900000){
@@ -658,11 +693,15 @@ window.createRoomLife=function(env){
       }
       copy($('#awaySign'),'bg/home/away.webp');
       copy($('#roomCompanion img'),$('#roomCompanion img').src);
+      if(!snowGuest.hidden){
+        const guest=snowGuest.querySelector('img');
+        copy(guest,guest.src);
+      }
       if(live){
         const a=$('#gardenLive'),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);copy(a,b);
       }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
     }
-    const caption=together?gatherings[meetIndex][0]:room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
+    const caption=together?gatherings[meetIndex][0]:!snowGuest.hidden?'雪の日のお客さん':room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
     const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
     const items=await Promise.all(layers.map(l=>l.source));
     ctx.fillStyle='#fffdf5';ctx.fillRect(0,0,1200,700);ctx.save();ctx.translate(40,40);
@@ -849,6 +888,7 @@ window.createRoomLife=function(env){
     lastTick=now;
     if(now-refreshed>(dialog.open&&page==='home'?15000:90000)&&!document.hidden&&!pending)refresh();
 
+    snowRest(now);
     coinVisit(now);
     const g=garden(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
     activeGift=availableGift();

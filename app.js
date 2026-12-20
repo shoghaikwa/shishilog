@@ -1,6 +1,6 @@
 {
-const BUILD='20261220044126';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='13.6';
+const BUILD='20261220234625';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='13.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2696,6 +2696,13 @@ let roomSnow=false;
 let roomWx=null,weatherPending=false,weatherAt=0;
 const isSnow=c=>[71,73,75,77,85,86].includes(c);
 const wxKeyRoom='shishi-tokyo-wx',wxInterval=15*60e3;
+// Snow visitors require a recent current reading, even after an offline resume.
+function recentRoomWeather(w,at,now){
+  if(!Number.isFinite(w?.code)||!Number.isFinite(at)||now<at||now-at>=3600e3)return false;
+  if(!isSnow(w.code))return true;
+  const reading=w.reading??at;
+  return Number.isFinite(reading)&&now>=reading&&now-reading<20*60e3;
+}
 function applyRoomWeather(w,at){
   weatherAt=at;roomWx=w;roomSnow=isSnow(w?.code);
   roomSky();roomDecor();
@@ -2705,12 +2712,12 @@ async function roomWeather(){
   if(!weatherAt){
     try{
       const cached=JSON.parse(localStorage.getItem(wxKeyRoom));
-      if(cached&&Number.isFinite(cached.w?.code)&&Date.now()>=cached.t&&Date.now()-cached.t<3600e3)
+      if(cached&&recentRoomWeather(cached.w,cached.t,Date.now()))
         applyRoomWeather(cached.w,cached.t);
     }catch{}
   }
-  if(weatherAt&&Date.now()-weatherAt<wxInterval)return;
-  if(weatherAt&&Date.now()-weatherAt>=3600e3)applyRoomWeather(null,0);
+  if(weatherAt&&!recentRoomWeather(roomWx,weatherAt,Date.now()))applyRoomWeather(null,0);
+  if(weatherAt&&Date.now()-weatherAt<(roomSnow?5*60e3:wxInterval))return;
   weatherPending=true;
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   try{
@@ -2720,7 +2727,10 @@ async function roomWeather(){
     const {current:c}=await res.json();
     if(!Number.isFinite(c?.weather_code)||!Number.isFinite(c.temperature_2m))return;
     const w={code:c.weather_code,isDay:c.is_day,temp:c.temperature_2m,cover:c.cloud_cover,wind:c.wind_speed_10m};
-    applyRoomWeather(w,Date.now());
+    if(isSnow(w.code)&&c.time)w.reading=Date.parse(c.time+'+09:00');
+    const now=Date.now();
+    if(!recentRoomWeather(w,now,now))return;
+    applyRoomWeather(w,now);
     try{localStorage.setItem(wxKeyRoom,JSON.stringify({w,t:weatherAt}))}catch{}
   }catch{/* Keep a recent reading during brief network failures. */}
   finally{clearTimeout(timer);weatherPending=false}
@@ -2826,7 +2836,7 @@ function planHome(epoch,h,sky){
     add(who,distance<2?(who===pet?'idle':'wave'):who===pet?mode:'walk',x,y,d,'',distance>=2);
   }
   const peeking=peekSlot(epoch);
-  const windowSeat=pair?54:20;
+  const windowSeat=pair||sky==='snow'?54:20;
   // Each recipe is a destination, a short sequence and optionally a second destination.
   const work=[
     [76,'sort stamp',68,'post'],[55,'box ribbon',75,'stack','carry'],
@@ -3111,7 +3121,7 @@ function homeRender(step,id,t){
     else roomSay(step.line==='auto'?rp(!onDuty(tokyoHour())&&loungeLines[k]||ROOM_LINES[k]):step.line,2200);
   }
 }
-function homeSky(){return visitor===visitors.rain?'rain':visitor?'clear':'solo'}
+function homeSky(){return roomSnow?'snow':visitor===visitors.rain?'rain':visitor?'clear':'solo'}
 function homeKey(epoch){return epoch+homeSky()}
 function roomAct(){
   $("#room").classList.toggle("busy",roomBusy);

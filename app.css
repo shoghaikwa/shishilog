@@ -2280,3 +2280,17 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 }
 @keyframes coinGlow{50%{translate:0 -.55cqw;filter:brightness(1.17)}}
 @keyframes coinTake{to{translate:-6cqw -10cqw;rotate:45deg;opacity:0}}
+
+/* Leave the shelf, window ornament and the postman's route clear. */
+#snowGuest{position:absolute;z-index:3;left:14%;bottom:4%;width:23%;aspect-ratio:1;padding:0;border:none;background:none;overflow:visible}
+#snowGuest img{display:block;width:100%;filter:drop-shadow(0 .7cqw .45cqw #341b1166);transform-origin:50% 94%}
+#snowGuest::before{content:'';position:absolute;inset:87% 17% 1%;background:radial-gradient(ellipse,#37200da6,transparent 70%)}
+#room #snowGuest .roomBubble{font-size:clamp(9px,3cqw,15px);bottom:96%;white-space:nowrap}
+#room.night.sleeping #snowGuest img{filter:brightness(.76) drop-shadow(0 .7cqw .45cqw #1e122080)}
+#room.away #snowGuest{left:4%}
+#room.away #snowGuest .roomBubble{left:72%;--tail:35%}
+#room:is(.showtime,.replaying) #snowGuest{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #snowGuest img{animation:roombreath 3.6s ease-in-out infinite}
+ #snowGuest:active img{scale:.94}
+}

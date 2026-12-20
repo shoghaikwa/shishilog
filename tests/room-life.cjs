@@ -11,15 +11,24 @@ global.window=stub;
 global.document={...stub,body:stub,querySelector:()=>stub,createElement:()=>({...stub,dataset:{}})};
 const away=new Function(part('function deliverySlot','function setDeliveryAway')+';return deliverySlot')();
 const life=createRoomLife({away,weather:()=>({wind:31}),profile:()=>({}),name:()=>'demo'});
+const {isSnow,recentRoomWeather}=new Function(part('const isSnow=', 'function applyRoomWeather(')+'return {isSnow,recentRoomWeather}')();
+for(const code of [71,73,75,77,85,86])assert(isSnow(code));
+for(const code of [0,3,51,57,63,67,80,82,95,null])assert(!isSnow(code));
+for(let i=0;i<3;i++)assert(core.has('bg/home/snow'+i+'.webp'));
+assert(recentRoomWeather({code:71,reading:0},600000,1199999));
+assert(!recentRoomWeather({code:71,reading:0},600000,1200000));
+assert(!recentRoomWeather({code:71},0,1200000));
+assert(recentRoomWeather({code:0},0,1200000));
 const seen=new Set();
 for(const f of core)assert(fs.existsSync(f),f);
 let n=0,naps=0,truncated=0;
-for(let day=20803;day<20833;day++)for(let j=0;j<144;j++)for(const sky of ['clear','rain','solo']){
+for(let day=20803;day<20833;day++)for(let j=0;j<144;j++)for(const sky of ['clear','rain','solo','snow']){
  const epoch=day*144+j-54,h=Math.floor(j/6),rest=h<8||h>=19;
  const [pet,guest]=planHome(epoch,h,sky);n++;
  if(day===20803)assert.deepStrictEqual(planHome(epoch,h,sky),[pet,guest]);
  life.enrich([pet,guest],epoch,h,sky);
- for(const track of sky==='solo'?[pet]:[pet,guest]){
+ if(sky==='snow'){assert.equal(guest.length,0);assert(pet.every(s=>s.x>=44),JSON.stringify(pet.find(s=>s.x<44)))}
+ for(const track of sky==='solo'||sky==='snow'?[pet]:[pet,guest]){
    assert(track.at(-1).end>=600);let t=0;
    for(const step of track){
     assert(step.start===t&&step.end>t);t=step.end;
