@@ -12,24 +12,26 @@ let date=0;
 assert.equal(today.pairs.length,31);
 for(;date<today.pairs.length;date++){
   const [question,a,b,prompt]=today.pairs[date];
-  for(const [art,label,value] of [a,b]){
-    assert(require('fs').existsSync('bg/goods/'+art+'.webp'));
+  for(const [label,value] of [a,b]){
+    assert(label.split('|').every(line=>line.length<=9),label);
     assert(label&&value);
   }
   profile.slToday_A={day:date,pick:0}; // Old lunch answers cannot vote on a dilemma.
+  profile.slDilemma_A={day:date,pick:1};
   const plain=today.daily().html;
-  assert(plain.includes(question)&&!plain.includes(prompt));
+  assert(plain.includes(question.replace('|','<br>'))&&!plain.includes(prompt));
   assert.equal((plain.match(/<strong>/g)||[]).length,2);
   assert(!plain.includes('undefined'));
-  profile.slDilemma_B={day:date,pick:0};
+  profile.slChoiceV2_B={day:date,pick:0};
   assert.equal(today.daily().html,plain); // no early reveal
-  profile.slDilemma_A={day:date,pick:1};
+  profile.slChoiceV2_A={day:date,pick:1};
   assert(today.daily().both);
-  assert(today.daily().html.includes('自分は「'+b[2]+'」、相手は「'+a[2]+'」'));
+  assert(today.daily().html.includes('自分</b><span>'+b[1]));
+  assert(today.daily().html.includes('相手</b><span>'+a[1]));
   assert(today.daily().html.includes(prompt));
-  profile.slDilemma_B.pick=1;
-  assert(today.daily().html.includes('>ふたり<'));
-  profile.slDilemma_B.day--;
+  profile.slChoiceV2_B.pick=1;
+  assert(today.daily().html.includes('ふたり</b><span>'+b[1]));
+  profile.slChoiceV2_B.day--;
   assert(!today.daily().both&&!today.daily().html.includes(prompt));
 }
 const forecast=new Function('Date',slice(app,'function stationForecast','function weatherPanel')+'return stationForecast');
