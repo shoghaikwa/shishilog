@@ -8,7 +8,6 @@ window.createRoomLife=function(env){
   const hh=()=>new Date(Date.now()+32400000).getUTCHours();
   const local=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sl-'+key))??fallback}catch{return fallback}};
   function save(key,value){try{localStorage.setItem('sl-'+key,JSON.stringify(value));return true}catch{return false}}
-  const names=['編みうさぎ','星のクッキー','ブロック飛行機','ひまわり','折り鶴','虹の絵','月のパズル','おにぎり','炙りサーモンマヨ','うどん','ホットココア','プリン','封筒','機関車','チューリップ','贈り物'];
   const prop=n=>'bg/life/prop'+n+'.webp',rare=n=>'bg/life/rare'+n+'.webp';
   const icon=(n,cls='')=>'<img class="'+cls+'" alt="" src="'+prop(n)+'">';
   const img=path=>'<img alt="" src="'+esc(path)+'">';
@@ -38,7 +37,7 @@ window.createRoomLife=function(env){
     return null;
   }
   const monthStamp=d=>[4,1,14,7,2,5,3,8,13,11,10,15][Number(date(d).slice(5,7))-1];
-  let weatherLog=local('sky',[]),lastSky='',weatherEvent=null;
+  let lastSky='';
   // Snowfall and short surprise visits share one guest and one set of poses.
   const snowGuest=document.createElement('button');
   snowGuest.id='snowGuest';snowGuest.type='button';snowGuest.hidden=true;
@@ -88,30 +87,6 @@ window.createRoomLife=function(env){
       snowGuest.querySelector('span').hidden=true;
     }
     snowRest(Date.now());
-    if(lastSky!=='rain')weatherEvent=null;
-    if(!lastSky)return;
-    const time=Date.now(),prev=weatherLog.at(-1);
-    if(prev&&prev.sky!==sky&&time-prev.at<3600000){
-      if(sky==='rain')weatherEvent={at:time,n:10,title:'降ってきた。雨音、聞こえる？'};
-    }
-    if(!prev||prev.sky!==sky||time-prev.at>=900000){
-      weatherLog=weatherLog.filter(s=>time-s.at<dayMs*3).slice(-110);
-      weatherLog.push({at:time,sky});save('sky',weatherLog);
-    }
-  }
-  function outside(){
-    const wx=env.weather(),h=hh(),d=day(),town=env.towns();
-    if(weatherEvent&&Date.now()-weatherEvent.at<1800000)return weatherEvent;
-    if(lastSky==='snow')return {n:4,title:'雪だ！ 窓の外を見て'};
-    if(wx?.wind>=28)return {n:2,title:'帽子が飛んでいきそう！'};
-    if(town&&town[0].wet!==town[1].wet)return {n:5,title:(town[0].wet?'調布':'石神井')+'は雨かな？ そっちは？'};
-    if(wx?.temp>=30)return {n:11,title:'ひんやりプリンで涼もう'};
-    if(wx?.temp<=7)return {n:10,title:'冷えるね、温かいうちにどうぞ'};
-    if(lastSky==='rain'&&weatherLog.some(s=>s.sky==='rain'&&Date.now()-s.at>dayMs))return {n:10,title:'この前も雨だったね'};
-    if(h>=18&&Math.abs(lunar(d)-14.76)<.65)return {n:6,title:'今夜はまんまるお月さまの頃'};
-    if(h>=19&&/^(08-1[1234]|12-1[2345])$/.test(date(d).slice(5)))return {n:6,title:'流れ星、見つかるかな'};
-    if(h<10&&lastSky==='clear')return {n:3,title:'窓辺でひなたぼっこしよう'};
-    return null;
   }
   // Sparse cameos replace an idle activity, never a conversation, delivery or sleep.
   function enrich(tracks,epoch,h,sky){
@@ -553,12 +528,12 @@ window.createRoomLife=function(env){
       card('box',decor?img(P.image(decor.key)):chest,'おもちゃ箱',decor?P.traits(decor.key).name:'ガチャ・持ち物')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
       card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
-      '<div class="lf-tools">'+button('snap','撮る')+button('outside','窓の外')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
+      '<div class="lf-tools">'+button('snap','撮る')+button('celestial','今日の天体')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
   }
   // The tour only uses bundled art. No private photos.
   const guidePages=[
     ['day',['companion/flowers','wave','sunny/camera'],'しし丸の部屋へようこそ',
-      ['晴れの日と雨の日で、来る子が変わるよ。','ときどき窓から顔を出す子もいるよ。'],
+      ['晴れの日と雨の日で、来る子が変わるよ。','ときどき窓から顔を出す子もいるよ。','棚の右の置物は「今日の天体」で見てね。'],
       ['朝8時から夜7時までは郵便屋さん。','お仕事が終わったら、部屋着でのんびり。'],'','部屋の暮らし'],
     ['day',[],'コイン１枚でガチャ１回',
       ['朝６時〜夜10時に、１日８回。','いつ現れるかは毎日のお楽しみ。','「コインあげる！」のしし丸をタップ！'],
@@ -724,10 +699,31 @@ window.createRoomLife=function(env){
     const ev=occasion(day())||['今月の記念切手',monthStamp(day())];
     paint('event','お祝いの切手','<div class="lf-stamp"><small>SHISHI POST</small>'+icon(ev[1])+'<small>'+date(day()).replaceAll('-','.')+'</small></div><h3>'+esc(ev[0])+'</h3>'+tip('今日の記念切手だよ。')+button('passport','旅の記録を見る','lf-primary'));
   }
-  function viewOutside(){
-    const wx=outside(),today=date(day()),month=Number(today.slice(5,7)),n=monthStamp(day());
-    const line=['初夢、覚えてる？','あったかいもの飲む？','お花見、行きたいね','お弁当を持って出発！','風に乗れるかな','雨音を聞きながらひと休み','夏のお花が咲いたよ','夏休みはどこ行く？','秋の小旅行、計画中','おやつの季節だね','手をあっためてね','年末の準備中だよ'][month-1];
-    paint('outside','窓の向こう',icon(wx?.n??n,'lf-big')+'<h3>'+esc(wx?.title||line)+'</h3>'+tip('今月の切手　・　'+names[n])+button('event','記念切手を見る','lf-soft')+button('settings','お祝いの設定','lf-link'));
+  // One fact per body each week. Both people see the same card on the same JST day.
+  const bodies={
+    moon:['月','月の光が地球に届くまで、|かかる時間は約1.3秒。','月での重力は地球の約6分の1。|同じ力でも高く跳べるよ。','月は毎年、地球から|約3.8センチずつ遠ざかっているよ。','月がいつも同じ面を見せるのは、|自転と公転の周期が同じだから。'],
+    mars:['火星','火星の夕焼けは、太陽のまわりが|青く見えることがあるよ。','火星の1日は約24時間39分。|地球より少しだけ長いね。','火星が赤く見えるのは、|地面に鉄さびがあるからだよ。','火星にはフォボスとダイモスという|2つの小さな月があるよ。'],
+    mercury:['水星','水星の1年は地球の約88日。|季節がひとつ過ぎる間にひと回り。','水星では日の出から次の日の出まで|地球の約176日もかかるよ。','太陽に一番近い水星にも、|日が当たらない場所には氷があるよ。','水星は太陽系で一番小さな惑星。|地球の月より少し大きいよ。'],
+    jupiter:['木星','木星は太陽系で一番大きな惑星。|自転は約10時間で一番速いよ。','木星の赤い模様「大赤斑」は、|何百年も続く巨大な嵐だよ。','木星の体積は、|地球が約1,300個入るほど。','木星の衛星ガニメデは、|惑星の水星より直径が大きいよ。'],
+    venus:['金星','明けの明星と宵の明星。|どちらも同じ金星だよ。','金星では太陽が西から昇って、|東に沈むよ。','金星は自転に約243日、|太陽をひと回りするのに約225日。','金星の地表は約460℃。|太陽に近い水星よりも熱いよ。'],
+    saturn:['土星','土星の輪を近くで見ると、|無数の氷の粒やかけらの集まり。','土星が太陽をひと回りする間に、|地球は約29周もするよ。','土星の北極には、六角形をした|大きな雲の模様があるよ。','土星の衛星タイタンには、|液体のメタンなどでできた湖があるよ。'],
+    sun:['太陽','今、届いた太陽の光は、|約8分前に太陽を出発した光だよ。','太陽の直径は地球の約109倍。|端から端まで地球がずらり。','太陽系の質量のうち、|約99.8％を太陽が占めているよ。','太陽の表面は約5,500℃。|中心は約1,500万℃もあるよ。']
+  };
+  let skyDay;
+  function celestialPage(index){
+    skyDay=day();
+    const todayIndex=(skyDay+3)%7,monday=skyDay-todayIndex;
+    const selected=index??todayIndex;
+    const week=Array.from('月火水木金土日',(weekday,i)=>{
+      const id=env.shelfBody((monday+i)*dayMs);
+      return {weekday,id,name:bodies[id][0],src:'bg/decor/'+id+'.webp'};
+    });
+    const {weekday,id,name,src}=week[selected];
+    const fact=bodies[id][1+Math.floor(monday/7)%4];
+    const choices=week.map((entry,i)=>'<button data-life="body-'+i+'" aria-label="'+entry.weekday+'曜日の'+entry.name+'" aria-pressed="'+(i===selected)+'"'+(i===todayIndex?' aria-current="date"':'')+'>'+img(entry.src)+(i===todayIndex?'今日':entry.weekday)+'</button>').join('');
+    paint('celestial','今日の天体','<section class="lf-orbit"><div>'+(selected===todayIndex?'今日の棚 ・ ':'')+weekday+'曜日</div>'+img(src)+'<h3>'+name+'</h3><p>'+fact.replace('|','<br>')+'</p></section>'+
+      '<div class="lf-week" role="group" aria-label="曜日を選ぶ">'+choices+'</div>'+tip('曜日をタップすると、ほかの天体も見られるよ。'));
+    if(index!==undefined)dialog.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
   }
   async function action(key){
     if(pending)return;
@@ -743,7 +739,8 @@ window.createRoomLife=function(env){
     if(key==='guide')return guide(0);
     if(key.startsWith('step-'))return guide(Number(key.slice(5)));
     if(key==='settings')return settings();
-    if(key==='outside')return viewOutside();
+    if(key==='celestial')return celestialPage();
+    if(/^body-[0-6]$/.test(key))return celestialPage(Number(key.at(-1)));
     if(key==='box')return box();
     if(key==='journey')return journey();
     if(key==='passport')return passport();
@@ -810,6 +807,7 @@ window.createRoomLife=function(env){
     const now=Date.now();
     if(!force&&Math.abs(now-lastTick)<4000)return;
     lastTick=now;
+    if(dialog.open&&page==='celestial'&&skyDay!==day())celestialPage();
     if(now-refreshed>30000&&!document.hidden&&!pending)refresh();
 
     snowRest(now);
