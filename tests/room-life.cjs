@@ -10,7 +10,7 @@ const stub={querySelector(){return stub},classList:{toggle(){}},addEventListener
 global.window=stub;
 global.document={...stub,body:stub,querySelector:()=>stub,createElement:()=>({...stub,dataset:{}})};
 const away=new Function(part('function deliverySlot','function setDeliveryAway')+';return deliverySlot')();
-const life=createRoomLife({away,weather:()=>({wind:31}),profile:()=>({}),name:()=>'demo'});
+const life=createRoomLife({esc:String,away,weather:()=>({wind:31}),profile:()=>({}),name:()=>'demo'});
 const {isSnow,recentRoomWeather}=new Function(part('const isSnow=', 'function applyRoomWeather(')+'return {isSnow,recentRoomWeather}')();
 for(const code of [71,73,75,77,85,86])assert(isSnow(code));
 for(const code of [0,3,51,57,63,67,80,82,95,null])assert(!isSnow(code));

@@ -4,8 +4,8 @@ const room=read('room-life.js'),app=read('app.js');
 const slice=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
 const profile={};
 const today=new Function('env','day','esc','button','keyFor',
-  slice(room,'  const names=', '  const pose=')+slice(room,'  const whispers=', '  const secrets=')+
-  slice(room,'  function peers(', '  function availableGift(')+
+  slice(room,'  const img=', '  const pose=')+
+  slice(room,'  function peers(', '  let refreshed=')+
   slice(room,'  const pairs=', '  let homeKey=')+
   'return {pairs,daily}')({profile:()=>profile},()=>date,String,(key,face)=>face,k=>'sl'+k+'_A');
 let date=0;

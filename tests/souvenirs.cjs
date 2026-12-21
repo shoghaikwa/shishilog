@@ -42,13 +42,16 @@ for(let i=0;i<8;i++){
   const tagB=await Plush.owner('B');
   const priorA=(d-1)+'-0-g00'+tag,priorB=d+'-0-g01'+tagB;
   [priorA,priorB].forEach((key,i)=>data.set('room-goods-v1/0'+i+'.json',new Blob([JSON.stringify(key)])));
-  assert.deepEqual((await a.list('A')).keys,[priorA,old]);
-  assert.deepEqual((await b.list('B')).keys,[priorB]);
+  assert.deepEqual((await a.list('A')).keys,[]);
+  assert.deepEqual((await b.list('B')).keys,[]);
   assert.equal(await b.owns(old,'B'),false);
-  assert.equal(await a.owns(old,'A'),true);
+  assert.equal(await a.owns(old,'A'),false);
   assert.equal(await b.owns(priorA,'B'),false);
-  assert.equal(await b.owns(priorB,'B'),true);
+  assert.equal(await b.owns(priorB,'B'),false);
   assert.equal(await b.owns(d+'-1-g13'+tagB,'B'),false);
+  data.set('room-goods-v2-'+tag+'/00.json',new Blob([JSON.stringify(priorA.replace('-0-', '-c-'))]));
+  data.set('room-coins-v1-'+tag+'/20700-0.json',new Blob(['1']));
+  assert.equal((await a.status('A')).total,0);
   await assert.rejects(a.draw(d,'A'),/コイン/);
   function visits(day){
     const slots=[];
@@ -82,14 +85,14 @@ for(let i=0;i<8;i++){
   assert.equal(await a.owns(batch[1],'A'),false);
   assert.equal(await b.owns(batch[1],'B'),true);
   for(const name of ['A','B'])await assert.rejects(a.draw(d,name),/コイン/);
-  for(let i=0;i<29;i++){
+  for(let i=0;i<30;i++){
     const [slot,t]=visits(d+Math.floor((i+1)/8))[(i+1)%8];
     now=t;
     await Promise.all([a.claim(slot,'A',away),b.claim(slot,'B',away)]);
   }
   d+=4;now=d*86400000;
-  assert.equal((await a.status('A')).coins,29);
-  for(let i=0;i<28;i++)await Promise.all([a.draw(d,'A'),b.draw(d,'B')]);
+  assert.equal((await a.status('A')).coins,30);
+  for(let i=0;i<29;i++)await Promise.all([a.draw(d,'A'),b.draw(d,'B')]);
   const results=await Promise.allSettled([a.draw(d,'A'),b.draw(d,'A')]);
   const won=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
   assert.equal(new Set(won).size,1);
@@ -99,17 +102,15 @@ for(let i=0;i<8;i++){
   await b.draw(d,'B');
   await assert.rejects(b.draw(d,'B'),/31/);
   const fresh=Plush.vault(bucket);
-  const inventory=async name=>[...(await fresh.list(name)).keys,...(await fresh.list(name,24)).keys];
+  const inventory=async name=>(await fresh.list(name)).keys;
   const all=await inventory('A'),theirs=await inventory('B');
-  assert.equal(all.length,32);assert(all.includes(old));
+  assert.equal(all.length,31);assert(!all.includes(old));
   assert.equal(theirs.length,31);assert(theirs.every(k=>k.endsWith(tagB)));
   assert.equal(new Set(theirs.map(Plush.image)).size,31);
   assert(all.every(k=>k.endsWith(tag)));
-  all.splice(all.indexOf(old),1);
-  assert(Plush.image(old).startsWith('blob:'));
   const urls=new Set(all.map(Plush.image));
   assert.equal(urls.size,31);
   assert.equal(new Set(all.map(k=>Plush.traits(k).name)).size,31);
   for(const path of urls)assert(fs.existsSync(path),path);
-  console.log('47 trips, 8 ripe fruits, 365 daily schedules, duplicate claim, balance carryover, failed upload, legacy thumbnail, concurrent draws, 31 unique assets per person, migration and ownership OK');
+  console.log('47 trips, 8 ripe fruits, 365 daily schedules, duplicate claim, balance carryover, failed upload, legacy debit, concurrent draws, 31 unique assets per person, migration and ownership OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

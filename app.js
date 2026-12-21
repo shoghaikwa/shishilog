@@ -1,6 +1,6 @@
 {
-const BUILD='20261221013640';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='14.1';
+const BUILD='20261221110107';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='14.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -491,7 +491,7 @@ function showBriefing(reopen=false){
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',refresh);
   // Each device sees this announcement once, independently of app version bumps.
-  const noticeKey='shishi-coin-intro-v1';
+  const noticeKey='shishi-toy-intro-v1';
   function needsNotice(){
     try{return !localStorage.getItem(noticeKey)}catch{return false}
   }
@@ -518,11 +518,11 @@ function showBriefing(reopen=false){
         <img src="bg/coin-news.webp" width="1080" height="608" alt="ガチャの隣で星のコインを差し出すしし丸">
         <div class="coinCopy">
           <p class="coinKicker">しし丸の部屋からのお知らせ</p>
-          <h2>ガチャがコイン制に！</h2>
-          <p>毎日２回の無料ガチャは終了したよ。<br>これからは<strong>コイン１枚で１回</strong>引けるよ。</p>
+          <h2>おもちゃ箱ができたよ！</h2>
+          <p>コイン１枚でガチャを引いて、<br>ふたりの部屋に<strong>24時間</strong>置いてみよう。</p>
           <div class="coinHours">朝６時〜夜10時<span>１日８回・各30分</span></div>
           <p>「コインあげる！」が見えたら、<br><strong>部屋のしし丸をタップ</strong>してね。</p>
-          <small>コインはひとりずつ貯めて、明日も使えるよ。</small>
+          <small>雑貨は新しく集め直し。貯めたコインはそのままだよ。</small>
         </div>
       </article>
       <button type="button" data-enter-album>アルバムを開く</button>
@@ -1564,7 +1564,7 @@ const GUIDE=[
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
  {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">ロゴ　天気と運行情報をもう一度見る</span><span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
- {art:'<img src="bg/coin-news.webp" alt="" style="height:90px;width:auto;border-radius:12px">',t:'しし丸のコインでガチャ',d:'朝６時〜夜10時に、１日８回。<br>「コインあげる！」のしし丸をタップ。<br>部屋の下の「ガチャ」で１枚につき１回。<br>コインは翌日にも持ち越せます。'},
+ {art:'<img src="bg/coin-news.webp" alt="" style="height:90px;width:auto;border-radius:12px">',t:'しし丸のコインでガチャ',d:'朝６時〜夜10時に、１日８回。<br>「コインあげる！」のしし丸をタップ。<br>「おもちゃ箱」で１枚につき１回。<br>選んだおもちゃを24時間ふたりの部屋へ。<br>コインは翌日にも持ち越せます。'},
  {art:'<img src="bg/garden/pose0.webp" alt="" style="height:90px;width:auto">',t:'しし丸の菜園',d:'<span class="garden-intro">部屋の左の鉢をタップすると、<br>今日までの成長を見返せます。<br>何が育つかは、収穫までひみつ。<br>詳しくは部屋の下の「使い方」へ。</span>'},
  {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、カメラで今撮ったチェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>バッジとベルの数字でも分かります。<br>既読はなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
@@ -3147,7 +3147,7 @@ function roomAct(){
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
   windowPeek(Date.now());
   if(roomBusy){
-    life?.endCare();
+    life?.stopPlay();life?.endCare();
     // A tap or photo notification can span a shift boundary.
     if(visitor){
       const img=$('#roomCompanion img');
@@ -3181,7 +3181,7 @@ function roomAct(){
     homeRender(lion,0,t);
   }
   if(guest)homeRender(guest,1,t);
-  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick();life.care(now,away)}
+  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick();life.care(now,away);life.play(now,away)}
   home.walking=lion.moving||guest?.moving;
 }
 // Keep only the latest of each scene while an editor covers the room.
@@ -3226,7 +3226,7 @@ function playRoom(){
   if(!roomJobs.size||$('#room').classList.contains('away'))return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
-  if(roomBusy||dlg.open||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
+  if(roomBusy||dlg.open||$('#room').matches('.toyPlaying,.showtime')||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
     roomJobTimer=setTimeout(playRoom,600);return;
   }
   const [kind,id]=roomJobs.entries().next().value;
@@ -3297,8 +3297,8 @@ function roomStart(){
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
   life=window.createRoomLife?.({
-    sb,esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,toyBucket:sb.storage.from(BUCKET),
-    profile:()=>profile,sync:syncProfile,name:()=>myName,account:()=>me,
+    esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,toyBucket:sb.storage.from(BUCKET),
+    profile:()=>profile,sync:syncProfile,name:()=>myName,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
     guest:()=>home.current[1],weather:()=>roomWx,
     towns:()=>localTowns&&Date.now()-localTowns.at<1800000?localTowns.weather:null
