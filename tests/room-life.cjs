@@ -96,3 +96,14 @@ for(let week=0;week<8;week++){
 }
 assert.equal(crops.size,8);
 console.log('8 crops, daily care, manual and automatic harvest OK');
+
+const bodyAt=new Function(part('function shelfBody(', 'let roomDecorKey=')+'return shelfBody')();
+const bodies=['sun','moon','mars','mercury','jupiter','venus','saturn'];
+for(const [i,body] of bodies.entries()){
+  const midnight=Date.parse('2026-12-20T00:00:00+09:00')+i*86400000;
+  assert.equal(bodyAt(midnight-1),bodies[(i+6)%7]);
+  assert.equal(bodyAt(midnight),body);
+  assert.equal(bodyAt(midnight+7*86400000),body);
+  assert(core.has('bg/decor/'+body+'.webp'));
+}
+assert(core.has('bg/decor/tree.webp'));

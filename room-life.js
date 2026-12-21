@@ -643,6 +643,8 @@ window.createRoomLife=function(env){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
     }
+    for(const el of room.querySelectorAll('#roomTree,#roomShelf .celestial'))copy(el,el.src);
+    const shelfWidth=room.classList.contains('hasToy')?336:224;
     {
       const live=room.classList.contains('tending');
       for(const slot of live?[toyStand]:[stand,toyStand]){
@@ -670,7 +672,7 @@ window.createRoomLife=function(env){
     ctx.beginPath();ctx.rect(0,0,1120,482);ctx.clip();
     layers.forEach(({x,y,w,h,flip},i)=>{
       ctx.save();
-      if(i===1&&!room.classList.contains('away')){ctx.fillStyle='#95522b';ctx.fillRect(450,246,220,12)}
+      if(i===1&&!room.classList.contains('away')){ctx.fillStyle='#95522b';ctx.fillRect(448,246,shelfWidth,12)}
       if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);x=y=0}
       if(i){ctx.shadowColor='#36180755';ctx.shadowBlur=7;ctx.shadowOffsetY=5}
       ctx.drawImage(items[i],x,y,w,h);ctx.restore();

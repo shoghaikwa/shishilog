@@ -1527,7 +1527,6 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #roomShelf.carved::after{content:'';position:absolute;inset:99% 9% auto;height:15%;background:linear-gradient(90deg,#7a381b,#ae662e 12%,transparent 12% 88%,#ae662e 88%,#7a381b);border-radius:0 0 4px 4px}
 #roomShelf .keepsake{position:absolute;background:url(bg/post-keepsakes.webp) 0 0/300% 300% no-repeat;aspect-ratio:1;filter:drop-shadow(.2cqw .6cqw .45cqw #5626135e)}
 #roomShelf .seasonal{width:59%;bottom:7%;left:-2%}
-#roomShelf .plant{width:52%;bottom:6%;right:-2%}
 #roomShelf .bells{width:43%;left:28%;top:92%;z-index:1}
 #roomShelf.party:before{background:linear-gradient(#fff2b9,#f4ad32,#ba6019);box-shadow:0 0 3cqw #fff092}
 #roomShelf .bunting{position:absolute;top:-38%;left:-53%;width:206%;height:32%;background:repeating-linear-gradient(90deg,#cc4937 0 10%,#ffe6aa 10% 20%,#416658 20% 30%);clip-path:polygon(0 0,100% 0,95% 100%,90% 0,85% 100%,80% 0,75% 100%,70% 0,65% 100%,60% 0,55% 100%,50% 0,45% 100%,40% 0,35% 100%,30% 0,25% 100%,20% 0,15% 100%,10% 0,5% 100%)}
@@ -1964,7 +1963,6 @@ button.composeMail{width:100%;border:0;flex:none}
 .homeClock::after{height:33%;width:4%;rotate:var(--minute)}
 #roomShelf{top:20%;height:34%}
 #roomShelf .seasonal{width:50%;left:0}
-#roomShelf .plant{width:44%;right:0}
 #room :is(#roomCompanion,#roomPet){transform-origin:50% 96%;transition-property:left,bottom,scale;transition-timing-function:linear}
 #room [data-action].walking{will-change:left}
 #room #roomPet[data-action].walking #roomPetImg,#room #roomCompanion[data-action].walking img{animation:footfall .333s ease-in-out infinite}
@@ -2088,7 +2086,6 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifePanel .lf-top h2::after{content:none}
 
 /* v12.4 · Each half of the shelf has its own tap target. */
-#room.hasToy #roomShelf .plant{display:none}
 #room.hasToy #lifeStand{left:38%}
 #lifeToy:not([hidden]){position:absolute;z-index:1;left:50%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
 #room.hasToy #lifeStand img,#lifeToy img{width:82%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
@@ -2346,3 +2343,12 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 @keyframes tb-glow{50%{filter:brightness(1.2) drop-shadow(0 0 2cqw #fff3ae)}}
 @keyframes tb-spark{from{opacity:0}40%{opacity:1}to{opacity:0;translate:-2cqw -10cqw}}
 @media(prefers-reduced-motion:reduce){#room #toyStage *,#room .prize.rolling{animation:none;transition:none}}
+
+/* The tree stands behind the rug and in front of the window glass. */
+#roomTree{position:absolute;left:-2.7%;bottom:21%;width:20%;height:71%;z-index:0;pointer-events:none;filter:drop-shadow(.6cqw .7cqw .7cqw #361a0c70)}
+#room.evening #roomTree{filter:brightness(.91) sepia(.14) drop-shadow(.7cqw .7cqw .7cqw #35140888)}
+#room.night #roomTree{filter:brightness(.76) contrast(1.12) drop-shadow(.6cqw .7cqw .7cqw #170e0d99)}
+#roomShelf .celestial{position:absolute;width:9.4cqw;bottom:4%;right:0;filter:drop-shadow(0 .25cqw .28cqw #4b230c84)}
+/* Keep garden and toy aligned with their animation coordinates. */
+#room.hasToy #roomShelf{width:30%}
+#room.hasToy #roomShelf .bells{width:8.6cqw;left:5.6cqw}

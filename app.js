@@ -1,6 +1,6 @@
 {
-const BUILD='20261221110107';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='14.2';
+const BUILD='20261221111634';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='14.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2524,7 +2524,7 @@ function windowPeek(now){
   if(peekVisit?.epoch!==epoch||t<1.5){
     const slot=epoch/2,day=Math.floor((epoch+54)/144);
     const row=visitor===visitors.rain?0:visitor===visitors.clear?1:(slot+day)%2;
-    peekVisit={epoch,row,x:slot%2?112:184};
+    peekVisit={epoch,row,x:slot%2?174:211};
   }
   // If the guest comes inside during a weather update, end this visit.
   const {row,x}=peekVisit;
@@ -2694,6 +2694,10 @@ function roomSky(){
   const mo=new Date().getMonth();r.classList.toggle('se-spring',mo>=2&&mo<=3);r.classList.toggle('se-autumn',mo>=9&&mo<=10)}
 // Each album milestone makes another bulb on the garland shimmer.
 const roomMilestones=[10,25,40,55,70,85,100,120,150,200,250];
+// Same JST date on both devices, even if the system time zones differ.
+function shelfBody(now){
+  return ['sun','moon','mars','mercury','jupiter','venus','saturn'][new Date(now+32400000).getUTCDay()];
+}
 let roomDecorKey='';
 let roomSnow=false;
 let roomWx=null,weatherPending=false,weatherAt=0;
@@ -2744,14 +2748,15 @@ function roomDecor(){
   const n=photos.length+mail;
   const since=profile.shishiSince;
   const special=!!since&&since<today()&&since.slice(5)===today().slice(5);
-  const key=[n,mail,today(),special,roomSnow].join('|');if(key===roomDecorKey)return;roomDecorKey=key;const room=$('#room');if(room)room.classList.toggle('snowing',roomSnow);
+  const celestial=shelfBody(Date.now());
+  const key=[n,mail,today(),special,roomSnow,celestial].join('|');if(key===roomDecorKey)return;roomDecorKey=key;const room=$('#room');if(room)room.classList.toggle('snowing',roomSnow);
   const month=new Date().getMonth()+1;
   const season=month>=3&&month<=5?3:month>=6&&month<=8?4:month>=9&&month<=11?5:month===12?6:8;
   const shelf=$('#roomShelf');
   const prop=(name,tile)=>`<span class="keepsake ${name}" style="background-position:${tile%3*50}% ${Math.floor(tile/3)*50}%"></span>`;
   shelf.classList.toggle('party',special);
   shelf.classList.toggle('carved',n>=25);
-  shelf.innerHTML=prop('seasonal',season)+prop('plant',n>=40?2:n>=10?1:0)
+  shelf.innerHTML=prop('seasonal',season)+`<img class="celestial" src="bg/decor/${celestial}.webp" alt="">`
     +(special?prop('bells',8)+'<span class="bunting"></span>':'');
   const count=roomMilestones.filter(limit=>n>=limit).length;
   const bulbs=[[32,5],[38.5,7],[44.5,5],[50,2],[56,6],[62,7],[68,4],[28.5,4],[71,3],[87,14],[96,44]];
