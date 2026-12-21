@@ -200,7 +200,7 @@ window.createRoomLife=function(env){
   const button=(key,txt,cls='')=>'<button type="button" class="'+cls+'" data-life="'+key+'">'+txt+'</button>';
   const cam=img('bg/play/18.webp'),chest=img('bg/play/16.webp');
   bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('box',chest+'おもちゃ箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
-  bar.classList.toggle('lf-new',!local('guide-v5',false));
+  bar.classList.toggle('lf-new',!local('guide-v6',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
@@ -530,64 +530,73 @@ window.createRoomLife=function(env){
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-tools">'+button('snap','撮る')+button('celestial','今日の天体')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
   }
-  // The tour only uses bundled art. No private photos.
-  const guidePages=[
-    ['day',['companion/flowers','wave','sunny/camera'],'しし丸の部屋へようこそ',
-      ['晴れの日と雨の日で、来る子が変わるよ。','ときどき窓から顔を出す子もいるよ。','棚の右の置物は「今日の天体」で見てね。'],
-      ['朝8時から夜7時までは郵便屋さん。','お仕事が終わったら、部屋着でのんびり。'],'','部屋の暮らし'],
-    ['day',[],'コイン１枚でガチャ１回',
-      ['朝６時〜夜10時に、１日８回。','いつ現れるかは毎日のお楽しみ。','「コインあげる！」のしし丸をタップ！'],
-      ['１回の登場は30分。ひとり１枚ずつだよ。','「おもちゃ箱」でガチャを引こう。','貯めたコインは明日も使えるよ。'],'','雑貨ガチャ','bg/coin-news.webp'],
-    ['day',['companion/flowers','wave','sunny/laugh'],'今日の究極の二択',
-      ['「今日の部屋」を開いて、','直感でどちらかを選んでね。'],
-      ['ふたりが選んだら、しし丸が読み解くよ。','選んだ理由も話してみてね。','お題は毎日、夜の０時に変わるよ。'],'','今日の部屋'],
-    ['evening',['companion/cheer','wave'],'ふたりの部屋にひとつだけ',
-      ['「おもちゃ箱」で自分のおもちゃを選び、','「24時間置く」を押してね。'],
-      ['しし丸がときどき取り出して遊ぶよ。','お客さんと一緒に遊ぶことも。','しまっても、何度でも使えるよ。'],'','おもちゃ箱'],
-    ['day',['sunny/camera','wave'],'今の部屋をミニチェキに',
-      ['お気に入りの瞬間に「撮る」を押して、','「この端末に残す」を選んでね。'],
-      ['見返すときは、「今日の部屋」へ。','ふたりのアルバムには自動で載らないよ。'],'','撮る'],
-    ['evening',['map','companion/album'],'しし丸のおでかけ',
-      ['朝の配達から戻ったら、','旅先の写真とお土産を見せるよ。'],
-      ['「今日の部屋」の「おでかけ」から、','旅の記録も見返せるよ。'],'','おでかけ'],
-    ['day',['garden/pose0'],'今週は、ひみつの種',
-      ['月曜にしし丸が種をまいて、','毎日、朝と夕方にお水をあげるよ。'],
-      ['棚の左の鉢をタップすると、','今日までの成長を見返せるよ。','お世話の様子も再生してみてね。'],'','しし丸の菜園'],
-    ['evening',['companion/cheer','garden/pose7','sunny/laugh'],'収穫までのお楽しみ',
-      ['日曜の朝8時10分から、菜園で','「ふたりの分を収穫する」を押せるよ。'],
-      ['どちらが摘んでも、かごはふたりの棚へ。','忙しい日は、夕方6時10分に','しし丸が代わりに収穫するよ。'],'','しし丸の菜園']
-  ];
-  let guideIndex=0,touch;
-  function guide(index){
-    const total=guidePages.length;
-    if(!guidePages[index])return;
-    guideIndex=index;
-    bar.classList.remove('lf-new');save('guide-v5',true);
-    const [light,actors,title,main,note,symbol,label,cover]=guidePages[index];
-    const lines=rows=>rows.map(line=>'<span>'+line+'</span>').join('');
-    const dots=guidePages.map((g,i)=>'<button type="button" data-life="step-'+i+'" aria-label="'+(i+1)+'、'+g[2]+'" aria-current="'+(index===i)+'"></button>').join('');
-    paint('guide','しし丸の部屋の使い方',
-      '<section class="lf-page">'+(cover?img(cover):'<div class="lf-scene" style="background-image:url(bg/post-'+light+'.webp)">'+
-      actors.map(k=>img((k.startsWith('garden/')?'bg/':'room-poses/')+k+'.webp')).join('')+'</div>')+
-      '<div class="lf-copy"><div class="lf-chapter">'+symbol+label+'</div>'+
-      '<h3>'+title+'</h3><p>'+lines(main)+'</p><p>'+lines(note)+'</p></div></section>'+
-      '<div class="lf-dots" role="group" aria-label="ページを選ぶ">'+dots+'</div>'+
-      button(index===total-1?'garden':'step-'+(index+1),index===total-1?'菜園を見に行く':'次へ　›','lf-primary'),
-      index?'step-'+(index-1):'home');
+  // Use the same action keys and illustrations as the controls in the room.
+  function guide(){
+    bar.classList.remove('lf-new');save('guide-v6',true);
+    const topic=(art,title,sub,steps,note,action,label)=>
+      '<details class="rg-topic"><summary>'+art+'<span>'+title+'<small>'+sub+'</small></span></summary>'+
+      '<div class="rg-detail"><ol>'+steps.map(step=>'<li>'+step.replace(/「[^」]+」/g,word=>'<span>'+word+'</span>')+'</li>').join('')+'</ol>'+
+      (note?'<p>'+note+'</p>':'')+(action?button(action,label,'rg-go'):'')+'</div></details>';
+    const group=(title,body)=>'<section class="rg-group"><h3>'+title+'</h3>'+body+'</section>';
+    const intro='<section class="rg-welcome">'+img('bg/room-guide.webp')+
+      '<h3>しし丸の部屋へようこそ</h3>'+
+      '<p>時間や天気で、部屋の様子が変わります。<br>起きているしし丸をタップして、<br>あいさつしてみましょう。</p>'+
+      button('close','部屋に戻る','rg-go')+'</section>';
+    const start=group('部屋でできること',
+      topic(img('room-poses/wave.webp'),'しし丸に話しかける','部屋の中でタップできる場所',[
+        'しし丸や遊びに来た子をタップすると、ひとこと話してくれます。',
+        '左の窓をタップすると、しし丸が外の様子を教えてくれます。右の赤いポストからは「おてがみ」を開けます。'
+      ],'朝8時から夜7時までは郵便屋さん。配達中は留守にします。夜10時から朝5時まではおやすみです。')+
+      topic(img('bg/play/17.webp'),'コインを集める','「コインあげる！」が合図',[
+        '朝6時から夜10時の間に、しし丸がコインを差し出すことがあります。時間は毎日変わります。',
+        '「コインあげる！」と出ている間に、しし丸をタップ。ひとり1枚ずつ受け取れます。',
+        '枚数は、部屋の下にある「おもちゃ箱」で確認できます。'
+      ],'チャンスは1日8回、各30分間。コインは翌日も使えます。残りのおもちゃを全部引ける分が貯まると、コインは出なくなります。','box','おもちゃ箱を開く')+
+      topic(chest,'おもちゃを置く','ガチャはコイン1枚で1回',[
+        '部屋の下の「おもちゃ箱」で「１枚でガチャを引く」をタップ。出たおもちゃは自動で保存されます。',
+        '「自分のおもちゃ」からひとつ選び、「24時間置く」をタップ。ふたりの部屋の棚に並びます。',
+        'しし丸がときどき棚から出して遊びます。お客さんが一緒に遊ぶこともあります。'
+      ],'棚のおもちゃをタップしても「おもちゃ箱」が開きます。置けるのはふたりでひとつ。入れ替えたり「しまう」を押したりしても、持ち主のおもちゃ箱に残ります。','box','おもちゃ箱を開く')+
+      topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
+        '部屋の下の「撮る」をタップ。その瞬間の部屋がミニチェキになります。',
+        '「この端末に残す」を押すと、「今日の部屋」の「観察アルバム」で見返せます。',
+        'スマホの写真に保存したいときは「画像を共有・保存」を使います。'
+      ],'観察アルバムはこの端末専用です。ふたりの写真アルバムには追加されません。','book','観察アルバムを見る'));
+    const dailyGuide=group('「今日の部屋」を開いたら',
+      topic(img('bg/play/19.webp'),'ふたりで二択に答える','答えはふたりが選んでから',[
+        'いちばん上の「今日の究極の二択」で、AかBをタップ。選び直しはできません。',
+        '相手も選んだら、同じ場所にふたりの答えが並びます。別々の時間に答えても大丈夫です。'
+      ],'お題は毎日、日本時間の午前0時に変わります。','home','今日の部屋を開く')+
+      topic(img('bg/garden/plant2.webp'),'菜園をのぞく','月曜に種まき、日曜に収穫',[
+        '「菜園」をタップすると、今日までの成長がわかります。棚の左の鉢からも開けます。',
+        '水やりはしし丸におまかせ。何が育つかは、収穫までのお楽しみです。',
+        '日曜の朝8時10分から「ふたりの分を収穫する」を押せます。ひとりが収穫すると、ふたりの棚に収穫かごが飾られます。'
+      ],'収穫を忘れても、日曜の夕方6時10分にしし丸が摘んでくれます。','garden','菜園を見る')+
+      topic(icon(13),'旅の写真を見る','しし丸のおでかけ',[
+        '朝の配達から戻ったら「おでかけ」を開いて、今日の旅先とおみやげを見てみましょう。',
+        '「旅の記録」をタップすると、これまでに訪れた場所の写真も見られます。'
+      ],'','journey','おでかけを見る')+
+      topic(img('bg/decor/moon.webp'),'棚の天体を調べる','曜日で変わる7つの置物',[
+        '「今日の天体」を開くと、棚の右にある置物の名前と豆知識が読めます。',
+        '下の曜日をタップして、ほかの天体も見てみましょう。'
+      ],'豆知識は週替わりです。','celestial','今日の天体を見る')+
+      topic(icon(15),'誕生日と記念日をお祝いする','お祝い設定とふたりの記録',[
+        '「お祝い設定」で自分の誕生日を選び、「誕生日を登録」をタップ。月日だけが相手に共有されます。',
+        'ふたりの記念日は、アルバム上部のベルをタップして「ふたりの記録」で設定します。'
+      ],'当日は「今日の部屋」に記念切手が登場します。','settings','お祝い設定を開く'));
+    paint('guide','しし丸の部屋の使い方',intro+start+dailyGuide+
+      '<p class="rg-hint">二択やコインは名前ごとに記録されます。<br>ふたりで違う名前を使ってください。<br>名前はアルバム上部のベルから確認できます。</p>');
     const heading=$('#lifeTitle');
-    heading.tabIndex=-1;heading.setAttribute('aria-label',heading.textContent+'、'+(index+1)+'ページ目、'+title);
-    heading.focus({preventScroll:true});
-    if(index)dialog.querySelector('.lf-back').setAttribute('aria-label','前のページ');
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+    for(const detail of dialog.querySelectorAll('.rg-topic')){
+      detail.addEventListener('toggle',()=>{
+        if(!detail.open||!detail.isConnected)return;
+        const top=dialog.querySelector('.lf-top').getBoundingClientRect().bottom+10;
+        const rect=detail.getBoundingClientRect();
+        if(rect.bottom>dialog.getBoundingClientRect().bottom||rect.top<top)dialog.scrollTop+=rect.top-top;
+      });
+    }
   }
-  dialog.addEventListener('touchstart',e=>{
-    touch=page==='guide'&&e.touches.length===1&&e.target.closest('.lf-page')?e.touches[0]:null;
-  },{passive:true});
-  dialog.addEventListener('touchend',e=>{
-    if(page!=='guide'||!touch)return;
-    const end=e.changedTouches[0],dx=end.clientX-touch.clientX,dy=end.clientY-touch.clientY;
-    touch=null;
-    if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))guide(guideIndex+(dx<0?1:-1));
-  },{passive:true});
   function settings(){
     const birth=env.profile()[keyFor('Birthday')]||'';
     const select=(id,count,value,label)=>'<select aria-label="'+label+'" id="lf-'+id+'"><option value="">'+label+'</option>'+Array.from({length:count},(_,i)=>{
@@ -736,8 +745,7 @@ window.createRoomLife=function(env){
     if(key==='garden'){if(garden().weekday===6&&Date.now()-refreshed>5000)refresh();return gardenPage()}
     if(['watch-sow','watch-water','watch-pick'].includes(key))return replay(key.slice(6));
     if(key==='event')return eventPage();
-    if(key==='guide')return guide(0);
-    if(key.startsWith('step-'))return guide(Number(key.slice(5)));
+    if(key==='guide')return guide();
     if(key==='settings')return settings();
     if(key==='celestial')return celestialPage();
     if(/^body-[0-6]$/.test(key))return celestialPage(Number(key.at(-1)));
