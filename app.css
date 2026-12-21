@@ -1522,14 +1522,14 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 }
 
 /* v7.6 — ふたりで育てる郵便局 */
-#roomShelf{position:absolute;left:40%;width:20%;top:14%;height:35%;pointer-events:none;z-index:1}
+#roomShelf{position:absolute;left:32%;width:36%;top:20%;height:34%;pointer-events:none;z-index:1}
 #roomShelf::before{content:'';position:absolute;inset:auto 0 0;height:9%;border-radius:2px;background:linear-gradient(#ffdb99,#bb7137 40%,#86421f 75%);box-shadow:0 .8cqw .9cqw #51220c66}
 #roomShelf.carved::after{content:'';position:absolute;inset:99% 9% auto;height:15%;background:linear-gradient(90deg,#7a381b,#ae662e 12%,transparent 12% 88%,#ae662e 88%,#7a381b);border-radius:0 0 4px 4px}
 #roomShelf .keepsake{position:absolute;background:url(bg/post-keepsakes.webp) 0 0/300% 300% no-repeat;aspect-ratio:1;filter:drop-shadow(.2cqw .6cqw .45cqw #5626135e)}
 #roomShelf .seasonal{width:59%;bottom:7%;left:-2%}
-#roomShelf .bells{width:43%;left:28%;top:92%;z-index:1}
+#roomShelf .bells{width:8.6cqw;left:50%;translate:-50% 0;top:92%;z-index:1}
 #roomShelf.party:before{background:linear-gradient(#fff2b9,#f4ad32,#ba6019);box-shadow:0 0 3cqw #fff092}
-#roomShelf .bunting{position:absolute;top:-38%;left:-53%;width:206%;height:32%;background:repeating-linear-gradient(90deg,#cc4937 0 10%,#ffe6aa 10% 20%,#416658 20% 30%);clip-path:polygon(0 0,100% 0,95% 100%,90% 0,85% 100%,80% 0,75% 100%,70% 0,65% 100%,60% 0,55% 100%,50% 0,45% 100%,40% 0,35% 100%,30% 0,25% 100%,20% 0,15% 100%,10% 0,5% 100%)}
+#roomShelf .bunting{position:absolute;top:-38%;left:0;width:100%;height:32%;background:repeating-linear-gradient(90deg,#cc4937 0 10%,#ffe6aa 10% 20%,#416658 20% 30%);clip-path:polygon(0 0,100% 0,95% 100%,90% 0,85% 100%,80% 0,75% 100%,70% 0,65% 100%,60% 0,55% 100%,50% 0,45% 100%,40% 0,35% 100%,30% 0,25% 100%,20% 0,15% 100%,10% 0,5% 100%)}
 #room .redPost.posting:after{content:'';position:absolute;top:31%;left:36%;width:56%;height:22%;background:linear-gradient(32deg, transparent 48%,#c08e58 49% 52%,transparent 53%) left/50% 100% no-repeat,linear-gradient(-32deg,transparent 48%,#c08e58 49% 52%,transparent 53%) right/50% 100% no-repeat,#fff5d5;border-radius:2px;box-shadow:0 1px 3px #54260088;animation:postDrop 1.2s ease-in-out both}
 @keyframes postDrop{0%{translate:-155% 165%;rotate:-16deg}50%{translate:0 -30%;rotate:0deg}100%{translate:0 0;scale:1 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){#room .redPost.posting:after{animation:none}}
@@ -1961,7 +1961,6 @@ button.composeMail{width:100%;border:0;flex:none}
 #room .homeClock{width:7%;aspect-ratio:1;left:46.5%;top:8%;background-image:url(bg/home/clock.webp);z-index:1}
 .homeClock::before,.homeClock::after{content:'';position:absolute;left:48%;bottom:50%;width:5%;height:22%;border-radius:40%;background:#45220f;transform-origin:50% 100%;rotate:var(--hour)}
 .homeClock::after{height:33%;width:4%;rotate:var(--minute)}
-#roomShelf{top:20%;height:34%}
 #roomShelf .seasonal{width:50%;left:0}
 #room :is(#roomCompanion,#roomPet){transform-origin:50% 96%;transition-property:left,bottom,scale;transition-timing-function:linear}
 #room [data-action].walking{will-change:left}
@@ -2005,11 +2004,10 @@ button.composeMail{width:100%;border:0;flex:none}
 #lifeStand{position:absolute;z-index:1;left:39%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
 #lifeStand img{width:88%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
 #room.away #lifeStand{display:none}
-#lifeFog,#lifeSky,#lifeEffect{position:absolute;pointer-events:none;z-index:1}
+#lifeFog,#lifeSky{position:absolute;pointer-events:none;z-index:1}
 #lifeFog{opacity:0;width:8%;aspect-ratio:1;top:40%;left:12%;border-radius:100%;background:radial-gradient(closest-side,#f9fdff99,transparent);transition:opacity 3s}
 #lifeFog.show{opacity:1}
 #lifeSky{top:22%;left:11%;font-size:4cqw;line-height:1}
-#lifeEffect{left:61%;top:29%;font:600 5cqw/1 system-ui;color:#fff7c7;text-shadow:0 1px 4px #90500d;rotate:8deg}
 #room.lifeCold .roomWin{box-shadow:inset 0 0 3cqw #ddefff66}
 #lifeBar{display:flex;gap:5px;align-items:center;width:calc(100% - 24px);max-width:740px;margin:4px auto 9px;color:#fff5e3;letter-spacing:.03em}
 #lifeBar button,#lifePanel button{border:none;display:flex;align-items:center;justify-content:center;gap:6px;background:#ffffff0d;border-radius:15px;min-height:44px;line-height:1.42;font-weight:650}
@@ -2086,8 +2084,7 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifePanel .lf-top h2::after{content:none}
 
 /* v12.4 · Each half of the shelf has its own tap target. */
-#room.hasToy #lifeStand{left:38%}
-#lifeToy:not([hidden]){position:absolute;z-index:1;left:50%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
+#lifeToy:not([hidden]){position:absolute;z-index:1;left:44%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
 #room.hasToy #lifeStand img,#lifeToy img{width:82%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
 #room.away #lifeToy{display:none}
 
@@ -2100,7 +2097,7 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 }
 
 /* v12.7 • A pot at the left edge of the shelf, its bottom on the board. */
-#room #lifeStand,#room.hasToy #lifeStand{width:13.2%;left:38%;height:33%;top:18.6%}
+#room #lifeStand{width:13.2%;left:calc(43.4% - var(--shelf-gap));height:33%;top:18.6%}
 #room #lifeStand img,#room.hasToy #lifeStand img{width:94%}
 #gardenLive{position:absolute;z-index:3;width:43%;height:auto;bottom:3%;left:39%;visibility:hidden;filter:drop-shadow(0 .4cqw .5cqw #331a0877);cursor:pointer}
 #room.tending #gardenLive{visibility:visible}
@@ -2311,7 +2308,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #toyStage .tb-prop img{width:100%;inset:0;filter:none}
 #toyStage .tb-prop i{display:none}
 #toyStage[data-phase=floor] .tb-prop{left:50%;bottom:2%;width:13%}
-#toyStage:is([data-phase=approach],[data-phase=return]) .tb-prop{width:9.84%;left:51.08%;bottom:47.3%}
+#toyStage:is([data-phase=approach],[data-phase=return]) .tb-prop{width:9.84%;left:45.08%;bottom:47.3%}
 #toyStage[data-phase=take] .tb-prop{left:48%;bottom:5%}
 #toyStage span{bottom:70%;left:63%;transform:translateX(-50%);white-space:nowrap;letter-spacing:0;font-size:3cqw;font-weight:700;padding:1.3cqw 2.4cqw;background:#fff9e9;color:#4a3522;border-radius:3cqw}
 #toyStage span:after{content:'';position:absolute;top:98%;left:46%;border:1.3cqw solid transparent;border-top-color:#fff9e9}
@@ -2348,7 +2345,12 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #roomTree{position:absolute;left:-2.7%;bottom:21%;width:20%;height:71%;z-index:0;pointer-events:none;filter:drop-shadow(.6cqw .7cqw .7cqw #361a0c70)}
 #room.evening #roomTree{filter:brightness(.91) sepia(.14) drop-shadow(.7cqw .7cqw .7cqw #35140888)}
 #room.night #roomTree{filter:brightness(.76) contrast(1.12) drop-shadow(.6cqw .7cqw .7cqw #170e0d99)}
-#roomShelf .celestial{position:absolute;width:9.4cqw;bottom:4%;right:0;filter:drop-shadow(0 .25cqw .28cqw #4b230c84)}
-/* Keep garden and toy aligned with their animation coordinates. */
-#room.hasToy #roomShelf{width:30%}
-#room.hasToy #roomShelf .bells{width:8.6cqw;left:5.6cqw}
+/* Measure both outside slots from the room centre. */
+#room{--shelf-gap:8cqw}
+#room.hasToy{--shelf-gap:12cqw}
+#roomShelf .celestial{position:absolute;width:9.4cqw;bottom:4%;left:calc(50% + var(--shelf-gap));translate:-50% 0;filter:drop-shadow(0 .25cqw .28cqw #4b230c84)}
+.holidayDecor{position:absolute;pointer-events:none;z-index:1;filter:drop-shadow(0 .35cqw .3cqw #3d1a0a66)}
+#roomWreath{width:9%;left:57.5%;top:6%}
+#cabinetTrim{width:22%;left:71.5%;top:15%}
+#shelfTrim{width:100%;left:0;top:92%}
+#room.night .holidayDecor{filter:brightness(.83) drop-shadow(0 .35cqw .3cqw #19080477)}

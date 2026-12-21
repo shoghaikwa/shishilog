@@ -234,7 +234,6 @@ window.createRoomLife=function(env){
   toyStand.hidden=true;room.append(toyStand);
   const mist=document.createElement('span');mist.id='lifeFog';room.append(mist);
   const skyArt=document.createElement('span');skyArt.id='lifeSky';room.append(skyArt);
-  const slotArt=document.createElement('span');slotArt.id='lifeEffect';room.append(slotArt);
   let page='',generation=0,pending=false,lastTick=0;
   const tip=t=>'<p class="lf-tip">'+t+'</p>';
   const tile=(key,n,a,b='')=>button(key,icon(n)+'<span>'+esc(a)+'<small>'+esc(b)+'</small></span><b>›</b>','lf-tile');
@@ -643,8 +642,8 @@ window.createRoomLife=function(env){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
     }
-    for(const el of room.querySelectorAll('#roomTree,#roomShelf .celestial'))copy(el,el.src);
-    const shelfWidth=room.classList.contains('hasToy')?336:224;
+    for(const el of room.querySelectorAll('#roomTree,.holidayDecor,#roomShelf .celestial'))copy(el,el.src);
+    const shelf=$('#roomShelf').getBoundingClientRect();
     {
       const live=room.classList.contains('tending');
       for(const slot of live?[toyStand]:[stand,toyStand]){
@@ -672,7 +671,10 @@ window.createRoomLife=function(env){
     ctx.beginPath();ctx.rect(0,0,1120,482);ctx.clip();
     layers.forEach(({x,y,w,h,flip},i)=>{
       ctx.save();
-      if(i===1&&!room.classList.contains('away')){ctx.fillStyle='#95522b';ctx.fillRect(448,246,shelfWidth,12)}
+      if(i===1&&shelf.width){
+        ctx.fillStyle='#95522b';
+        ctx.fillRect(1120*(shelf.left-r.left)/r.width,246,1120*shelf.width/r.width,12);
+      }
       if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);x=y=0}
       if(i){ctx.shadowColor='#36180755';ctx.shadowBlur=7;ctx.shadowOffsetY=5}
       ctx.drawImage(items[i],x,y,w,h);ctx.restore();
@@ -812,7 +814,7 @@ window.createRoomLife=function(env){
 
     snowRest(now);
     coinVisit(now);
-    const g=garden(),ev=occasion(day()),minute=Math.floor(now/60000),tm=minute%20;
+    const g=garden(),minute=Math.floor(now/60000),tm=minute%20;
     const toy=active()?.key||'';
     if(toyStand.dataset.item!==toy){
       toyStand.dataset.item=toy;toyStand.hidden=!toy;
@@ -858,8 +860,6 @@ window.createRoomLife=function(env){
     const nap=guest?.k==='nap';
     room.classList.toggle('lifeNap',nap);
     room.classList.toggle('lifeCold',weather?.temp<=7);
-    const sign=ev?'✦':'';
-    if(slotArt.textContent!==sign)slotArt.textContent=sign;
   }
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){checked='';hideCoin();dismiss();stopPlay();endCare();stopPlay()}
