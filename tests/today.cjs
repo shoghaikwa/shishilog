@@ -6,8 +6,9 @@ const profile={};
 const today=new Function('env','day','esc','button','keyFor',
   slice(room,'  const img=', '  const pose=')+
   slice(room,'  function peers(', '  let refreshed=')+
-  slice(room,'  const pairs=', '  let homeKey=')+
-  'return {pairs,daily}')({profile:()=>profile},()=>date,String,(key,face)=>face,k=>'sl'+k+'_A');
+  slice(room,'  const pairs=', '  function story()')+
+  'const trip=()=>({day:day()});'+
+  'return {pairs,daily,dashboardKey}')({profile:()=>profile},()=>date,String,(key,face)=>face,k=>'sl'+k+'_A');
 let date=0;
 assert.equal(today.pairs.length,31);
 for(;date<today.pairs.length;date++){
@@ -19,6 +20,8 @@ for(;date<today.pairs.length;date++){
   profile.slToday_A={day:date,pick:0}; // Old lunch answers cannot vote on a dilemma.
   profile.slDilemma_A={day:date,pick:1};
   const plain=today.daily().html;
+  const before=today.dashboardKey({key:'sprout'});
+  assert.notEqual(before,today.dashboardKey({key:'flower'}));
   assert(plain.includes(question.replace('|','<br>'))&&!plain.includes(prompt));
   assert.equal((plain.match(/<strong>/g)||[]).length,2);
   assert(!plain.includes('undefined'));
@@ -26,6 +29,7 @@ for(;date<today.pairs.length;date++){
   assert.equal(today.daily().html,plain); // no early reveal
   profile.slChoiceV2_A={day:date,pick:1};
   assert(today.daily().both);
+  assert.notEqual(before,today.dashboardKey({key:"sprout"}));
   assert(today.daily().html.includes('自分</b><span>'+b[1]));
   assert(today.daily().html.includes('相手</b><span>'+a[1]));
   assert(today.daily().html.includes(prompt));

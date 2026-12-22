@@ -474,7 +474,7 @@ window.createRoomLife=function(env){
   let homeKey='';
   function dashboardKey(g){
     const {d,picked,mine,other}=answers();
-    return [g.key,shelfId(),trip().day,d,picked?mine.pick:'',other?.pick].join('|');
+    return [g.key,trip().day,d,picked?mine.pick:'',other?.pick].join('|');
   }
   function story(){
     const g=garden(),ev=occasion(day()),today=daily();
