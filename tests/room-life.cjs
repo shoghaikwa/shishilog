@@ -59,6 +59,10 @@ for(let day=20803;day<20833;day++)for(let j=0;j<144;j++)for(const sky of ['clear
     }
     if(track===pet){if(k==='away')continue;files.add(roomSprite(k,h)+'.webp');if(step.line==='auto')assert((rest&&loungeLines[k])||ROOM_LINES[k],k);continue}
     assert(visitors[sky].lines[k],k);
+    if(sky==='clear'){
+      assert(!['blocks','build','wings','fly','train','tracks','loop','flag','plush','dragon','puzzle','fit','moon','finish','ball','shoot'].includes(k),k);
+      if(step.cameo===13)assert.equal(life.rare(13),'room-poses/sunny/booking.webp');
+    }
     const file=visitors[sky].folder+(rest&&k!=='bed'?'lounge/':'')+k+'.webp'; files.add(file);
     if(step.start>=600)continue;
     if(k==='nap'){naps++;assert(step.end-step.start>=149.99&&!step.moving&&!step.line&&step.end<=600)}

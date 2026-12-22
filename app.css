@@ -2317,6 +2317,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #denStage{border-radius:18px;background:#211812;overflow:hidden;box-shadow:0 4px 12px #170e092e}
 #denStage:empty,#denNav:empty,#denReveal:empty,#denPay:empty{display:none}
 .denScene{position:relative;aspect-ratio:2/1;background:url(bg/den/room.webp) center/cover;isolation:isolate}
+.denScene.mine{background-image:url(bg/den/mine.webp)}
 .denScene.dim{filter:brightness(.68)}
 .denScene.z2{background-image:linear-gradient(#1c1a5599,#01153b99),url(bg/den/room.webp)}
 .denScene img{position:absolute;filter:drop-shadow(0 3px 2px #1d0b0699);transform-origin:center bottom}

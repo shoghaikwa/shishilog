@@ -103,11 +103,17 @@ for(let i=0;i<8;i++){
   const paid=D.world(at,[12,15],away);
   assert.equal(paid.sum,27+Plush.salary(20809));
   assert.equal(paid.next.remaining,30-paid.sum);
+  const early=D.world(at-1,[15,8],away);
+  assert(D.stage(early,0,0).includes('z0 mine'));
+  assert.equal(early.next.remaining,7);
+  assert(!D.stage(D.world(at-1,[15,35],away),0,0).includes('z0 mine'));
   const cast=new Set();
+  let quiet=0;
   for(let i=0;i<7*24*60;i++){
     const t=at+i*60000;
     const state=D.world(t,[10,1490],away);
     assert.equal(state.max,2);
+    if(!state.action.cast.length&&!Plush.offer(t,away))quiet++;
     for(const k of state.action.cast){
       assert(!/^(girl|boy):/.test(k));
       if(k.startsWith('m'))assert(!Plush.offer(t,away));
@@ -115,6 +121,7 @@ for(let i=0;i<8;i++){
       cast.add(k);
     }
   }
+  assert(quiet>0&&cast.has('m3'));
   for(const [i,[threshold]] of D.levels.entries()){
     const state=D.world(at-1,[threshold,0],away);
     assert.equal(state.level,i);

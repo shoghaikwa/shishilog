@@ -8,7 +8,7 @@ window.createRoomLife=function(env){
   const hh=()=>new Date(Date.now()+32400000).getUTCHours();
   const local=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('sl-'+key))??fallback}catch{return fallback}};
   function save(key,value){try{localStorage.setItem('sl-'+key,JSON.stringify(value));return true}catch{return false}}
-  const prop=n=>'bg/life/prop'+n+'.webp',rare=n=>'bg/life/rare'+n+'.webp';
+  const prop=n=>'bg/life/prop'+n+'.webp',rare=n=>n===13?'room-poses/sunny/booking.webp':'bg/life/rare'+n+'.webp';
   const icon=(n,cls='')=>'<img class="'+cls+'" alt="" src="'+prop(n)+'">';
   const img=path=>'<img alt="" src="'+esc(path)+'">';
   const pose=(who,k,h=hh())=>'room-poses/'+(who?who+'/':'')+((h<8||h>=19)&&k!=='bed'?'lounge/':'')+k+'.webp';
@@ -118,7 +118,7 @@ window.createRoomLife=function(env){
     if(play)play.line=hobby?.k==='game'&&hobby.day===d-1?'昨日の続き、いくよ！':'ここ、覚えておこっ';
     const pause=lion.find(s=>!s.moving&&!s.focused&&!s.line&&s.cameo===undefined&&s.end-s.start>=4&&s.end<600);
     if(pause&&hobby&&hobby.day===d-1&&slot%6===2){
-      pause.line=({knit:'昨日の毛糸、まだあるよ',game:'今日は勝てそう？',golf:'昨日のボール、見つけたよ',nap:'今日もここで寝る？',puzzle:'昨日のピース、ここにあるよ'})[hobby.k];
+      pause.line=({knit:'昨日の毛糸、まだあるよ',game:'今日は勝てそう？',golf:'昨日のボール、見つけたよ',nap:'今日もここで寝る？',novel:'昨日の本、続きが気になるね'})[hobby.k];
     }
   }
   let observedStep;
@@ -126,7 +126,7 @@ window.createRoomLife=function(env){
     const current=track.find(s=>s.end>t);
     if(current===observedStep)return;
     observedStep=current;
-    if(['game','knit','golf','nap','puzzle'].includes(current?.k))save('hobby-'+sky,{day:day(),k:current.k});
+    if(['game','knit','golf','nap','novel'].includes(current?.k))save('hobby-'+sky,{day:day(),k:current.k});
   }
   const garden=()=>window.ShishiGarden.state(Date.now(),env.profile().slHarvest);
   let gardenKey='',stopRoom,shownCare=local('garden-show','');
@@ -593,10 +593,10 @@ window.createRoomLife=function(env){
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
       ],'これまでのコインもそのまま。部屋が変わっても貯金は減りません。')+
       topic(img('bg/den/f11.webp'),'秘密の地下室','部屋の下の「地下室」をタップ',[
-        '棚の瓶からも入れます。「貯金の合計」は、ふたりのコインとしし丸のお給料を合わせた枚数です。',
+        '棚の瓶からも入れます。最初は炭鉱ですが、少しずつ部屋に変わります。「貯金の合計」は、ふたりのコインとしし丸のお給料を合わせた枚数です。',
         '「次のお楽しみ」には、次に増える家具や場所と、あと何枚で手に入るかが出ます。貯まると自動で部屋が変わります。',
         '床から物音や音符が出たら、しし丸が地下にいる合図。タップして、何をしているか見てみよう。',
-        '場所の名前が並んだら、タップで移動できます。地下でくつろいでいるもぐ丸は休憩中です。'
+        '場所の名前が並んだら、タップで移動できます。もぐ丸は炭鉱の奥に出かけることもあります。'
       ],'しばらくお休みしても、増えたものは次に地下室を開いたときにお知らせします。','bank','地下室をのぞく')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
         '部屋の下の「撮る」をタップ。その瞬間の部屋がミニチェキになります。',

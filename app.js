@@ -1,6 +1,6 @@
 {
-const BUILD='20261222160557';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='15.1';
+const BUILD='20261222162109';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='15.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2278,8 +2278,8 @@ const companionActions={
 };
 const sunnyActions={
   ...companionActions,
-  phone:'call',map:'dragon',bento:'udon',till:'udon',ribbon:'laugh',stamp:'golf',
-  idle:'golf',stretch:'golf',sort:'call',post:'dragon',salute:'laugh',
+  phone:'call',map:'album',bento:'udon',till:'udon',ribbon:'laugh',stamp:'golf',
+  idle:'golf',stretch:'golf',sort:'call',post:'call',salute:'laugh',
   lantern:'telescope',sweep:'guitar',tea:'icecream'
 };
 const rainActions={
@@ -2298,9 +2298,9 @@ const companionLines={
   album:['この日、覚えてる？','また行こうね'],yawn:['ふわぁ…','あと５分だけ…'],bed:['すぅ…','むにゃ…']
 };
 const sunnyLines={
-  call:['ボーズ'],dragon:['ドラゴン行く？'],udon:['丸亀行きたい'],
-  laugh:['あはははは！','お腹いたい〜！'],golf:['入れ〜！','狙うは一発！'],
-  walk:['てくてく♪'],telescope:['星、見つけた！'],guitar:['一曲どう？'],icecream:['ひと口いる？'],
+  call:['ボーズ','ドラゴン行く？'],udon:['丸亀行きたい'],
+  laugh:['あはははは！','お腹いたい〜！'],golf:['今日はパットの練習','次はコース回りたいな'],
+  walk:['ちょっと歩こうか'],telescope:['星、見つけた！'],guitar:['一曲どう？'],icecream:['ひと口いる？'],
   tea:['コーヒー飲む？','窓辺、あったかい'],camera:['いい光だね！','ふたりで撮ろう'],
   letter:['僕が届けるよ','手紙っていいね'],parcel:['何が入ってる？','開けてみて！'],
   wave:['散歩しようよ','晴れたね！'],sushi:['どっち食べる？','もう一皿いこう'],
@@ -2342,29 +2342,29 @@ Object.assign(companionLines,quietLines,{
   hair:['前髪、どうかな？','ここだけ跳ねちゃう','さらさらになった！']
 });
 Object.assign(sunnyLines,quietLines,{
-  blocks:['まずは土台から','赤いの貸して！','何ができるかな'],
-  build:['そこ、押さえといて','この三角が肝心','おっ、はまった！'],
-  wings:['飛行機にしてみた','翼、かっこいいでしょ','ふたり乗りです'],
-  fly:['離陸しまーす！','次はどこ行く？','窓際のお席です'],
-  train:['本日の一番列車です','緑の機関車、出番！','乗ってく？'],
-  tracks:['カーブはここだな','あと一本足りない…','線路をつないで…'],
-  loop:['ずっと見てられる','まもなく到着です','もう一周だけ！'],
-  flag:['出発進行！','忘れ物ない？','次はおやつ駅〜'],
-  portrait:['しし丸、似てる？','たてがみが力作！','サインも入れようか'],
-  burger:['これ、口に入る？','半分にしようか','二段にしちゃった'],
-  ball:['１本勝負しよ','見ててよ〜','入ったら丸亀ね'],
-  shoot:['届けっ！','今のは入ったでしょ','もう１本いい？'],
-  puzzle:['端っこからいこう','今日は月のパズル','一緒にやる？'],
-  fit:['この青、全部同じ…','ここじゃないのか','向きを変えてみるか'],
-  moon:['月が出ました！','星も全部そろった','部屋に飾りたいね'],
-  finish:['完成！','やればできる！','最後、気持ちいい〜'],
+  laptop:['まずはメールから','予定、確認しとくね'],
+  typing:['資料、もう少しで完成','ここだけ直しておこう'],
+  meeting:['打ち合わせ中だよ','お疲れさまです'],
+  break:['一区切りついた','コーヒー淹れようか'],
+  guidebook:['次の旅行、どこ行く？','温泉もいいな'],
+  route:['駅から歩けそう','海沿いを走ろうか'],
+  booking:['宿の空き、見てみるね','この店、予約しとく？','ドラゴン行く？'],
+  dslr:['次の旅行も撮ろうね','光がいい感じ'],
+  clubs:['次のラウンド楽しみ','クラブの手入れしよう'],
+  polish:['溝まできれいに','けっこう芝が付いてるな'],
+  score:['次はこのホールだな','パットを減らしたいな'],
+  lens:['レンズを替えてみよう','ピント、合ってるかな'],
+  grind:['今日は深煎りにしよう','豆、挽いておくね'],
+  drip:['少し蒸らしてから','いい香りしてきた'],
+  brew:['ふたり分、淹れたよ','ミルク入れる？'],
+  novel:['この作家、好きだな','あと一章だけ読もう'],
+  burger:['ここのバーガー好きだな','ポテトも頼もうか'],
   rice:['炊きたてだよ','具、何がいい？','いいにおいしてきた'],
   shape:['三角ってむずい','ふわっと握るんだ','塩はちょっとだけ'],
   onigiri:['ふたり分できたよ','どっちが鮭でしょう','海苔はパリパリ派？'],
   bite:['うまっ！','もう１個いけそう','やっぱり鮭だね'],
   popcorn:['映画、何見る？','予告で食べ終わりそう','甘いのと塩、交互！'],
-  plush:['ドラゴンも眠そう','こいつ、あったかい','ドラゴン行く？'],
-  brush:['しゃかしゃか…','奥歯までしっかり','あとで話すね！']
+  brush:['明日、何時に起きる？','そろそろ寝る準備しよう']
 });
 const visitors={
   clear:{actions:sunnyActions,travel:'walk',folder:'room-poses/sunny/',lines:sunnyLines},
@@ -2885,7 +2885,7 @@ function planHome(epoch,h,sky){
   const leisure=[
     [17,'tea'],[33,'camera album'],[16,'album'],[34,rain?'flowers happy':'golf laugh'],
     [22,rain?'music nod':'guitar'],[34,rain?'cheer wave':'call wave'],
-    [33,'letter parcel'],[18,rain?'cake tea':'icecream'],[30,rain?'thanks':'dragon']
+    [33,'letter parcel'],[18,rain?'cake tea':'icecream'],[30,rain?'thanks':atHome?'novel':'booking']
   ];
   if(lunch||h===19)leisure.push([18,'sushi'],[31,rain?'salmon':'udon']);
   if(h>=17&&!rain)leisure.push([16,'telescope']);
@@ -2895,24 +2895,25 @@ function planHome(epoch,h,sky){
   // Durations are seconds on the room clock, including time spent away.
   function projects(){
     const worktime=()=>65+Math.floor(rand()*56);
-    const sketch=rain?'rainbow':'portrait';
     const menu=atHome?[
       rain?['yarn knit bunny hug',[12,worktime(),15,24],'お耳までふわふわ！']
-          :['puzzle fit moon finish',[12,worktime(),24,9],'お月さまだ！'],
+          :['grind drip brew',[17,worktime(),25],'いい香りだね'],
       rain?['bowl mix cookies bite',[16,worktime(),20,15],'ひとつもらっていい？']
           :['rice shape onigiri bite',[16,worktime(),20,15],'おなかすいた〜'],
-      ['game win',[worktime(),12],'次は僕も混ぜて！'],
+      rain?['game win',[worktime(),12],'次は僕も混ぜて！']
+          :['novel tea',[worktime(),25],'どんな本を読んでたの？'],
       rain?['cocoa cat',[23,worktime()],'仲良しだね']
-          :['popcorn plush',[23,worktime()],'ドラゴンも映画好き？'],
+          :['popcorn album',[23,worktime()],'旅の写真、見せて！'],
       [rain?'reach hair tea':'reach brush tea',[12,48,32],morning?'おはよう！':'のんびりしよう']
     ]:[
       rain?['paper fold crane plane',[12,worktime(),19,14],'お手紙も飛ばせる？']
-          :['blocks build wings fly',[12,worktime(),19,14],'空の配達、お願い！'],
+          :['laptop typing meeting break',[12,worktime(),19,14],'お仕事おつかれさま！'],
       rain?['pot plant sprinkle bloom',[14,worktime(),19,26],'窓辺に飾ろう！']
-          :['train tracks loop flag',[14,54,worktime(),14],'郵便列車だね！'],
-      ['pencil '+sketch,[worktime(),24],rain?'虹の下で撮りたいな':'僕だ！ 飾っていい？'],
+          :['guidebook route booking dslr',[14,54,worktime(),14],'旅先から手紙ちょうだいね'],
+      rain?['pencil rainbow',[worktime(),24],'虹の下で撮りたいな']
+          :['lens dslr album',[20,worktime(),24],'今日の一枚、見せて！'],
       rain?['umbrella binoculars duck',[14,60,26],'雨宿りしていってね']
-          :['ball shoot binoculars',[24,9,45],'どこまで飛んだの？'],
+          :['clubs polish score',[24,worktime(),25],'次のゴルフはいつ？'],
       [rain?'crepe tea':'burger tea',[48,32],'僕もおやつにしよっ']
     ];
     const day=Math.floor((epoch+54)/144),slot=(epoch+54)%144;
@@ -2954,10 +2955,10 @@ function planHome(epoch,h,sky){
     add(pet,'wave',59,4,6,response);
     // Occasionally answer the postman, still holding the finished piece.
     const replies={
-      hug:'抱っこしてみる？',finish:'星も数えてみて',bite:rain?'星をひとつどうぞ':'大きい方どうぞ',
-      win:'じゃあ次、交代ね',cat:'ひざから降りないの',plush:'特等席だよ！',
-      plane:'切手も貼ってね',fly:'速達で行くよ！',bloom:'お水、当番ね',flag:'お荷物のせてね',
-      rainbow:'次はふたりも描くね',portrait:'モデル代はおやつで！',
+      hug:'抱っこしてみる？',brew:'しし丸の分もあるよ',bite:rain?'星をひとつどうぞ':'大きい方どうぞ',
+      win:'じゃあ次、交代ね',cat:'ひざから降りないの',album:'この写真、気に入ってるんだ',
+      plane:'切手も貼ってね',break:'少し休もうか',bloom:'お水、当番ね',dslr:'絵はがきにしようか',
+      rainbow:'次はふたりも描くね',score:'週末、晴れるといいな',
       duck:'この子も一緒ね',binoculars:'まだ探してる…',yawn:'今、何時…？'
     };
     const lastPose=keys.at(-1),reply=replies[lastPose];
