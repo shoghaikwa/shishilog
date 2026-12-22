@@ -1,5 +1,5 @@
 {
-const BUILD='20261222145758';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const BUILD='20261222151701';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 const VTAG='14.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -491,7 +491,7 @@ function showBriefing(reopen=false){
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',refresh);
   // Each device sees this announcement once, independently of app version bumps.
-  const noticeKey='shishi-bank-intro-v1';
+  const noticeKey='shishi-bank-intro-v2';
   function needsNotice(){
     try{return !localStorage.getItem(noticeKey)}catch{return false}
   }
@@ -504,7 +504,7 @@ function showBriefing(reopen=false){
   if(reopen)next.textContent='アルバムに戻る';
   else if(needsNotice()){
     next.textContent='次へ';
-    new Image().src='bg/bank/1.webp';
+    new Image().src='bg/play/17.webp';
   }
   next.onclick=()=>{
     clearInterval(interval);
@@ -515,14 +515,14 @@ function showBriefing(reopen=false){
     panel.setAttribute('aria-label','しし丸からのお知らせ');
     panel.innerHTML=`<div class="br-wrap coinIntro">
       <article>
-        <div class="bankIntro"><img src="bg/bank/1.webp" alt="ブタの貯金箱"><img src="room-poses/wave.webp" alt="しし丸"><img src="bg/bank/5.webp" alt="宝石の宝箱"></div>
+        <div class="bankIntro"><img src="bg/play/17.webp" alt=""><img src="room-poses/wave.webp" alt="しし丸"><img src="bg/play/17.webp" alt=""></div>
         <div class="coinCopy">
           <p class="coinKicker">しし丸の部屋からのお知らせ</p>
           <h2>ふたりの貯金箱</h2>
           <p>棚の左が自分、右が相手。<br>コインを集めると<strong>貯金箱が育つよ。</strong></p>
-          <div class="coinHours">朝６時〜夜10時<span>１日８回・各30分</span></div>
-          <p>「コインあげる！」が見えたら、<br><strong>部屋のしし丸をタップ</strong>してね。</p>
-          <small>これまでに使ったコインも数えたよ。</small>
+          <div class="coinHours">コインのチャンスは24時間ランダム！</div>
+          <p>「コインあげる！」が見えたら、<br><strong>しし丸をタップ。</strong><br>寝言でもくれることがあるよ。</p>
+          <small>どんな姿に育つかは、お楽しみ！</small>
         </div>
       </article>
       <button type="button" data-enter-album>アルバムを開く</button>
@@ -1564,7 +1564,7 @@ const GUIDE=[
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
  {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">ロゴ　天気と運行情報をもう一度見る</span><span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
- {art:'<img src="bg/bank/1.webp" alt="">',t:'ふたりの貯金箱',d:'「コインあげる！」のしし丸をタップすると、<br>自分の貯金箱に1枚入ります。<br>朝6時〜夜10時に1日8回、各30分です。<br>棚の左が自分、右が相手。<br>部屋の下の「貯金箱」で、ふたりの枚数と<br>次の姿まであと何枚かを確認できます。'},
+ {art:'<img src="bg/bank/0.webp" alt="">',t:'ふたりの貯金箱',d:'コインのチャンスは24時間ランダム。<br>「コインあげる！」が出たら、しし丸をタップ。<br>寝言で「むにゃ…コイン…」とつぶやいたら、<br>寝ているしし丸をそっとタップしてね。<br>棚の左が自分、右が相手。<br>どんな貯金箱に育つかはお楽しみ！'},
  {art:'<img src="bg/garden/pose0.webp" alt="" style="height:90px;width:auto">',t:'しし丸の菜園',d:'<span class="garden-intro">部屋の左の鉢をタップすると、<br>今日までの成長を見返せます。<br>何が育つかは、収穫までひみつ。<br>詳しくは部屋の下の「使い方」へ。</span>'},
  {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、カメラで今撮ったチェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>バッジとベルの数字でも分かります。<br>既読はなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
@@ -3153,7 +3153,7 @@ function roomAct(){
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
   windowPeek(Date.now());
   if(roomBusy){
-    life?.stopPlay();life?.endCare();
+    life?.endCare();
     // A tap or photo notification can span a shift boundary.
     if(visitor){
       const img=$('#roomCompanion img');
@@ -3187,7 +3187,7 @@ function roomAct(){
     homeRender(lion,0,t);
   }
   if(guest)homeRender(guest,1,t);
-  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick();life.care(now,away);life.play(now,away)}
+  if(life){life.remember(home.tracks[1],t,now,homeSky());life.tick();life.care(now,away)}
   home.walking=lion.moving||guest?.moving;
 }
 // Keep only the latest of each scene while an editor covers the room.
@@ -3232,7 +3232,7 @@ function playRoom(){
   if(!roomJobs.size||$('#room').classList.contains('away'))return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
-  if(roomBusy||dlg.open||$('#room').matches('.toyPlaying,.showtime')||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
+  if(roomBusy||dlg.open||$('#room').matches('.showtime')||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
     roomJobTimer=setTimeout(playRoom,600);return;
   }
   const [kind,id]=roomJobs.entries().next().value;
@@ -3303,7 +3303,7 @@ function roomStart(){
   if(roomStarted)return;roomStarted=true;r.hidden=false;
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
   life=window.createRoomLife?.({
-    esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,toyBucket:sb.storage.from(BUCKET),
+    esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,coinBucket:sb.storage.from(BUCKET),
     profile:()=>profile,sync:syncProfile,name:()=>myName,
     partner:()=>acts.find(a=>a.actor&&a.actor!=='だれか'&&a.actor!==myName)?.actor||letters.find(l=>l.sender&&l.sender!==myName)?.sender,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),

@@ -42,32 +42,28 @@ for(let i=0;i<8;i++){
   const tagB=await Plush.owner('B');
   const priorA=(d-1)+'-0-g00'+tag,priorB=d+'-0-g01'+tagB;
   [priorA,priorB].forEach((key,i)=>data.set('room-goods-v1/0'+i+'.json',new Blob([JSON.stringify(key)])));
-  assert.deepEqual((await a.list('A')).keys,[]);
-  assert.deepEqual((await b.list('B')).keys,[]);
-  assert.equal(await b.owns(old,'B'),false);
-  assert.equal(await a.owns(old,'A'),false);
-  assert.equal(await b.owns(priorA,'B'),false);
-  assert.equal(await b.owns(priorB,'B'),false);
-  assert.equal(await b.owns(d+'-1-g13'+tagB,'B'),false);
   data.set('room-goods-v2-'+tag+'/00.json',new Blob([JSON.stringify(priorA.replace('-0-', '-c-'))]));
   data.set('room-coins-v1-'+tag+'/20700-0.json',new Blob(['1']));
   assert.equal((await a.status('A')).coins,1);
+  const minutes=new Set();
   function visits(day){
     const slots=[];
-    for(let i=0;i<144;i++){
-      const t=(day*144+i-54)*600000;
+    for(let i=0;i<1440;i++){
+      const t=(day*1440+i-540)*60000;
       const slot=Plush.offer(t,away);
       if(!slot)continue;
-      assert(i>=36&&i<132&&!away(t/600000));
-      assert.equal(Plush.offer(t+599999,away),slot);
+      assert(!away(Math.floor(t/600000)));minutes.add(i);
+      assert.equal(Plush.offer(t+59999,away),slot);
       slots.push([slot,t]);
     }
-    assert.equal(slots.length,24);
+    assert.equal(slots.length,240);
     const unique=[...new Map(slots)];
     assert.equal(unique.length,8);
     return unique;
   }
   for(let i=0;i<365;i++)visits(d+i);
+  assert.equal(new Set([...minutes].map(m=>Math.floor(m/60))).size,24);
+  assert(minutes.has(0)&&minutes.has(1439));
   let now;
   Date.now=()=>now;
   const slots=visits(d);
@@ -96,17 +92,5 @@ for(let i=0;i<8;i++){
     if(n)assert.equal(Plush.bank(n-1).goal,n);
     if(i===6)assert.equal(goal,undefined);
   });
-  const fresh=Plush.vault(bucket);
-  const inventory=async name=>(await fresh.list(name)).keys;
-  const all=await inventory('A'),theirs=await inventory('B');
-  assert(await fresh.owns(all[0],'A'));assert(!await fresh.owns(all[0],'B'));
-  assert.equal(all.length,31);assert(!all.includes(old));
-  assert.equal(theirs.length,31);assert(theirs.every(k=>k.endsWith(tagB)));
-  assert.equal(new Set(theirs.map(Plush.image)).size,31);
-  assert(all.every(k=>k.endsWith(tag)));
-  const urls=new Set(all.map(Plush.image));
-  assert.equal(urls.size,31);
-  assert.equal(new Set(all.map(k=>Plush.traits(k).name)).size,31);
-  for(const path of urls)assert(fs.existsSync(path),path);
-  console.log('47 trips, 8 ripe fruits, 365 daily schedules, duplicate claim, lifetime totals, failed upload, 501 coins, seven stages, 31 unique assets per person, migration and ownership OK');
+  console.log('Trips, garden, 365 schedules across 24 hours, duplicate claims, lifetime totals and bank stages OK');
 })().catch(e=>{console.error(e);process.exitCode=1});
