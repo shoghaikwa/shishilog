@@ -1,6 +1,6 @@
 {
-const BUILD='20261221113403';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='14.6';
+const BUILD='20261222145758';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='14.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -491,7 +491,7 @@ function showBriefing(reopen=false){
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',refresh);
   // Each device sees this announcement once, independently of app version bumps.
-  const noticeKey='shishi-toy-intro-v1';
+  const noticeKey='shishi-bank-intro-v1';
   function needsNotice(){
     try{return !localStorage.getItem(noticeKey)}catch{return false}
   }
@@ -504,7 +504,7 @@ function showBriefing(reopen=false){
   if(reopen)next.textContent='アルバムに戻る';
   else if(needsNotice()){
     next.textContent='次へ';
-    new Image().src='bg/coin-news.webp';
+    new Image().src='bg/bank/1.webp';
   }
   next.onclick=()=>{
     clearInterval(interval);
@@ -515,14 +515,14 @@ function showBriefing(reopen=false){
     panel.setAttribute('aria-label','しし丸からのお知らせ');
     panel.innerHTML=`<div class="br-wrap coinIntro">
       <article>
-        <img src="bg/coin-news.webp" width="1080" height="608" alt="ガチャの隣で星のコインを差し出すしし丸">
+        <div class="bankIntro"><img src="bg/bank/1.webp" alt="ブタの貯金箱"><img src="room-poses/wave.webp" alt="しし丸"><img src="bg/bank/5.webp" alt="宝石の宝箱"></div>
         <div class="coinCopy">
           <p class="coinKicker">しし丸の部屋からのお知らせ</p>
-          <h2>おもちゃ箱ができたよ！</h2>
-          <p>コイン１枚でガチャを引いて、<br>ふたりの部屋に<strong>24時間</strong>置いてみよう。</p>
+          <h2>ふたりの貯金箱</h2>
+          <p>棚の左が自分、右が相手。<br>コインを集めると<strong>貯金箱が育つよ。</strong></p>
           <div class="coinHours">朝６時〜夜10時<span>１日８回・各30分</span></div>
           <p>「コインあげる！」が見えたら、<br><strong>部屋のしし丸をタップ</strong>してね。</p>
-          <small>雑貨は新しく集め直し。貯めたコインはそのままだよ。</small>
+          <small>これまでに使ったコインも数えたよ。</small>
         </div>
       </article>
       <button type="button" data-enter-album>アルバムを開く</button>
@@ -1564,7 +1564,7 @@ const GUIDE=[
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
  {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">ロゴ　天気と運行情報をもう一度見る</span><span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
- {art:'<img src="bg/coin-news.webp" alt="" style="height:90px;width:auto;border-radius:12px">',t:'しし丸のコインでガチャ',d:'朝６時〜夜10時に、１日８回。<br>「コインあげる！」のしし丸をタップ。<br>「おもちゃ箱」で１枚につき１回。<br>選んだおもちゃを24時間ふたりの部屋へ。<br>コインは翌日にも持ち越せます。'},
+ {art:'<img src="bg/bank/1.webp" alt="">',t:'ふたりの貯金箱',d:'「コインあげる！」のしし丸をタップすると、<br>自分の貯金箱に1枚入ります。<br>朝6時〜夜10時に1日8回、各30分です。<br>棚の左が自分、右が相手。<br>部屋の下の「貯金箱」で、ふたりの枚数と<br>次の姿まであと何枚かを確認できます。'},
  {art:'<img src="bg/garden/pose0.webp" alt="" style="height:90px;width:auto">',t:'しし丸の菜園',d:'<span class="garden-intro">部屋の左の鉢をタップすると、<br>今日までの成長を見返せます。<br>何が育つかは、収穫までひみつ。<br>詳しくは部屋の下の「使い方」へ。</span>'},
  {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、カメラで今撮ったチェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>バッジとベルの数字でも分かります。<br>既読はなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
@@ -3305,6 +3305,7 @@ function roomStart(){
   life=window.createRoomLife?.({
     esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,toyBucket:sb.storage.from(BUCKET),
     profile:()=>profile,sync:syncProfile,name:()=>myName,
+    partner:()=>acts.find(a=>a.actor&&a.actor!=='だれか'&&a.actor!==myName)?.actor||letters.find(l=>l.sender&&l.sender!==myName)?.sender,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
     guest:()=>home.current[1],weather:()=>roomWx,
     shelfBody

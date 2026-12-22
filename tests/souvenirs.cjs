@@ -51,8 +51,7 @@ for(let i=0;i<8;i++){
   assert.equal(await b.owns(d+'-1-g13'+tagB,'B'),false);
   data.set('room-goods-v2-'+tag+'/00.json',new Blob([JSON.stringify(priorA.replace('-0-', '-c-'))]));
   data.set('room-coins-v1-'+tag+'/20700-0.json',new Blob(['1']));
-  assert.equal((await a.status('A')).total,0);
-  await assert.rejects(a.draw(d,'A'),/コイン/);
+  assert.equal((await a.status('A')).coins,1);
   function visits(day){
     const slots=[];
     for(let i=0;i<144;i++){
@@ -79,31 +78,28 @@ for(let i=0;i<8;i++){
   assert.equal((await b.status('B')).coins,0);
   await b.claim(slots[0][0],'B',away);
   const broken=Plush.vault({...bucket,upload:async()=>({error:{statusCode:500}})});
-  await assert.rejects(broken.draw(d,'A'),/保存/);
-  assert.equal((await a.status('A')).coins,1);
-  const batch=await Promise.all([a.draw(d,'A'),b.draw(d,'B')]);
-  assert.equal(await a.owns(batch[1],'A'),false);
-  assert.equal(await b.owns(batch[1],'B'),true);
-  for(const name of ['A','B'])await assert.rejects(a.draw(d,name),/コイン/);
-  for(let i=0;i<30;i++){
-    const [slot,t]=visits(d+Math.floor((i+1)/8))[(i+1)%8];
-    now=t;
-    await Promise.all([a.claim(slot,'A',away),b.claim(slot,'B',away)]);
+  now=slots[1][1];
+  await assert.rejects(broken.claim(slots[1][0],'A',away));
+  assert.deepEqual(await a.pair('A','B'),[2,1]);
+  for(let i=0;i<31;i++)for(const owner of [tag,tagB]){
+    const n=String(i).padStart(2,'0');
+    data.set('room-toys-v1-'+owner+'/'+n+'.json',new Blob([JSON.stringify(d+'-c-g'+n+owner)]));
   }
-  d+=4;now=d*86400000;
-  assert.equal((await a.status('A')).coins,30);
-  for(let i=0;i<29;i++)await Promise.all([a.draw(d,'A'),b.draw(d,'B')]);
-  const results=await Promise.allSettled([a.draw(d,'A'),b.draw(d,'A')]);
-  const won=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
-  assert.equal(new Set(won).size,1);
-  for(const r of results)if(r.status==='rejected')assert.match(r.reason.message,/31/);
-  await assert.rejects(a.draw(d,'A'),/31/);
-  assert.equal((await b.status('B')).coins,1);
-  await b.draw(d,'B');
-  await assert.rejects(b.draw(d,'B'),/31/);
+  for(let i=0;i<498;i++)data.set('room-coins-v1-'+tag+'/'+(20600+Math.floor(i/8))+'-'+i%8+'.json',new Blob(['1']));
+  assert.deepEqual(await b.pair('B','A'),[1,500]);
+  assert.equal(await a.claim(slots[1][0],'A',away),true);
+  assert.deepEqual(await a.pair('A','B'),[501,1]);
+  [0,10,30,50,100,200,500].forEach((n,i)=>{
+    const {src,goal}=Plush.bank(n);
+    assert(fs.existsSync(src));
+    assert.equal(src,'bg/bank/'+i+'.webp');
+    if(n)assert.equal(Plush.bank(n-1).goal,n);
+    if(i===6)assert.equal(goal,undefined);
+  });
   const fresh=Plush.vault(bucket);
   const inventory=async name=>(await fresh.list(name)).keys;
   const all=await inventory('A'),theirs=await inventory('B');
+  assert(await fresh.owns(all[0],'A'));assert(!await fresh.owns(all[0],'B'));
   assert.equal(all.length,31);assert(!all.includes(old));
   assert.equal(theirs.length,31);assert(theirs.every(k=>k.endsWith(tagB)));
   assert.equal(new Set(theirs.map(Plush.image)).size,31);
@@ -112,5 +108,5 @@ for(let i=0;i<8;i++){
   assert.equal(urls.size,31);
   assert.equal(new Set(all.map(k=>Plush.traits(k).name)).size,31);
   for(const path of urls)assert(fs.existsSync(path),path);
-  console.log('47 trips, 8 ripe fruits, 365 daily schedules, duplicate claim, balance carryover, failed upload, legacy debit, concurrent draws, 31 unique assets per person, migration and ownership OK');
+  console.log('47 trips, 8 ripe fruits, 365 daily schedules, duplicate claim, lifetime totals, failed upload, 501 coins, seven stages, 31 unique assets per person, migration and ownership OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

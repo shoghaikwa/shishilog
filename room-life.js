@@ -199,8 +199,8 @@ window.createRoomLife=function(env){
   dialog.id='lifePanel';dialog.setAttribute('aria-labelledby','lifeTitle');
   const button=(key,txt,cls='')=>'<button type="button" class="'+cls+'" data-life="'+key+'">'+txt+'</button>';
   const cam=img('bg/play/18.webp'),chest=img('bg/play/16.webp');
-  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('box',chest+'おもちゃ箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
-  bar.classList.toggle('lf-new',!local('guide-v6',false));
+  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('bank',img('bg/bank/1.webp')+'貯金箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
+  bar.classList.toggle('lf-new',!local('guide-v7',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
@@ -244,7 +244,7 @@ window.createRoomLife=function(env){
   const vault=env.toyBucket&&P.vault(env.toyBucket);
   const trip=()=>J.state(day(),Date.now(),away);
   const debut=20807;
-  let scene,sceneTimer,drawing=false,carrying='';
+  let scene,sceneTimer,carrying='';
   const seenTrip=()=>local('trip-day',-1);
   function dismiss(){
     clearTimeout(sceneTimer);
@@ -303,7 +303,7 @@ window.createRoomLife=function(env){
       const state=await vault.status(name);
       if(checking!==id||env.name()!==name||P.offer(Date.now(),away)!==slot||document.hidden)return;
       checked=id;
-      if(state.earned.includes(slot)||state.coins>=state.remaining.length)return;
+      if(state.earned.includes(slot))return;
       coinButton.dataset.slot=slot;
       coinButton.querySelector('img').src=pose('','wave');
       speech.textContent='コインあげる！';
@@ -320,6 +320,7 @@ window.createRoomLife=function(env){
     claiming=true;speech.textContent='お届け中…';
     try{
       const won=await vault.claim(slot,name,away);
+      updateBanks(true);
       speech.textContent=won?'１枚ゲット！':'受け取り済みだよ';
       thanks=true;coinButton.classList.toggle('won',won);
       setTimeout(()=>{hideCoin();coinButton.classList.remove('won');thanks=false},2050);
@@ -334,37 +335,69 @@ window.createRoomLife=function(env){
     const mins=Math.max(1,Math.ceil((item.at+dayMs-Date.now())/60000));
     return mins<60?'あと'+mins+'分':'あと'+Math.floor(mins/60)+'時間'+(mins%60?mins%60+'分':'');
   }
+  const banks=document.createElement('button');
+  banks.id='roomBanks';banks.type='button';banks.dataset.life='bank';
+  banks.setAttribute('aria-label','ふたりの貯金箱を開く');
+  banks.addEventListener('click',click);room.append(banks);
+  let bankKey='',totals,bankTime=0,bankRequest=0,bankFailed=false;
+  function renderBanks(){
+    const view=$('#bankView');
+    if(!view)return;
+    if(!env.name()){view.innerHTML=tip('アルバム上部のベルから、自分の名前を決めてね。');return}
+    const retry=bankFailed?tip(totals?'前回確認した枚数です。':'枚数を確認できませんでした。')+button('bank','もう一度読み込む','lf-soft'):'';
+    if(!totals){view.innerHTML=retry||tip('コインを数えています…');return}
+    const gap=Math.abs(totals[0]-totals[1]);
+    view.innerHTML='<div class="bankPair">'+totals.map((n,i)=>{
+      const b=P.bank(n);
+      return '<section><b>'+(i?'相手':'自分')+'</b>'+img(b.src)+'<strong>'+n+'<small> 枚</small></strong>'+b.label+'<small>'+(b.goal?'次の姿まであと'+(b.goal-n)+'枚':'これからも貯まるよ')+'</small></section>';
+    }).join('')+'</div><p class="bankDiff">'+(gap?'ふたりの差は '+gap+' 枚':'ふたりとも同じ枚数！')+'</p>'+retry;
+  }
+  async function updateBanks(force=false){
+    if(!vault||document.hidden)return;
+    const name=env.name(),partner=env.partner?.(),key=JSON.stringify([name,partner]);
+    if(key!==bankKey){
+      bankKey=key;bankTime=0;bankRequest++;totals=null;bankFailed=false;
+      banks.replaceChildren();renderBanks();
+    }
+    if(!name||(!force&&Date.now()-bankTime<60000))return;
+    const request=++bankRequest;
+    bankTime=Date.now();
+    try{
+      const values=await vault.pair(name,partner);
+      if(request!==bankRequest||name!==env.name())return;
+      totals=values;bankFailed=false;
+      const art=values.map(n=>img(P.bank(n).src)).join('');
+      if(banks.innerHTML!==art)banks.innerHTML=art;
+    }catch{
+      if(request!==bankRequest)return;
+      bankFailed=true;bankTime=Date.now()-45000;
+    }
+    renderBanks();
+  }
+  function bankPage(){
+    paint('bank','ふたりの貯金箱','<div id="bankView" aria-live="polite"></div>'+
+      '<section class="bankSteps"><b>集めると、こんな姿に</b><div>'+P.levels.map(([n,title])=>'<span>'+img(P.bank(n).src).replace('alt=""','alt="'+title+'"')+n+'枚</span>').join('')+'</div></section>'+
+      tip('「コインあげる！」のしし丸をタップ。<br>1枚ずつ自動で貯まるよ。')+
+      button('box',chest+'<span>おもちゃ箱<small>持っているおもちゃを置く</small></span><b>›</b>','lf-tile')+
+      button('coinGuide','コインの集め方を見る','lf-soft'));
+    updateBanks(true);renderBanks();
+  }
   async function box(){
     paint('loading','おもちゃ箱',tip('おもちゃを並べています…'));
     const rev=generation,name=env.name();
     try{
       if(!name)throw Error();
       if(Date.now()-refreshed>5000)await refresh();
-      const {coins,total,keys}=await vault.status(name);
+      const {total,keys}=await vault.list(name);
       if(!dialog.open||rev!==generation||env.name()!==name)return;
       const item=active();
       seenPlacement=shelfId();
-      const header='<section class="tb-hero">'+img(T.art(16))+'<div><div class="tb-credit">'+img(T.art(17))+coins+' 枚</div>'+
-        (total===31?'<strong>全種類そろったよ！</strong>':coins?button('pull','１枚でガチャを引く','tb-draw'):'<strong>コインでガチャ</strong><small>コインを持った<br>しし丸をタップしてね</small>')+'</div></section>';
       const now=item?'<div class="tb-active">'+img(P.image(item.key))+'<div><small>ふたりの部屋 ・ '+remaining(item)+'</small>'+label(item.key)+'</div>'+button('clearToy','しまう')+'</div>':'';
       const cards=keys.map(k=>button('item-'+k,img(P.image(k))+'<span>'+label(k)+'</span>'+(k===item?.key?'<small>部屋にあるよ</small>':''))).join('');
-      paint('box','おもちゃ箱',header+now+'<div class="tb-title">自分のおもちゃ <span>'+total+' / 31</span></div>'+
+      paint('box','おもちゃ箱',now+'<div class="tb-title">自分のおもちゃ <span>'+total+'個</span></div>'+
         '<p class="tb-help">ひとつ選ぶと、ふたりの部屋に24時間。<br>遊び終わっても、何度でも使えるよ。</p>'+
-        (cards?'<div class="toy-grid">'+cards+'</div>':'<div class="tb-empty">ガチャで出たおもちゃがここに並ぶよ</div>'));
+        (cards?'<div class="toy-grid">'+cards+'</div>':'<div class="tb-empty">以前に手に入れたおもちゃはありません</div>'),'bank');
     }catch{if(rev===generation&&dialog.open)paint('loading','おもちゃ箱',tip(name?'読み込めませんでした。':'ベルから名前を決めてね。')+button('box','もう一度試す','lf-soft'))}
-  }
-  async function pull(){
-    if(drawing||!dialog.open||page!=='box')return;
-    drawing=true;
-    const name=env.name();
-    const panel=onStage('<div class="prize rolling">'+img(T.art(16))+'</div>'+words('ころころ…','何が出るかな？'));
-    try{
-      const [key]=await Promise.all([vault.draw(day(),name),new Promise(r=>setTimeout(r,1150))]);
-      if(panel!==scene||name!==env.name())return;
-      carrying=key;seenPlacement=shelfId();
-      onStage('<div class="prize">'+img(P.image(key))+'</div>'+words(label(key),'おもちゃ箱に保存したよ',button(seenPlacement?'item-'+key:'placeToy',seenPlacement?'入れ替えを確認':'24時間置く','draw-now')+button('dismiss','しまっておく')));
-    }catch(e){if(panel===scene)panel.querySelector('.stage-words').outerHTML=words('ガチャ',esc(e.message),button('box','おもちゃ箱へ'))}
-    finally{drawing=false}
   }
   async function changeToy(clear){
     const name=env.name(),key=carrying,expected=seenPlacement,rev=generation,panel=scene;
@@ -518,21 +551,21 @@ window.createRoomLife=function(env){
     return [g.key,shelfId(),trip().day,d,picked?mine.pick:'',other?.pick].join('|');
   }
   function story(){
-    const g=garden(),ev=occasion(day()),today=daily(),decor=active();
+    const g=garden(),ev=occasion(day()),today=daily();
     if(today.both&&local('choice-v2-result-day',null)!==today.d)save('choice-v2-result-day',today.d);
     gardenKey=g.key;homeKey=dashboardKey(g);
     const card=(key,art,title,caption)=>button(key,art+'<span>'+title+'<small>'+esc(caption)+'</small></span>','lf-place');
     paint('home','今日の部屋',
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+
-      card('box',decor?img(P.image(decor.key)):chest,'おもちゃ箱',decor?P.traits(decor.key).name:'ガチャ・持ち物')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
+      card('bank',img('bg/bank/1.webp'),'貯金箱','ふたりの枚数')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
       card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-tools">'+button('snap','撮る')+button('celestial','今日の天体')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
   }
   // Use the same action keys and illustrations as the controls in the room.
   function guide(){
-    bar.classList.remove('lf-new');save('guide-v6',true);
+    bar.classList.remove('lf-new');save('guide-v7',true);
     const topic=(art,title,sub,steps,note,action,label)=>
       '<details class="rg-topic"><summary>'+art+'<span>'+title+'<small>'+sub+'</small></span></summary>'+
       '<div class="rg-detail"><ol>'+steps.map(step=>'<li>'+step.replace(/「[^」]+」/g,word=>'<span>'+word+'</span>')+'</li>').join('')+'</ol>'+
@@ -547,16 +580,20 @@ window.createRoomLife=function(env){
         'しし丸や遊びに来た子をタップすると、ひとこと話してくれます。',
         '左の窓をタップすると、しし丸が外の様子を教えてくれます。右の赤いポストからは「おてがみ」を開けます。'
       ],'朝8時から夜7時までは郵便屋さん。配達中は留守にします。夜10時から朝5時まではおやすみです。')+
-      topic(img('bg/play/17.webp'),'コインを集める','「コインあげる！」が合図',[
-        '朝6時から夜10時の間に、しし丸がコインを差し出すことがあります。時間は毎日変わります。',
-        '「コインあげる！」と出ている間に、しし丸をタップ。ひとり1枚ずつ受け取れます。',
-        '枚数は、部屋の下にある「おもちゃ箱」で確認できます。'
-      ],'チャンスは1日8回、各30分間。コインは翌日も使えます。残りのおもちゃを全部引ける分が貯まると、コインは出なくなります。','box','おもちゃ箱を開く')+
-      topic(chest,'おもちゃを置く','ガチャはコイン1枚で1回',[
-        '部屋の下の「おもちゃ箱」で「１枚でガチャを引く」をタップ。出たおもちゃは自動で保存されます。',
-        '「自分のおもちゃ」からひとつ選び、「24時間置く」をタップ。ふたりの部屋の棚に並びます。',
-        'しし丸がときどき棚から出して遊びます。お客さんが一緒に遊ぶこともあります。'
-      ],'棚のおもちゃをタップしても「おもちゃ箱」が開きます。置けるのはふたりでひとつ。入れ替えたり「しまう」を押したりしても、持ち主のおもちゃ箱に残ります。','box','おもちゃ箱を開く')+
+      topic(img('bg/play/17.webp'),'コインを受け取る','「コインあげる！」が合図',[
+        '朝6時から夜10時までに、しし丸が1日8回、30分ずつコインを差し出します。時間は毎日変わります。',
+        '「コインあげる！」と出たら、しし丸をタップ。自分の貯金箱に1枚入ります。',
+        '同じ時間にふたりとも1枚ずつ受け取れます。先に取っても、相手の分は残ります。'
+      ],'アルバム上部のベルで、ふたりが別々の名前になっているか確認してね。')+
+      topic(img('bg/bank/1.webp'),'ふたりの貯金箱','棚の左が自分、右が相手',[
+        '最初は棚に小さな空き瓶がふたつ並びます。どちらのスマホでも、自分の分が左に見えます。',
+        '棚の貯金箱か、部屋の下の「貯金箱」をタップ。ふたりの枚数と差、次の姿まであと何枚かがわかります。',
+        '10枚でブタの貯金箱に変わります。30、50、100、200枚で宝箱が豪華になり、500枚で宝物庫に！'
+      ],'今までに使ったコインも含めて数えます。日付が変わっても減らず、500枚を超えても貯まります。','bank','貯金箱を見る')+
+      topic(chest,'おもちゃを置く','これまでのおもちゃで遊ぶ',[
+        '「貯金箱」の下にある「おもちゃ箱」を開きます。持っているおもちゃを選び、「24時間置く」をタップ。',
+        'ふたりの棚にひとつ置けます。しし丸が遊ぶ様子をのぞいてみてね。'
+      ],'しまったおもちゃは何度でも使えます。コインは減りません。','box','おもちゃ箱を開く')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
         '部屋の下の「撮る」をタップ。その瞬間の部屋がミニチェキになります。',
         '「この端末に残す」を押すと、「今日の部屋」の「観察アルバム」で見返せます。',
@@ -626,7 +663,7 @@ window.createRoomLife=function(env){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
     }
-    for(const el of room.querySelectorAll('#roomTree,.holidayDecor,#roomShelf .celestial'))copy(el,el.src);
+    for(const el of room.querySelectorAll('#roomBanks img,#roomTree,.holidayDecor,#roomShelf .celestial'))copy(el,el.src);
     const shelf=$('#roomShelf').getBoundingClientRect();
     {
       const live=room.classList.contains('tending');
@@ -738,7 +775,7 @@ window.createRoomLife=function(env){
     if(pending)return;
     if(key==='dismiss')return dismiss();
     if(key==='placeToy'||key==='clearToy')return changeToy(key==='clearToy');
-    if(key==='pull')return pull();
+    if(key==='bank')return bankPage();
     if(scene)dismiss();
     if(key==='close'){dialog.close();return}
     if(key==='home'){story();if(Date.now()-refreshed>10000)refresh();return}
@@ -746,6 +783,7 @@ window.createRoomLife=function(env){
     if(['watch-sow','watch-water','watch-pick'].includes(key))return replay(key.slice(6));
     if(key==='event')return eventPage();
     if(key==='guide')return guide();
+    if(key==='coinGuide'){guide();dialog.querySelector('.rg-topic:has([src="bg/play/17.webp"])').open=true;return}
     if(key==='settings')return settings();
     if(key==='celestial')return celestialPage();
     if(/^body-[0-6]$/.test(key))return celestialPage(Number(key.at(-1)));
@@ -820,6 +858,7 @@ window.createRoomLife=function(env){
 
     snowRest(now);
     coinVisit(now);
+    updateBanks();
     const g=garden(),minute=Math.floor(now/60000),tm=minute%20;
     const toy=active()?.key||'';
     if(toyStand.dataset.item!==toy){
