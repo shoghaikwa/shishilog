@@ -568,8 +568,8 @@ window.createRoomLife=function(env){
   // Use the same action keys and illustrations as the controls in the room.
   function guide(){
     bar.classList.remove('lf-new');save('guide-v8',true);
-    const topic=(art,title,sub,steps,note,action,label)=>
-      '<details class="rg-topic"><summary>'+art+'<span>'+title+'<small>'+sub+'</small></span></summary>'+
+    const topic=(art,title,sub,steps,note,action,label,id='')=>
+      '<details class="rg-topic"'+(id?' id="'+id+'"':'')+'><summary>'+art+'<span>'+title+'<small>'+sub+'</small></span></summary>'+
       '<div class="rg-detail"><ol>'+steps.map(step=>'<li>'+step.replace(/「[^」]+」/g,word=>'<span>'+word+'</span>')+'</li>').join('')+'</ol>'+
       (note?'<p>'+note+'</p>':'')+(action?button(action,label,'rg-go'):'')+'</div></details>';
     const group=(title,body)=>'<section class="rg-group"><h3>'+title+'</h3>'+body+'</section>';
@@ -586,7 +586,7 @@ window.createRoomLife=function(env){
         '床からもぐ丸が顔を出したら、金貨を差し出すまでちょっと待ってね。金貨を持ったもぐ丸をタップすると、自分の瓶に入ります。',
         '昼も夜も、1日に6回、20分ずつ遊びに来ます。いつもは1枚。たまに3枚くれることも！',
         'ふたりとも、同じ時間に1回ずつ受け取れます。先に取っても相手の分は残ります。'
-      ],'しし丸が眠っていても大丈夫。もぐ丸を見かけたときだけ、そっとタップしてね。')+
+      ],'しし丸が眠っていても大丈夫。もぐ丸を見かけたときだけ、そっとタップしてね。',null,null,'rg-coins')+
       topic(img('bg/bank/0.webp'),'ふたりの貯金箱','棚の左が自分、右が相手',[
         '棚に並ぶガラス瓶の中に、少しずつ金貨が積もります。どちらのスマホでも、自分の瓶が左に見えます。',
         'しし丸も毎日19時に、お給料から1〜5枚を地下室のために貯めます。1枚の日が多く、5枚なら大当たり！',
@@ -629,12 +629,26 @@ window.createRoomLife=function(env){
       '<p class="rg-hint">二択やコインは名前ごとに記録されます。<br>ふたりで違う名前を使ってください。<br>名前はアルバム上部のベルから確認できます。</p>');
     const heading=$('#lifeTitle');
     heading.tabIndex=-1;heading.focus({preventScroll:true});
-    for(const detail of dialog.querySelectorAll('.rg-topic')){
+    const scroller=dialog.querySelector('.lf-scroll');
+    scroller.scrollTop=0;
+    for(const [i,detail] of dialog.querySelectorAll('.rg-topic').entries()){
+      const image=detail.querySelector('summary img');
+      // A missing icon must not collapse the column or move the title.
+      function fallback(){
+        const badge=document.createElement('b');
+        badge.className='rg-fallback';
+        badge.setAttribute('aria-hidden','true');
+        badge.textContent=String(i+1).padStart(2,'0');
+        image.replaceWith(badge);
+      }
+      image.addEventListener('error',fallback,{once:true});
+      if(image.complete&&!image.naturalWidth)fallback();
       detail.addEventListener('toggle',()=>{
         if(!detail.open||!detail.isConnected)return;
-        const top=dialog.querySelector('.lf-top').getBoundingClientRect().bottom+10;
+        const bounds=scroller.getBoundingClientRect();
+        const top=bounds.top+8;
         const rect=detail.getBoundingClientRect();
-        if(rect.bottom>dialog.getBoundingClientRect().bottom||rect.top<top)dialog.scrollTop+=rect.top-top;
+        if(rect.bottom>bounds.bottom||rect.top<top)scroller.scrollTop+=rect.top-top;
       });
     }
   }
@@ -789,7 +803,7 @@ window.createRoomLife=function(env){
     if(['watch-sow','watch-water','watch-pick'].includes(key))return replay(key.slice(6));
     if(key==='event')return eventPage();
     if(key==='guide')return guide();
-    if(key==='coinGuide'){guide();dialog.querySelector('[src="bg/den/m1.webp"]').closest('details').open=true;return}
+    if(key==='coinGuide'){guide();dialog.querySelector('#rg-coins').open=true;return}
     if(key==='settings')return settings();
     if(key==='celestial')return celestialPage();
     if(/^body-[0-6]$/.test(key))return celestialPage(Number(key.at(-1)));

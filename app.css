@@ -2056,7 +2056,10 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifeBar .lf-guide-link{position:relative}
 #lifeBar.lf-new .lf-guide-link{color:#ffbc59}
 #lifeBar.lf-new .lf-guide-link::after{content:"";position:absolute;right:6px;top:1px;width:7px;height:7px;background:#ffa52a;border-radius:50%;box-shadow:0 0 0 2px #393736}
-#lifePanel.lf-reading .lf-scroll{display:block;padding-top:8px;letter-spacing:.015em;line-break:strict}
+/* Keep the guide header outside the scrolling surface on iOS. */
+#lifePanel.lf-reading[open]{display:flex;flex-direction:column;height:calc(96dvh - env(safe-area-inset-top));overflow:hidden}
+#lifePanel.lf-reading .lf-top{position:static;flex:none}
+#lifePanel.lf-reading .lf-scroll{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;padding-top:8px;letter-spacing:.015em;line-break:strict}
 #lifePanel.lf-reading h2{font-size:clamp(15px,4.2vw,18px);color:#fff8ee;outline:none}
 #lifePanel .rg-welcome{overflow:hidden;border-radius:21px;background:#fff5e3;color:#482e1e;padding-bottom:18px}
 .rg-welcome>img{display:block;width:100%;aspect-ratio:2.4}
@@ -2067,13 +2070,14 @@ html.lifeOpen,html.lifeOpen body{overflow:hidden;overscroll-behavior:none}
 #lifePanel .rg-go:active{opacity:.78}
 #lifePanel .rg-group{text-align:left;margin:23px 0 0}
 #lifePanel .rg-group h3{font-size:15px;letter-spacing:.04em;color:#ffda9f;margin:0 4px 10px}
-.rg-topic{background:#ffffff0d;border-radius:16px;overflow:hidden;margin:7px 0}
+.rg-topic{background:#ffffff0d;border-radius:16px;margin:7px 0}
 .rg-topic[open]{background:#403d38;box-shadow:inset 0 0 0 1px #ffe2b92e}
-.rg-topic summary{display:flex;align-items:center;gap:11px;cursor:pointer;padding:12px 14px 12px 11px;list-style:none}
+.rg-topic summary{--icon:clamp(36px,11vw,50px);display:grid;grid-template-columns:var(--icon) minmax(0,1fr) 14px;align-items:center;gap:11px;cursor:pointer;padding:12px 14px 12px 11px;list-style:none}
 .rg-topic summary::-webkit-details-marker{display:none}
 .rg-topic summary:focus-visible{outline:2px solid #ffcf95;outline-offset:-3px;border-radius:16px}
-.rg-topic summary img{width:clamp(36px,11vw,50px);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px #180b0544)}
-.rg-topic summary span{flex:1;min-width:0;font-size:clamp(14px,3.85vw,16px);font-weight:650;line-height:1.5;text-wrap:pretty}
+.rg-topic summary img,.rg-fallback{display:block;width:var(--icon);height:var(--icon);object-fit:contain}
+.rg-fallback{display:grid;place-items:center;border-radius:50%;background:#ffdfac20;color:#ffe0ac;font-weight:700}
+.rg-topic summary span{min-width:0;font-size:clamp(14px,3.85vw,16px);font-weight:650;line-height:1.5;text-wrap:pretty}
 #lifePanel .rg-topic small{font-size:12px;line-height:1.5;color:#ded3c7;margin:3px 0 0}
 .rg-topic summary::after{content:"";width:8px;height:8px;border:solid #edcc99;border-width:0 2px 2px 0;rotate:45deg;margin:-4px 3px 0}
 .rg-topic[open] summary::after{rotate:225deg;margin-top:4px}
