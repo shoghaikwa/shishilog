@@ -1,6 +1,7 @@
 // The placement timestamp is the shared clock. No presence channel or per-frame writes.
 window.ToyBox=(()=>{
-  const P=window.Plush;
+  // Legacy toy keys no longer belong to the live coin ledger.
+  const valid=k=>typeof k==='string'&&/^\d{5}-c-g(?:[012]\d|30)[0-9a-f]{24}$/.test(k);
   const art=n=>'bg/play/'+n+'.webp';
   // Action, first line, reply, discovery. The guest's prop matches the activity.
   const toys=[
@@ -37,13 +38,13 @@ window.ToyBox=(()=>{
     ['pour','お水を少しずつ…','大きくなあれ！','しずくが光った！']
   ];
   function current(record,now){
-    return record&&P.valid(record.key)&&Number.isSafeInteger(record.at)&&now>=record.at&&now-record.at<86400000?record:null;
+    return record&&valid(record.key)&&Number.isSafeInteger(record.at)&&now>=record.at&&now-record.at<86400000?record:null;
   }
   function plan(record,now,sky,snow,start=record?.at){
     if(!current(record,now))return null;
     const hour=new Date(now+32400000).getUTCHours();
     if(hour<5||hour>=22)return null;
-    const id=P.id(record.key),elapsed=now-start;
+    const id=Number(record.key.slice(9,11)),elapsed=now-start;
     const cycle=Math.floor(elapsed/300000);
     const seed=(Math.imul(record.at+id+cycle*7919,2654435761)>>>0);
     const t=(elapsed%300000-(cycle?seed%112000:0))/1000;

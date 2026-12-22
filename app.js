@@ -1,6 +1,6 @@
 {
-const BUILD='20261222151953';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='14.8';
+const BUILD='20261222155101';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='14.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -491,7 +491,7 @@ function showBriefing(reopen=false){
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('online',refresh);
   // Each device sees this announcement once, independently of app version bumps.
-  const noticeKey='shishi-bank-intro-v2';
+  const noticeKey='shishi-den-intro-v1';
   function needsNotice(){
     try{return !localStorage.getItem(noticeKey)}catch{return false}
   }
@@ -504,7 +504,7 @@ function showBriefing(reopen=false){
   if(reopen)next.textContent='アルバムに戻る';
   else if(needsNotice()){
     next.textContent='次へ';
-    new Image().src='bg/play/17.webp';
+    new Image().src='bg/den/m1.webp';
   }
   next.onclick=()=>{
     clearInterval(interval);
@@ -515,14 +515,14 @@ function showBriefing(reopen=false){
     panel.setAttribute('aria-label','しし丸からのお知らせ');
     panel.innerHTML=`<div class="br-wrap coinIntro">
       <article>
-        <div class="bankIntro"><img src="bg/play/17.webp" alt=""><img src="room-poses/wave.webp" alt="しし丸"><img src="bg/play/17.webp" alt=""></div>
+        <div class="bankIntro"><img src="bg/den/f0.webp" alt=""><img src="bg/den/m1.webp" alt="もぐ丸"><img src="bg/bank/0.webp" alt=""></div>
         <div class="coinCopy">
-          <p class="coinKicker">しし丸の部屋からのお知らせ</p>
-          <h2>ふたりの貯金箱</h2>
-          <p>棚の左が自分、右が相手。<br>コインを集めると<strong>貯金箱が育つよ。</strong></p>
-          <div class="coinHours">コインのチャンスは24時間ランダム！</div>
-          <p>「コインあげる！」が見えたら、<br><strong>しし丸をタップ。</strong><br>寝言でもくれることがあるよ。</p>
-          <small>どんな姿に育つかは、お楽しみ！</small>
+          <p class="coinKicker">しし丸の部屋の床下に…</p>
+          <h2>秘密の地下室ができたよ</h2>
+          <p>黄色い帽子の<strong>もぐ丸</strong>が金貨を見せたら、<br>タップして受け取ってね。</p>
+          <div class="coinHours">しし丸も毎日19時にお給料を貯金</div>
+          <p>ふたりのコインとお給料で、<br>地下室が少しずつにぎやかに。</p>
+          <small>部屋の下の「地下室」からのぞいてみてね。</small>
         </div>
       </article>
       <button type="button" data-enter-album>アルバムを開く</button>
@@ -1564,7 +1564,7 @@ const GUIDE=[
  {art:'<span class="gcard">タップ</span>',t:'見る・書き込む',d:'写真をタップすると大きく開きます。<br>書き込み・シール・保存はここから。<br>左右スワイプで、前後の写真へ移れます。'},
  {art:'<span class="gcard press">長押し</span>',t:'長押しで保存・削除',d:'長押しで、保存と削除ができます。<br>まとめて選ぶときは、右上の「選択」から。'},
  {art:`<span class="gbtn">${CAL_I}</span><span class="gbtn">${BELL_I}</span><span class="gbtn sm">↻</span><span class="gbtn sm">#タグ</span>`,t:'上のボタン',d:`<span class="gl">ロゴ　天気と運行情報をもう一度見る</span><span class="gl">${CAL_I} カレンダーで見る</span><span class="gl">${BELL_I} ふたりの更新（写真の追加・書き込み）</span><span class="gl">↻ うまく表示されないときに読み込み直す</span><span class="gl">#タグ・月 で写真を絞り込む</span>`},
- {art:'<img src="bg/bank/0.webp" alt="">',t:'ふたりの貯金箱',d:'コインのチャンスは24時間ランダム。<br>「コインあげる！」が出たら、しし丸をタップ。<br>寝言で「むにゃ…コイン…」とつぶやいたら、<br>寝ているしし丸をそっとタップしてね。<br>棚の左が自分、右が相手。<br>どんな貯金箱に育つかはお楽しみ！'},
+ {art:'<img src="bg/den/m1.webp" alt="">',t:'もぐ丸と秘密の地下室',d:'金貨を持ったもぐ丸をタップ。<br>昼も夜も、1日6回、20分ずつ現れます。<br>1枚、たまに3枚が自分の瓶に入ります。<br>棚の左が自分、右が相手です。<br>毎日19時にしし丸も1〜5枚を自動で貯金。<br>ふたりのコインとお給料で変わる様子を、<br>部屋の下の「地下室」で見てみよう。'},
  {art:'<img src="bg/garden/pose0.webp" alt="" style="height:90px;width:auto">',t:'しし丸の菜園',d:'<span class="garden-intro">部屋の左の鉢をタップすると、<br>今日までの成長を見返せます。<br>何が育つかは、収穫までひみつ。<br>詳しくは部屋の下の「使い方」へ。</span>'},
  {art:'<img src="post-shishi.png" alt="" style="height:88px;width:auto">',t:'おてがみ',d:'左下のしし丸から、カメラで今撮ったチェキを送り合えます。<br>届くと、しし丸が揺れて知らせます。<br>バッジとベルの数字でも分かります。<br>既読はなし。気が向いたときにどうぞ。'}];
 function showGuide(i){
@@ -3356,7 +3356,7 @@ function roomStart(){
   r.addEventListener('click',e=>{
     if(e.target.closest('#roomCompanion'))return companionSay();
     if(e.target.closest('.redPost'))return $('#boxBtn').click();
-    if(r.classList.contains('away'))return;
+    if(r.matches('.away,.downstairs'))return;
     if(tokyoHour()>=22||tokyoHour()<5)return;
     if(e.target.closest('.viewOutside')){
       const sky=r.classList.contains('wx-cloud')?'くもり':r.classList.contains('wx-pcloud')?'晴れ時々くもり':roomWx?WXN[wxName(roomWx.code)]:'';

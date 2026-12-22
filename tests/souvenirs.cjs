@@ -56,12 +56,12 @@ for(let i=0;i<8;i++){
       assert.equal(Plush.offer(t+59999,away),slot);
       slots.push([slot,t]);
     }
-    assert.equal(slots.length,240);
+    assert.equal(slots.length,120);
     const unique=[...new Map(slots)];
-    assert.equal(unique.length,8);
+    assert.equal(unique.length,6);
     return unique;
   }
-  for(let i=0;i<365;i++)visits(d+i);
+  for(let i=0;i<1500;i++)visits(d+i);
   assert.equal(new Set([...minutes].map(m=>Math.floor(m/60))).size,24);
   assert(minutes.has(0)&&minutes.has(1439));
   let now;
@@ -76,21 +76,45 @@ for(let i=0;i<8;i++){
   const broken=Plush.vault({...bucket,upload:async()=>({error:{statusCode:500}})});
   now=slots[1][1];
   await assert.rejects(broken.claim(slots[1][0],'A',away));
-  assert.deepEqual(await a.pair('A','B'),[2,1]);
+  assert.deepEqual(await a.pair('A','B'),[4,3]);
   for(let i=0;i<31;i++)for(const owner of [tag,tagB]){
     const n=String(i).padStart(2,'0');
     data.set('room-toys-v1-'+owner+'/'+n+'.json',new Blob([JSON.stringify(d+'-c-g'+n+owner)]));
   }
   for(let i=0;i<498;i++)data.set('room-coins-v1-'+tag+'/'+(20600+Math.floor(i/8))+'-'+i%8+'.json',new Blob(['1']));
-  assert.deepEqual(await b.pair('B','A'),[1,500]);
+  assert.deepEqual(await b.pair('B','A'),[3,502]);
   assert.equal(await a.claim(slots[1][0],'A',away),true);
-  assert.deepEqual(await a.pair('A','B'),[501,1]);
-  [0,10,30,50,100,200,500].forEach((n,i)=>{
-    const {src,goal}=Plush.bank(n);
-    assert(fs.existsSync(src));
-    assert.equal(src,'bg/bank/'+i+'.webp');
-    if(n)assert.equal(Plush.bank(n-1).goal,n);
-    if(i===6)assert.equal(goal,undefined);
-  });
-  console.log('Trips, garden, 365 schedules across 24 hours, duplicate claims, lifetime totals and bank stages OK');
+  assert.deepEqual(await a.pair('A','B'),[503,3]);
+  assert.equal(Plush.reward(slots[0][0]),3);
+  require('../den.js');
+  const D=window.SecretDen,at=Date.parse('2026-12-22T19:00:00+09:00');
+  assert.equal(Plush.payroll(at-1).total,0);
+  let total=0;const histogram=[0,0,0,0,0,0];
+  for(let i=0;i<10000;i++){
+    const amount=Plush.salary(20809+i);
+    assert(amount>=1&&amount<=5);histogram[amount]++;
+    if(i<365){
+      total+=amount;const t=at+i*86400000;
+      assert.equal(Plush.payroll(t).total,total);
+      assert.equal(Plush.payroll(t+86400000-1).total,total);
+    }
+  }
+  assert(histogram[1]>5500&&histogram[5]>50&&histogram[5]<150);
+  const cast=new Set();
+  for(let i=0;i<7*24*60;i++){
+    const t=at+i*60000;
+    const state=D.world(t,[10,1490],away);
+    assert.equal(state.max,2);
+    for(const k of state.action.cast){
+      if(k.startsWith('m'))assert(!Plush.offer(t,away));
+      if(!cast.has(k))assert(fs.existsSync(D.actor(k)),D.actor(k));
+      cast.add(k);
+    }
+  }
+  for(const [i,[threshold]] of D.levels.entries()){
+    const state=D.world(at-1,[threshold,0],away);
+    assert.equal(state.level,i);
+    if(i)assert.equal(D.world(at-1,[0,threshold-1],away).level,i-1);
+  }
+  console.log('Trips, crops, 365 days of mole visits, three-coin claims, salary rollover, underground rooms OK',histogram,[...cast]);
 })().catch(e=>{console.error(e);process.exitCode=1});
