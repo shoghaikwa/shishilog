@@ -100,12 +100,16 @@ for(let i=0;i<8;i++){
     }
   }
   assert(histogram[1]>5500&&histogram[5]>50&&histogram[5]<150);
+  const paid=D.world(at,[12,15],away);
+  assert.equal(paid.sum,27+Plush.salary(20809));
+  assert.equal(paid.next.remaining,30-paid.sum);
   const cast=new Set();
   for(let i=0;i<7*24*60;i++){
     const t=at+i*60000;
     const state=D.world(t,[10,1490],away);
     assert.equal(state.max,2);
     for(const k of state.action.cast){
+      assert(!/^(girl|boy):/.test(k));
       if(k.startsWith('m'))assert(!Plush.offer(t,away));
       if(!cast.has(k))assert(fs.existsSync(D.actor(k)),D.actor(k));
       cast.add(k);
@@ -114,6 +118,13 @@ for(let i=0;i<8;i++){
   for(const [i,[threshold]] of D.levels.entries()){
     const state=D.world(at-1,[threshold,0],away);
     assert.equal(state.level,i);
+    assert.equal(state.sum,threshold);
+    const next=D.levels[i+1];
+    if(next){
+      assert.equal(state.next.title,next[1]);
+      assert.equal(state.next.remaining,next[0]-threshold);
+      assert(fs.existsSync(state.next.src));
+    }else assert.equal(state.next,null);
     if(i)assert.equal(D.world(at-1,[0,threshold-1],away).level,i-1);
   }
   console.log('Trips, crops, 365 days of mole visits, three-coin claims, salary rollover, underground rooms OK',histogram,[...cast]);

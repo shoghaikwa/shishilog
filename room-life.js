@@ -384,13 +384,12 @@ window.createRoomLife=function(env){
     room.classList.toggle('downstairs',below);
     floorHint.hidden=!below;
     if(below)floorHint.textContent=state.action.cast.includes('l2')?'♪ 〜 ♫':'コトコト…';
-    room.classList.toggle('denGuest',state.action.cast.some(k=>k.startsWith('girl:')||k.startsWith('boy:')));
     room.classList.toggle('denSnow',state.action.cast.includes('snow'));
     if(page!=='bank'||!dialog.open)return;
-    if(!totals){$('#denStage').replaceChildren();$('#denNav').replaceChildren();$('#denPay').replaceChildren();$('#denReveal').replaceChildren();return}
-    const {level,pay,max,action}=state;
+    if(!totals){$('#denProgress').replaceChildren();$('#denStage').replaceChildren();$('#denNav').replaceChildren();$('#denPay').replaceChildren();$('#denReveal').replaceChildren();return}
+    const {level,pay,max,action,sum,next}=state;
     const zone=denZone>=0&&denZone<=max?denZone:action.zone;
-    const sig=[level,zone,action.line,pay.last,bankKey].join('|');
+    const sig=[sum,level,zone,action.line,pay.last,bankKey].join('|');
     if(denSignature===sig)return;
     denSignature=sig;
     const key='den-seen-'+env.name();
@@ -402,6 +401,10 @@ window.createRoomLife=function(env){
     $('#denReveal').textContent=unveiled?'新しく仲間入り　'+unveiled:'';
     $('#denStage').innerHTML=D.stage(state,zone,denStart<0?level:denStart);
     $('#denNav').innerHTML=max?D.titles.slice(0,max+1).map((title,i)=>button('zone-'+i,title,i===zone?'chosen':'')).join(''):'';
+    $('#denProgress').innerHTML='<section class="denJars">'+jar(totals[0])+
+      '<div>貯金の合計<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>ふたりの分 ＋ お給料</small></div>'+jar(totals[1])+'</section>'+
+      (next?'<div class="denNext">'+img(next.src)+'<div><small>次のお楽しみ</small>'+next.title+'</div><b>あと'+next.remaining.toLocaleString('ja-JP')+'枚</b></div>':
+      '<div class="denNext">地下室の設備がすべてそろったよ！</div>');
     $('#denPay').innerHTML=img('room-poses/till.webp')+'<span>しし丸のお給料<small>'+
       (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'今日の19時から毎日、自動で貯金するよ')+'</small></span>';
   }
@@ -423,7 +426,7 @@ window.createRoomLife=function(env){
     if(!env.name()){view.innerHTML=tip('アルバム上部のベルから、自分の名前を決めてね。');return}
     const retry=bankFailed?tip(totals?'前回確認した貯金です。':'貯金を確認できませんでした。')+button('bank','もう一度読み込む','lf-soft'):'';
     if(!totals){view.innerHTML=retry||tip('地下室のあかりをつけています…');return}
-    view.innerHTML='<div class="denJars">'+jar(totals[0])+'<div>ふたりの貯金箱<small>左が自分、右が相手</small></div>'+jar(totals[1])+'</div>'+retry;
+    view.innerHTML=retry;
   }
   async function updateBanks(force=false){
     if(!vault||document.hidden)return;
@@ -451,8 +454,7 @@ window.createRoomLife=function(env){
   function bankPage(){
     denZone=-1;denSignature='';unveiled='';denStart=-1;
     paint('bank','秘密の地下室','<div id="denStage"></div><div id="denNav"></div>'+
-      '<div id="denReveal" role="status"></div><div id="bankView"></div><div id="denPay"></div>'+
-      tip('ふたりのコインとしし丸のお給料で、<br>少しずつ部屋がにぎやかになるよ。')+
+      '<div id="denReveal" role="status"></div><div id="denProgress"></div><div id="bankView"></div><div id="denPay"></div>'+
       button('coinGuide','もぐ丸と地下室の使い方','lf-soft'));
     updateBanks(true);renderBanks();
   }
@@ -591,7 +593,8 @@ window.createRoomLife=function(env){
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
       ],'これまでのコインもそのまま。部屋が変わっても貯金は減りません。')+
       topic(img('bg/den/f11.webp'),'秘密の地下室','部屋の下の「地下室」をタップ',[
-        '棚の瓶からも入れます。ふたりのコインとしし丸のお給料が貯まると、家具が届いたり、行ける場所が増えたりします。',
+        '棚の瓶からも入れます。「貯金の合計」は、ふたりのコインとしし丸のお給料を合わせた枚数です。',
+        '「次のお楽しみ」には、次に増える家具や場所と、あと何枚で手に入るかが出ます。貯まると自動で部屋が変わります。',
         '床から物音や音符が出たら、しし丸が地下にいる合図。タップして、何をしているか見てみよう。',
         '場所の名前が並んだら、タップで移動できます。地下でくつろいでいるもぐ丸は休憩中です。'
       ],'しばらくお休みしても、増えたものは次に地下室を開いたときにお知らせします。','bank','地下室をのぞく')+
@@ -678,7 +681,7 @@ window.createRoomLife=function(env){
       }
       {
         copy($('#awaySign'),'bg/home/away.webp');
-        if(!room.matches('.denGuest'))copy($('#roomCompanion img'),$('#roomCompanion img').src);
+        copy($('#roomCompanion img'),$('#roomCompanion img').src);
         if(!snowGuest.hidden&&!room.matches('.denSnow')){
           const guest=snowGuest.querySelector('img');
           copy(guest,guest.src);

@@ -31,10 +31,7 @@ window.SecretDen=(()=>{
       if(level>=8&&hour>=19)add(1,'お仕事おつかれさま','l5');
       if(level>=9)add(1,'ごはんの時間だよ','l3');
       if(level>=11)add(2,'ここなら見つからないよね','l6');
-      const rare=roll(period+103);
-      if(level>=6&&rare<4)poses.splice(0,poses.length,{zone:1,line:'３人そろって映画の時間',cast:['girl:tea','l1','boy:popcorn']});
-      else if(level>=6&&rare<18)add(1,'ゲーム対決、負けないよ！','game','boy:game');
-      else if(level>=3&&rare<40)add(0,'サーモン、半分こしよう','girl:salmon','l7');
+      if(level>=3)add(0,'今日はサーモンのお寿司！','l7');
     }else{
       if(!mole){
         add(0,'明日に備えてツルハシのお手入れ','m3');
@@ -43,18 +40,19 @@ window.SecretDen=(()=>{
         add(0,'ヘルメットは枕にもなるよ','m6');
         if(level>=11)add(2,'ここにも鉱脈が…！','m4');
       }
-      if(level>=4)add(0,'ソファでひと休み','girl:nap');
-      add(level>=6?1:0,'こっそりパターの練習','boy:golf');
+      if(mole)add(0,'もぐ丸は地上におでかけ中');
       if(roll(period+515)<3)poses.splice(0,poses.length,{zone:0,line:'あれ？ ここはどこ？',cast:['snow']});
     }
     const action=poses[roll(Math.floor(now/30000)+533)%poses.length];
-    return {level,pay,lion,action,max:levels[level][2]};
+    const next=levels[level+1];
+    return {level,pay,lion,action,max:levels[level][2],sum,
+      next:next?{title:next[1],remaining:next[0]-sum,src:art('f'+level)}:null};
   }
   const art=key=>'bg/den/'+key+'.webp';
   function actor(k){
     if(k==='snow')return 'bg/home/snow0.webp';
     if(/^[lm]\d$/.test(k))return art(k);
-    return 'room-poses/'+k.replace('boy:','sunny/').replace('girl:','companion/').replace(/([^/]+)$/,'lounge/$1')+'.webp';
+    return 'room-poses/lounge/'+k+'.webp';
   }
   // Left, foot and width as percentages of the stage. Characters stay in front.
   const props=[
@@ -68,8 +66,8 @@ window.SecretDen=(()=>{
     const sprite=(src,x,y,w,cls)=>'<img alt="" class="'+cls+'" src="'+src+'" style="left:'+x+'%;bottom:'+y+'%;width:'+w+'%">';
     let html=props[zone].filter(([n])=>n<=level).map(([n,id,x,y,w])=>sprite(art('f'+id),x,y,w,(n>from?'unveil ':'')+'prop'+id)).join('');
     if(here)html+=action.cast.map((k,i)=>{
-      const sleep=k==='l0'||k==='girl:nap',dancing=k==='l2',mole=k[0]==='m';
-      const size=sleep?28:mole?19:action.cast.length===3?21:25;
+      const sleep=k==='l0',dancing=k==='l2',mole=k[0]==='m';
+      const size=sleep?28:mole?19:25;
       const x=50+(i-(action.cast.length-1)/2)*22-size/2;
       return sprite(actor(k),x,sleep?24:4,size,dancing?'groove':sleep?'':'denActor');
     }).join('');

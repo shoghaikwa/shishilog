@@ -2223,7 +2223,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 /* Coin visit — the ordinary room schedule continues underneath. */
 #coinVisit{position:absolute;z-index:6;bottom:2%;left:41%;width:18%;aspect-ratio:1;background:none;border:0;padding:0;overflow:visible;filter:drop-shadow(0 3px 2px #45230942)}
 #coinVisit img{display:block;width:100%}
-#room.downstairs #roomPet,#room.denGuest #roomCompanion,#room.denSnow #snowGuest{visibility:hidden}
+#room.downstairs #roomPet,#room.denSnow #snowGuest{visibility:hidden}
 #room:is(.showtime,.tending,.away,.replaying,.busy) #coinVisit{display:none}
 #coinVisit span{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-size:3.1cqw;line-height:1.3;font-weight:700;color:#68370e;background:#fffae8;padding:1.25cqw 2.5cqw;border-radius:4cqw;white-space:nowrap}
 #coinVisit span::after{content:'';position:absolute;top:98%;left:45%;border:1.35cqw solid transparent;border-top-color:#fffae8}
@@ -2343,3 +2343,13 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 @keyframes denPop{0%{opacity:0;scale:.7 .1}35%{opacity:1;scale:1;rotate:-5deg}70%{rotate:5deg}}
 @keyframes descend{from{translate:0 45%;opacity:0}}
 @keyframes intoJar{0%{opacity:0;transform:translate(var(--from),380%)}12%{opacity:1}55%{transform:translateY(-35%)}92%{opacity:1}100%{transform:translateY(270%) rotateY(360deg);opacity:0}}
+
+#bankView:empty,#denProgress:empty{display:none}
+#denProgress{border-radius:18px;background:#fff9ed;color:#593820;overflow:hidden}
+#denProgress .denJars{border-radius:0;padding:8px 4px}
+#denProgress strong{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
+#lifePanel #denProgress small{color:#765237;font-size:12px}
+.denNext{display:flex;align-items:center;justify-content:center;text-align:left;gap:9px;font-weight:700;padding:9px 13px;font-size:14px;border-top:1px solid #dbbd93}
+.denNext img{width:15%;max-width:54px}
+.denNext div{flex:1;line-height:1.45;text-wrap:balance}
+.denNext b{background:#fce8c8;padding:6px 9px;border-radius:14px;color:#863f0b;font-size:13px;white-space:nowrap}
