@@ -98,3 +98,9 @@ create or replace function public.shishi_jr() returns text language sql security
 - `memory-map.js` はマップを開いた時のみ読み込む。過去のGPS欠落分は署名済みURLで画像の先頭16KiBを確認し、必要に応じて全体を取得する。成功結果をアセットごとに localStorage の shishi-map-v1 に保存し、通信失敗は次回再試行。復元分と地名からの推定はDBに書き戻さない。手紙専用・削除済みの写真は対象外。
 - `vendor/photo-exif.js` は exifr 7.1.3 のブラウザ用サブセット（MIT、vendor/exifr.LICENSE）。BlobReader、jpeg/heif/png/tiff、tiff-exif、ifd0/exif/gps のキーを使用。HEIF の iloc で base_offset を加算し、サイズ0のボックスで探索を終了するよう変更した。
 - `prefectures.json` は Natural Earth 1:10m Admin 1 States, Provinces（public domain、日本の47都道府県を抽出し簡略化）に、[気象庁の区域データ](https://www.jma.go.jp/bosai/common/const/area.json) の市区町村名を都道府県単位で加工して追加した。境界は概略。候補が複数のときは推定しない。GPSや写真を地図サービスに送らない。
+
+### しし丸郵便局（15.4）
+- 日本時間8〜19時は部屋を留守にし、郵便局画面で配達を再現。12時から30分は昼休み。post-office.js の route が時刻とその日の配達手段から場面を決定。勤務時間外は早送り再生できる。開き続ける必要はない。
+- コインは従来の room-coins-v1-* の受領記録を使う。1枚は従来どおり無印、他はファイル名末尾に -3 / -5 / -10 / -30 / -100。19時の入金は保存せず、過去の受領日別合計と各日のお給料から balance で復元。2026/12/23から前日累計による乗り物手当と日替わり手当。過去の報酬式・価格・順番を変更すると残高も変わるので、変更時は適用日または世代を区切る。
+- ふたり共通の改装は room-upgrades-v1/level-N.json を順番に追記。上書きしない。購入後の表示は端末ごとの sl-home-style で無料切替。別の端末で次の改装を購入すると、次回の同期で最新の部屋を表示。ふたりだけの共有アカウント前提で、ゲーム内の時計・購入条件は端末で判定。
+- node tests/post-office.cjs で全段階の配達、入金境界、同時購入、キャッシュ用の素材を確認できる。

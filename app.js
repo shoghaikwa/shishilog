@@ -1,6 +1,6 @@
 {
-const BUILD='20261223135210';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='15.3';
+const BUILD='20261223144312';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='15.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2912,6 +2912,7 @@ function planHome(epoch,h,sky){
       add(friend,k,x,4,durations[i],k==='nap'?'':i===0||i===keys.length-1?'auto':'');
       friend.steps.at(-1).focused=true;
     });
+    if(!atHome)return;
     // The postman keeps his own schedule, leaving space and quiet on the rug.
     const calm=atHome?['read','sketch','photos','tea','music']:['write','map','letter','tea','sort'];
     let last;
@@ -2952,7 +2953,7 @@ function planHome(epoch,h,sky){
     const [x,first,to,second,mode]=choose(who,menu);
     function perform(at,poses,how){
       // Leave the sightline to the window clear for the first visit.
-      if(peeking&&who.t<peekDuration)at=deliverySlot(epoch)?at+60:Math.max(at,who===pet?50:29);
+      if(peeking&&who.t<peekDuration)at=Math.max(at,who===pet?50:29);
       const back=at>=70||at<20;
       travel(who,at,back?12:4,how);
       for(const k of poses.split(' ')){
@@ -2983,17 +2984,14 @@ function planHome(epoch,h,sky){
     if(!morning)meet.push(['movie','album','映画、観ようよ','何にする？','star',rain?'cake':'icecream','おやつもあるよ！']);
   }
   if(lunch)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
-  if(deliverySlot(epoch)){
-    add(pet,'sack',68,5,3,'配達に行ってきます！');
-    travel(pet,103,6,'sack',2);
-    add(pet,'away',103,6,590);
-    travel(pet,68,5,'side',2);
-    add(pet,'wave',68,5,3,'ただいま！');
+  if(!atHome){
+    add(pet,'away',103,6,600);
     if(pair){
-      // During a peek, keep the guest on the other side of the delivery sign.
-      friend.x=peeking?76:16;
-      const solo=leisure.map(([x,poses])=>[x<25?14:19,poses]);
-      while(friend.t<600)task(friend,solo);
+      const hobbies=projects();
+      while(friend.t<600){
+        if(hobbies.length&&friend.t<350)spendTime(hobbies.shift());
+        else task(friend,leisure);
+      }
     }
   }else if(h>=22||h<5){
     while(pet.t<600){
@@ -3126,6 +3124,7 @@ function roomAct(){
   $("#room").classList.toggle("busy",roomBusy);
   if(document.hidden||dlg.open||$('#briefing')||$('#splash'))return;
   windowPeek(Date.now());
+  setDeliveryAway(onDuty(tokyoHour()));
   if(roomBusy){
     life?.endCare();
     // A tap or photo notification can span a shift boundary.
@@ -3153,8 +3152,7 @@ function roomAct(){
     home.current=[];home.spoken=[];
   }
   const [lion,guest]=home.tracks.map(track=>track.find(s=>s.end>t));
-  const away=lion.k==='away';
-  setDeliveryAway(away);
+  const away=onDuty(tokyoHour());
   if(!away){
     if(roomJobs.size&&!roomJobTimer)playRoom();
     if(roomBusy)return;
@@ -3203,7 +3201,7 @@ function roomActs(){
 }
 function playRoom(){
   roomJobTimer=null;
-  if(!roomJobs.size||$('#room').classList.contains('away'))return;
+  if(onDuty(tokyoHour())||!roomJobs.size||$('#room').classList.contains('away'))return;
   const rect=$('#room').getBoundingClientRect();
   if(document.hidden||rect.bottom<rect.height*.8||rect.top>innerHeight-rect.height*.8)return;
   if(roomBusy||dlg.open||$('#room').matches('.showtime')||life?.dialog.open||$('#askd').open||$('#splash')||$('#briefing')){
@@ -3284,8 +3282,7 @@ function roomStart(){
     guest:()=>home.current[1],weather:()=>roomWx,
     shelfBody
   });
-  const now=Date.now();
-  setDeliveryAway(deliverySlot(Math.floor(now/600000))&&now%600000>=5000&&now%600000<595000);
+  setDeliveryAway(onDuty(tokyoHour()));
   try{roomSky();roomWall();roomWeather()}catch(e){}
   setInterval(()=>{if(!document.hidden)roomWeather()},60000);
   window.addEventListener('online',roomWeather);

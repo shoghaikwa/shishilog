@@ -25,6 +25,10 @@ window.Plush=(()=>{
   }
   function reward(slot){
     const [day,i]=slot.split('-').map(Number);
+    if(day>=20810){
+      const n=roll(day*8+i+8131)*100+roll(day*8+i+177);
+      return n<10?100:n<60?30:n<300?10:n<1000?5:n<3000?3:1;
+    }
     return roll(day*8+i+8131)<5?3:1;
   }
   // Both phones use the same shuffled JST minutes. Keep receipt IDs stable.
@@ -67,21 +71,23 @@ window.Plush=(()=>{
     // One immutable receipt per person and visit.
     const purse=tag=>'room-coins-v1-'+tag;
     async function receipts(folder){
-      const earned=new Set();
+      const earned=new Set(),daily={};
       let coins=0;
       for(let offset=0;;offset+=100){
         const page=await files(folder,offset);
         for(const k of page){
-          // Old files are always one coin. A suffix records new three-coin finds.
-          const hit=/^(\d{5}-[0-7])(-3)?\.json$/.exec(k);
+          // Old files are always one coin. The suffix preserves the actual payout across releases.
+          const hit=/^(\d{5}-[0-7])(?:-(3|5|10|30|100))?\.json$/.exec(k);
           if(!hit||earned.has(hit[1]))continue;
-          earned.add(hit[1]);coins+=hit[2]?3:1;
+          const amount=Number(hit[2]||1),d=k.slice(0,5);
+          earned.add(hit[1]);coins+=amount;
+          daily[d]=(daily[d]||0)+amount;
         }
-        if(page.length<100)return {coins,earned:[...earned]};
+        if(page.length<100)return {coins,daily,earned:[...earned]};
       }
     }
     async function status(name){return receipts(purse(await owner(name)))}
-    async function pair(name,partner){
+    async function accounts(name,partner){
       const mine=purse(await owner(name));
       let other;
       if(partner&&partner!==name)other=purse(await owner(partner));
@@ -93,19 +99,38 @@ window.Plush=(()=>{
         other=candidates[0];
       }
       const [a,b]=await Promise.all([receipts(mine),other?receipts(other):{coins:0}]);
-      return [a.coins,b.coins];
+      return {values:[a.coins,b.coins],days:[a.daily,b.daily||{}]};
+    }
+    async function pair(name,partner){return (await accounts(name,partner)).values}
+    // A single, immutable purchase key per upgrade, shared by both phones.
+    const folder='room-upgrades-v1';
+    async function ledger(name,partner){
+      const [account,owned]=await Promise.all([accounts(name,partner),files(folder)]);
+      let level=0;
+      while(owned.includes('level-'+(level+1)+'.json'))level++;
+      return {...account,level};
+    }
+    async function upgrade(name,partner,target){
+      const state=await ledger(name,partner);
+      if(state.level>=target)return false;
+      const game=window.PostOffice.balance(state,Date.now());
+      if(target!==state.level+1||!game.next||game.cash<game.next.price)throw Error('残高と改装の順番を確認してね');
+      const {error}=await bucket.upload(folder+'/level-'+target+'.json',new Blob([JSON.stringify({price:game.next.price})],{type:'application/json'}),{contentType:'application/json',upsert:false});
+      if(!error)return true;
+      if(Number(error.statusCode)===409||/duplicate|exists/i.test(error.message||''))return false;
+      throw Error('改装を確認できません。貯金箱を開き直してね');
     }
     async function claim(slot,name,away){
       if(!slot||offer(Date.now(),away)!==slot)throw Error('また今度ね！');
       const tag=await owner(name);
       const value=reward(slot);
-      if(value===3&&(await status(name)).earned.includes(slot))return false;
-      const {error}=await bucket.upload(purse(tag)+'/'+slot+(value===3?'-3':'')+'.json',new Blob([String(value)],{type:'application/json'}),{contentType:'application/json',upsert:false});
+      if((await status(name)).earned.includes(slot))return false;
+      const {error}=await bucket.upload(purse(tag)+'/'+slot+(value>1?'-'+value:'')+'.json',new Blob([String(value)],{type:'application/json'}),{contentType:'application/json',upsert:false});
       if(!error)return true;
       if(Number(error.statusCode)===409||/duplicate|exists/i.test(error.message||''))return false;
       throw Error('もう一度タップしてね');
     }
-    return {status,claim,pair};
+    return {status,claim,pair,ledger,upgrade};
   }
   return {owner,offer,vault,reward,roll,salary,payroll};
 })();

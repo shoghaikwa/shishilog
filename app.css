@@ -1963,19 +1963,9 @@ button.composeMail{width:100%;border:0;flex:none}
 }
 
 /* Delivery rounds: keep the postbox and the visitor accessible. */
-#room.away :is(#roomPet,#roomShelf,.viewOutside,.sortMail){display:none}
+#room.away :is(#roomPet,.viewOutside,.sortMail){display:none}
 #room.away{cursor:default}
-#awaySign:not([hidden]){
-  position:absolute;z-index:3;left:32%;bottom:6%;width:36%;aspect-ratio:640/474;
-  background:url(bg/home/away.webp) center/contain no-repeat;
-  filter:drop-shadow(0 1cqw .8cqw #30160966);pointer-events:none;
-}
-#awaySign span{
-  position:absolute;top:46.5%;left:10%;width:80%;transform:translateY(-50%);
-  text-align:center;color:#512d17;font:700 4cqw/1.35 zatsuA,zatsuB,cursive;
-}
-#awaySign b{color:#a5361f;font-size:1.12em}
-
+#awaySign:not([hidden]){position:absolute;z-index:3;left:50%;bottom:8%;translate:-50%;border:1px solid #ffdb95;border-radius:22px;padding:1.8cqw 4cqw;background:#fff6db;color:#743c1a;font-size:3.4cqw;font-weight:bold;box-shadow:0 3px 8px #45220b55}
 /* A floor nap stays still, with the shadow directly beneath the sleeper. */
 #room #roomCompanion[data-action="nap"] img{animation:none}
 #room #roomCompanion[data-action="nap"] .roomBubble{bottom:64%}
@@ -1985,7 +1975,7 @@ button.composeMail{width:100%;border:0;flex:none}
 #room:has(#lifeStand) #roomShelf .seasonal{display:none}
 #lifeStand{position:absolute;z-index:1;left:39%;top:19%;width:12%;height:34%;border:0;background:none;padding:0;display:flex;align-items:end;justify-content:center}
 #lifeStand img{width:88%;height:auto;filter:drop-shadow(0 .45cqw .4cqw #54271190)}
-#room.away #lifeStand{display:none}
+
 #lifeFog,#lifeSky{position:absolute;pointer-events:none;z-index:1}
 #lifeFog{opacity:0;width:8%;aspect-ratio:1;top:40%;left:12%;border-radius:100%;background:radial-gradient(closest-side,#f9fdff99,transparent);transition:opacity 3s}
 #lifeFog.show{opacity:1}
@@ -2210,7 +2200,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 /* Coin visit — the ordinary room schedule continues underneath. */
 #coinVisit{position:absolute;z-index:6;bottom:2%;left:41%;width:18%;aspect-ratio:1;background:none;border:0;padding:0;overflow:visible;filter:drop-shadow(0 3px 2px #45230942)}
 #coinVisit img{display:block;width:100%}
-#room:is(.showtime,.tending,.away,.replaying,.busy) #coinVisit{display:none}
+#room:is(.showtime,.tending,.replaying,.busy) #coinVisit{display:none}
 #coinVisit span{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-size:3.1cqw;line-height:1.3;font-weight:700;color:#68370e;background:#fffae8;padding:1.25cqw 2.5cqw;border-radius:4cqw;white-space:nowrap}
 #coinVisit span::after{content:'';position:absolute;top:98%;left:45%;border:1.35cqw solid transparent;border-top-color:#fffae8}
 /* Leave the shelf, window ornament and the postman's route clear. */
@@ -2276,7 +2266,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 /* ふたりの貯金箱 */
 #roomBanks:not(:empty){position:absolute;z-index:1;left:41%;bottom:48.6%;width:18%;height:26%;display:flex;align-items:end;justify-content:space-between;padding:0;border:0;background:none}
 #roomBanks img{width:100%;pointer-events:none;filter:drop-shadow(0 .2cqw .22cqw #51270b78)}
-#room.away #roomBanks,#roomBanks:empty{display:none}
+#roomBanks:empty{display:none}
 
 /* コインとガラス瓶 */
 #roomBanks .bankJar{width:49%}
@@ -2314,3 +2304,63 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #bankProgress .bankJars{border-radius:0;padding:8px 4px}
 #bankProgress strong{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
 #lifePanel #bankProgress small{color:#765237;font-size:12px}
+
+/* Postal rounds, shared renovation and individual display preferences */
+#lifeBar{gap:2px}
+#lifeBar button:not(.lf-news),#lifeBar button[data-life=bank]{width:clamp(41px,12vw,51px)}
+#lifeBar .lf-news{padding:4px 6px}
+@media(max-width:380px){#lifeBar .lf-news img{display:none}#lifeBar .lf-news{text-align:center}}
+#room[data-style]:not([data-style=""]){background-image:var(--interior)}
+#room[data-style]:not([data-style=""]).evening{background-image:linear-gradient(#f9822924,#a2390926),var(--interior)}
+#room[data-style]:not([data-style=""]).night{background-image:linear-gradient(#17274c66,#0a0f244f),var(--interior)}
+#room[data-style]:not([data-style=""]) :is(.holidayDecor,#roomTree){display:none}
+#coinVisit[data-value="100"] img{filter:drop-shadow(0 0 6px gold);width:67%}
+.mint{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 5px 10px;background:#ffffff09;border-radius:16px}
+.mint img{display:block;width:75%;margin:0 auto 4px}
+.mint span{font-size:12px;color:#ffebc5}
+#lifePanel .mint small{font-size:10px;margin:0}
+#street:has(#courier[data-act=stamp])::after{content:'配達済';position:absolute;right:5%;top:8%;font-weight:bold;rotate:-12deg;border:3px double #a32d1c;border-radius:9px;color:#a32d1c;background:#fff4dfeb;padding:4px 9px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){#street:has(#courier[data-act=stamp])::after{animation:stampDelivery .36s ease-in}}
+@keyframes stampDelivery{from{scale:1.6;opacity:0}80%{scale:.9}}
+#dispatch,.house{border-radius:20px;overflow:hidden;background:#fff3da;color:#522d1e}
+#street{position:relative;aspect-ratio:1.51;background:center/cover;overflow:hidden;isolation:isolate;container-type:inline-size}
+#street::before{content:'';position:absolute;inset:0}
+#street[data-light=dusk]::before{background:linear-gradient(#e0754838,#67263c30)}
+#street[data-light=rest]::before{background:#10214175}
+#street[data-light=rain]::before{background:repeating-linear-gradient(108deg,#f5ffff50 0 1px,transparent 1px 27px),#223b593b}
+#district{position:absolute;top:6%;left:4%;background:#38281dde;color:#fff8e2;border:1px solid #fef0d047;border-radius:25px;padding:5px 11px;font-size:12px;letter-spacing:.04em}
+#courier{position:absolute;width:auto;max-width:48%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 1cqw .7cqw #40220c54);transform-origin:center bottom}
+#packet{position:absolute;width:11%;aspect-ratio:1.48;background:linear-gradient(33deg,transparent 48%,#ab7b4b 50%,transparent 53%) left top/50% 100% no-repeat,linear-gradient(-33deg,transparent 48%,#ab7b4b 50%,transparent 53%) right top/50% 100% no-repeat,#fff9df;border:1px solid #b27a47;border-radius:2px;box-shadow:0 2px 4px #0003}
+#packet.parcel{aspect-ratio:1.1;background:linear-gradient(90deg,transparent 44%,#fff1dc 44% 56%,transparent 56%),#cd9259}
+#packet::after{content:'';position:absolute;inset:40% 40% 30%;border-radius:50%;background:#c54828}
+.report{padding:12px 5px 15px;line-height:1.6}
+#task{font-size:13px;color:#9c4827;letter-spacing:.08em}
+#quote{font-weight:700;font-size:clamp(13px,3.9vw,16px);text-wrap:balance}
+#round,.fleetItem,.shopHead{background:#ffffff0c;padding:15px 17px;border-radius:17px;font-size:14px}
+#round>div,.house>div,.fleetItem{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#round b,.fleetItem b,.shopHead strong{color:#ffda98}
+#round progress{appearance:none;border:0;width:100%;height:7px;border-radius:5px;overflow:hidden;margin:11px 0 14px;accent-color:#ffa62d}
+#round progress::-webkit-progress-bar{background:#18100d55}
+#round progress::-webkit-progress-value{background:linear-gradient(90deg,#f48b25,#ffd277);border-radius:5px}
+#lifePanel #round small{margin-top:10px;border-top:1px solid #ffffff17;padding-top:10px}
+#lifePanel #upgradeInfo{color:#724016}
+.fleetItem img{width:22%;height:60px;object-fit:contain}
+.fleetItem span{flex:1;text-align:left;font-weight:bold}
+.fleetItem b,.house b{font-size:12px}
+.house>img{width:100%;display:block}
+.house>div{padding:9px 13px;text-align:left;font-size:15px;font-weight:bold}
+#lifePanel .house small,.house b{color:#885025}
+#lifePanel .house button{font-size:13px;color:white;background:#773c21;padding:8px 14px}
+@media(prefers-reduced-motion:no-preference){
+ #courier[data-act=drive]{animation:postalBounce .5s infinite alternate}
+ #courier:not([data-act=walk],[data-act=drive]){animation:postalWork 2.1s ease-in-out infinite}
+ .unveiled{animation:houseReveal .7s ease-out}
+ #street[data-light=rain]::before{animation:routeRain .45s linear infinite}
+}
+@keyframes postalBounce{to{translate:0 -1.7%}}
+@keyframes postalWork{50%{rotate:3deg;scale:1.01 .98}}
+@keyframes houseReveal{from{opacity:0;scale:.91}}
+@keyframes routeRain{to{background-position:-28px 0}}
+#lifePanel .roundReplay[hidden]{display:none}
+#room.away:has(#roomCompanion:not([hidden])) #awaySign{left:61%}
+#lifePanel .lf-tip{text-wrap:balance}

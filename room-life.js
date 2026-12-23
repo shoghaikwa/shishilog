@@ -94,7 +94,7 @@ window.createRoomLife=function(env){
     if(h<5||h>=22||away(epoch))return;
     const work=h>=8&&h<19,seed=(Math.imul(epoch,2654435761)>>>0);
     function surprise(track,n){
-      const choices=track.filter(s=>!s.focused&&!s.moving&&!s.line&&s.end-s.start>=3.5&&s.end<=600&&!['sleep','bed','yawn','idle'].includes(s.k));
+      const choices=track.filter(s=>!s.focused&&!s.moving&&!s.line&&s.end-s.start>=3.5&&s.end<=600&&!['away','sleep','bed','yawn','idle'].includes(s.k));
       const chosen=choices[seed%choices.length];
       if(chosen){chosen.cameo=n;chosen.line=secrets[n]}
     }
@@ -137,7 +137,9 @@ window.createRoomLife=function(env){
   }
   let lastCareMinute=-1;
   function care(now,away){
+    if(page==='careFilm')return;
     const minute=Math.floor(now/60000);
+    if(away&&room.classList.contains('replaying'))endCare();
     if(scene||room.classList.contains('replaying')||(!away&&minute===lastCareMinute))return;
     const g=garden();
     const mode=g.stage===11?'pick':!g.weekday&&g.waters===1?'sow':'water';
@@ -145,7 +147,7 @@ window.createRoomLife=function(env){
     if(away||document.hidden){
       if(stopRoom)endCare();return;
     }
-    if(slot===shownCare||g.minute<490||g.minute>=1140){lastCareMinute=minute;return}
+    if(slot===shownCare||g.minute<1140||g.minute>=1320){lastCareMinute=minute;return}
     if(stopRoom||dialog.open||!env.canTend()||!env.motion())return;
     lastCareMinute=minute;shownCare=slot;
     const canvas=document.createElement('canvas');
@@ -158,6 +160,12 @@ window.createRoomLife=function(env){
   }
   const careLabel=mode=>({sow:'種まきと水やり',water:'水やり',pick:'収穫'})[mode];
   function replay(mode){
+    if(hh()>=8&&hh()<19){
+      endCare();
+      paint('careFilm','菜園の記録', '<div class="garden-film"><canvas id="careFilm"></canvas></div>'+tip(careLabel(mode)+'の様子です。今は配達に出ています。'),'garden');
+      stopRoom=window.ShishiGarden.play($('#careFilm'),garden(),mode,()=>{stopRoom=null},()=>{});
+      return;
+    }
     if(dialog.open)dialog.close();
     dismiss();endCare();
     window.scrollTo({top:0,behavior:'instant'});
@@ -198,9 +206,10 @@ window.createRoomLife=function(env){
   bar.id='lifeBar';bar.setAttribute('aria-label','しし丸の部屋');
   dialog.id='lifePanel';dialog.setAttribute('aria-labelledby','lifeTitle');
   const button=(key,txt,cls='')=>'<button type="button" class="'+cls+'" data-life="'+key+'">'+txt+'</button>';
+  $('#awaySign').addEventListener('click',click);
   const cam=img('bg/play/18.webp');
-  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('bank',img('bg/bank/0.webp')+'貯金箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
-  bar.classList.toggle('lf-new',!local('guide-v8',false));
+  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('work',img('room-poses/bike.webp')+'郵便局')+button('bank',img('bg/bank/0.webp')+'貯金箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
+  bar.classList.toggle('lf-new',!local('guide-v9',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
@@ -211,6 +220,8 @@ window.createRoomLife=function(env){
   const tile=(key,n,a,b='')=>button(key,icon(n)+'<span>'+esc(a)+'<small>'+esc(b)+'</small></span><b>›</b>','lf-tile');
   function paint(key,title,body,parent='home'){
 
+    if(page==='work')workController?.abort();
+    if(page==='careFilm')endCare();
     generation++;page=key;dialog.classList.toggle('lf-reading',key==='guide');
     dialog.innerHTML='<div class="lf-top">'+(key==='home'?'<span></span>':button(parent,'‹','lf-back'))+'<h2 id="lifeTitle">'+title+'</h2>'+button('close','×','lf-x')+'</div><div class="lf-scroll">'+body+'<p id="lifeMsg" role="status"></p></div>';
     if(!dialog.open)dialog.showModal();
@@ -260,7 +271,7 @@ window.createRoomLife=function(env){
   const actor=k=>'<img class="host" src="'+pose('',k)+'" alt="しし丸">';
   const words=(heading,line,actions='')=>'<div class="stage-words"><strong>'+heading+'</strong><span role="status">'+line+'</span>'+actions+'</div>';
   function journey(auto=false,t=trip()){
-    if(t.day<debut)return onStage(actor('wave')+words('おでかけの準備中','朝の配達から戻ったら、旅の写真を見せるね。'));
+    if(t.day<debut)return onStage(actor('wave')+words('おでかけの準備中','朝の配達がひと段落したら、旅の写真を見せるね。'));
     if(t.day===trip().day)save('trip-day',t.day);
     onStage(J.print(t)+words('おみやげ',t.souvenir+' '+t.item+'<br>'+t.line,button('passport','旅の記録 ›')),auto);
     if(auto)sceneTimer=setTimeout(dismiss,10500);
@@ -285,7 +296,7 @@ window.createRoomLife=function(env){
   function positionCoin(){
     const rect=room.getBoundingClientRect();
     if(!rect.width)return;
-    const others=['#roomPetImg img','#roomCompanion img','#snowGuest'].map($)
+    const others=['#roomPetImg img','#roomCompanion img','#snowGuest','#awaySign'].map($)
       .filter(el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
       .map(el=>{const b=el.getBoundingClientRect();return [(b.left+b.width/2-rect.left)*100/rect.width,b.width*50/rect.width]});
     const gap=x=>Math.min(100,...others.map(([center,r])=>Math.abs(x-center)-r));
@@ -298,7 +309,10 @@ window.createRoomLife=function(env){
   }
   function showOffer(){
     positionCoin();
-    speech.textContent='';
+    const amount=P.reward(coinButton.dataset.slot);
+    coinButton.dataset.value=amount;
+    coinButton.querySelector('img').src='bg/route/coin'+Object.keys(O.coins).indexOf(String(amount))+'.webp';
+    speech.textContent=amount>3?O.coins[amount]+'！':'';
     coinButton.setAttribute('aria-label','コインを'+P.reward(coinButton.dataset.slot)+'枚拾う');
   }
   async function coinVisit(now){
@@ -339,7 +353,7 @@ window.createRoomLife=function(env){
       updateBanks(true);
       speech.textContent=won?P.reward(slot)+'枚 貯金したよ':'受け取り済みだよ';
       if(won&&env.motion()){
-        const drop=document.createElement('span');drop.className='bankDrop';room.append(drop);
+        const drop=document.createElement('span');drop.className='bankDrop';drop.style.backgroundImage='url('+coinButton.querySelector('img').getAttribute('src')+')';room.append(drop);
         const left=Number(coinButton.dataset.center);
         drop.style.setProperty('--from',(left-45.5)+'cqw');
         setTimeout(()=>drop.remove(),1200);
@@ -353,20 +367,32 @@ window.createRoomLife=function(env){
   banks.id='roomBanks';banks.type='button';banks.dataset.life='bank';
   banks.setAttribute('aria-label','貯金の合計を見る');
   banks.addEventListener('click',click);room.append(banks);
+  const O=window.PostOffice;
+  let ledger,game;
   let bankKey='',totals,bankTime=0,bankRequest=0,bankFailed=false;
   function syncSavings(){
+    if(ledger){
+      game=O.balance(ledger,Date.now());
+      const choice=local('home-style',null);
+      const style=choice?.level===game.level&&O.rooms[choice.id]&&choice.id<=game.level?choice.id:game.level;
+      if(room.dataset.style!==String(style||'')){
+        room.dataset.style=String(style||'');
+        room.style.setProperty('--interior','url('+O.rooms[style].src+')');
+      }
+    }
     if(page!=='bank'||!dialog.open)return;
     const progress=$('#bankProgress'),salary=$('#bankPay');
     if(!totals){progress.replaceChildren();salary.replaceChildren();delete progress.dataset.key;return}
-    const pay=P.payroll(Date.now()),key=[...totals,pay.last,day()].join();
+    const pay=game,key=[...totals,pay.last,day(),game.level].join();
     if(progress.dataset.key===key)return;
     progress.dataset.key=key;
-    const sum=totals[0]+totals[1]+pay.total;
+    const sum=game.cash;
     progress.innerHTML='<section class="bankJars">'+jar(totals[0])+
-      '<div>貯金の合計<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>ふたりの分 ＋ お給料</small></div>'+jar(totals[1])+'</section>';
+      '<div>使えるコイン<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>累計 '+game.gross+'枚 ・ 使用 '+game.spent+'枚</small></div>'+jar(totals[1])+'</section>';
     const coins=Array.from({length:pay.amount},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
     salary.innerHTML='<div class="payLion">'+img('room-poses/till.webp')+coins+'</div><span>しし丸のお給料<small>'+
-      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'毎日19時に1〜5枚を自動で貯金するよ')+'</small></span>';
+      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'毎日19時に自動で貯金するよ')+'</small></span>';
+    $('#upgradeInfo').textContent=game.next?'次は「'+game.next.name+'」 ・ '+game.next.price+'枚':'すべての部屋を解放しました';
   }
   // The same clear glass at every stage. Logarithmic fill keeps small gaps subtle.
   const jarArt='bg/bank/0.webp';
@@ -392,16 +418,17 @@ window.createRoomLife=function(env){
     if(!vault||document.hidden)return;
     const name=env.name(),partner=env.partner?.(),key=JSON.stringify([name,partner]);
     if(key!==bankKey){
-      bankKey=key;bankTime=0;bankRequest++;totals=null;bankFailed=false;
+      bankKey=key;bankTime=0;bankRequest++;totals=ledger=game=null;bankFailed=false;
       banks.replaceChildren();delete banks.dataset.counts;renderBanks();
     }
     if(!name||(!force&&Date.now()-bankTime<60000))return;
     const request=++bankRequest;
     bankTime=Date.now();
     try{
-      const values=await vault.pair(name,partner);
+      const account=await vault.ledger(name,partner);
+      const values=account.values;
       if(request!==bankRequest||name!==env.name())return;
-      totals=values;bankFailed=false;
+      ledger=account;totals=values;bankFailed=false;
       const art=values.map(jar).join('');
       if(banks.dataset.counts!==values.join()){banks.innerHTML=art;banks.dataset.counts=values.join()}
     }catch{
@@ -412,8 +439,142 @@ window.createRoomLife=function(env){
   }
   function bankPage(){
     paint('bank','ふたりの貯金箱','<div id="bankProgress"></div><div id="bankView"></div><div id="bankPay"></div>'+
-      button('coinGuide','コインの集め方を見る','lf-soft'));
+      button('rooms','<span>部屋を改装する<small id="upgradeInfo"></small></span>','lf-primary')+
+      button('work','しし丸郵便局を見る','lf-soft')+
+      '<div class="mint">'+Object.entries(O.coins).map(([n,name],i)=>'<span>'+img('bg/route/coin'+i+'.webp')+'<small>'+name.replace('のしし丸','').replace('ダイヤモンド','ダイヤ')+'</small>'+n+'枚</span>').join('')+'</div>'+
+      button('coinGuide','コインの集め方を見る','lf-link'));
     updateBanks(true);renderBanks();
+  }
+  let workController;
+  function roomPage(){
+    if(!game||bankFailed){bankPage();return notice('貯金の読み込み後にもう一度お試しください。')}
+    const selected=Number(room.dataset.style||0);
+    paint('rooms','部屋の改装',
+      '<div class="shopHead">使えるコイン　<strong>'+game.cash+' 枚</strong></div>'+
+      tip('上から順に改装できます。購入はふたりで共有。<br>解放した部屋は、端末ごとに無料で切り替えられます。')+
+      O.rooms.map(({name,src,price},i)=>{
+        const owned=i<=game.level,next=i===game.level+1,ready=next&&game.cash>=price;
+        const label=selected===i?'使用中':owned?'切り替える':ready?'改装する':next?'あと'+(price-game.cash)+'枚':'未解放';
+        const title='<span><small>Lv. '+(i+1)+'　'+(owned?'解放済み':price+'枚')+'</small>'+name+'</span>';
+        return '<section class="house">'+img(src)+'<div>'+title+
+          ((ready||owned&&selected!==i)?button((owned?'use-':'confirm-')+i,label):'<b>'+label+'</b>')+'</div></section>';
+      }).join(''),'bank');
+  }
+  let purchasing=false;
+  async function changeRoom(key){
+    if(!game||purchasing)return;
+    const id=Number(key.split('-')[1]),r=O.rooms[id];
+    if(key.startsWith('use-')&&id<=game.level){
+      if(!save('home-style',{level:game.level,id}))return notice('部屋の設定を保存できませんでした');
+      syncSavings();dialog.close();return;
+    }
+    if(game.level+1!==id||game.cash<r.price||bankFailed)return bankPage();
+    if(key.startsWith('confirm-')){
+      return paint('confirm','改装の確認','<section class="house">'+img(r.src)+'<h3>'+r.name+'</h3></section>'+
+        tip('ふたりの貯金から '+r.price+'枚 使います。<br>残り '+(game.cash-r.price)+'枚 ・ 配達手段は変わりません。')+
+        button('buy-'+id,r.price+'枚で改装する','lf-primary')+button('rooms','やめる','lf-link'),'rooms');
+    }
+    if(page!=='confirm')return;
+    const rev=generation;
+    purchasing=true;
+    try{
+      notice('改装を確認しています…');
+      const bought=await vault.upgrade(env.name(),env.partner?.(),id);
+      await updateBanks(true);
+      if(rev!==generation)return;
+      if(!game||game.level<id||bankFailed)return bankPage();
+      paint('finished',bought?'改装できました':'ふたりの部屋に追加済み',
+        '<section class="house unveiled">'+img(r.src)+'<h3>'+r.name+'</h3></section>'+
+        tip('使えるコイン　'+game.cash+'枚')+button('use-'+id,'部屋を見に行く','lf-primary'),'rooms');
+    }finally{purchasing=false}
+  }
+  function fleetPage(){
+    if(!game)return bankPage();
+    paint('fleet','配達手段',tip('累計 '+game.gross+'枚。改装に使った分も含みます。<br>新しい乗り物と手当は翌朝から。')+
+      O.vehicles.map((name,i)=>'<div class="fleetItem">'+img(O.ride(i))+'<span>'+name+'<small>'+
+        (i?'1日 ＋'+i+'枚':'基本給 1〜5枚')+'</small></span><b>'+
+        (i===game.active?'使用中':i<=game.tier?(i>game.active?'明日から':'解放済み'):'累計 '+O.limits[i]+'枚')+'</b></div>').join(''),'work');
+  }
+  function workPage(replay=false){
+    const started=performance.now();
+    paint('work','しし丸郵便局',
+      '<div id="dispatch"><div id="street"><span id="district"></span><img id="courier" alt="配達するしし丸"><i id="packet"></i></div>'+
+      '<div class="report"><strong id="task"></strong><div id="quote"></div></div></div>'+
+      '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
+      button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
+    updateBanks(true);
+    const rev=generation,street=$('#street'),courier=$('#courier'),packet=$('#packet');
+    for(const k of ['step0','step1','step2'])new Image().src='bg/home/'+k+'.webp';
+    let timer;
+    function frame(){
+      clearTimeout(timer);
+      if(rev!==generation||!dialog.open||document.hidden)return;
+      const now=Date.now(),today=day();
+      // Replay a completed round at 3x, without touching the clock used for payouts.
+      const replayDay=today-(hh()<8?1:0);
+      const offset=(replayDay*17)%180;
+      const replayStart=(replayDay*1440-60+offset)*60000;
+      const tier=(replay&&replayDay<today?game?.previous:game?.active)||0;
+      const actual=O.route(now,tier);
+      if(replay&&actual.live)return workPage();
+      const r=replay?O.route(replayStart+(performance.now()-started)*3,tier):actual;
+      const {live,pose,town,progress:p}=r,motion=env.motion();
+      const key=[live,r.done,town,r.idx,pose,r.day,tier,game?.gross,bankFailed].join('/');
+      if(street.dataset.key!==key){
+        street.dataset.key=key;
+        street.style.backgroundImage='url(bg/route/town'+town+'.webp)';
+        street.dataset.light=live?(hh()>=17?'dusk':room.matches('.wx-rain')?'rain':'day'):'rest';
+        $('#district').textContent=replay?'再生中　'+r.place:live?'● 配達中　'+r.place:'勤務時間外';
+        const link=$('.roundReplay');
+        link.hidden=!replay&&actual.live;
+        link.textContent=replay?'現在の様子に戻る':(actual.done?'今日':'昨日')+'の配達を見返す　▷';
+        $('#task').textContent=live?r.title:r.done?'本日の配達は終了しました':'朝8時に出発します';
+        $('#quote').textContent=live?r.say:r.done?'お疲れさま。しし丸はおうちに帰りました。':'今日の配達予定を確認できます。';
+        const pay=replay?'記録を早送りで再生中 ・ 貯金は変わりません':game?(r.done?'19時に '+game.amount+'枚 入金済み':'19時に基本給 1〜5枚 ＋ 手当 '+game.bonus+'枚'):'';
+        $('#round').innerHTML='<div><span>'+(replay?'配達の記録':'今日の配達')+'</span><b>'+r.delivered+' / '+r.count+' 件</b></div>'+
+          '<progress max="'+r.count+'" value="'+r.delivered+'"></progress><div><span>'+r.goal[0]+'</span><b>'+O.vehicles[tier]+'</b></div><small>'+
+          (bankFailed?'前回の記録を表示中':pay||'貯金箱で名前を確認してね')+'</small>';
+        const next=game&&O.limits[game.tier+1];
+        $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
+      }
+      courier.hidden=packet.hidden=!live;
+      if(live){
+        const boarding=pose==='ride',walking=pose==='walk'||pose==='back'||(boarding&&!tier);
+        const scene=boarding?'ride':pose==='carry'||pose==='walk'?'approach':pose;
+        const u=motion?p:.5;
+        let x=24,bottom=5,height=49;
+        if(boarding){
+          x=21+27*u;
+          if(tier>=5){bottom=25+17*Math.sin(Math.PI*u);height=34}
+          else if(tier>=2)height=42;
+        }else if(scene==='approach')x=48+20*u;
+        else if(pose==='back')x=68-54*u;
+        else if(r.phase>=.54)x=68;
+        const step='bg/home/step'+[0,1,2,1][Math.floor(r.sec*6)%4]+'.webp';
+        const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':walking?(motion?step:O.ride(0)):boarding?O.ride(tier):'room-poses/'+pose+'.webp';
+        if(courier.getAttribute('src')!==src)courier.src=src;
+        courier.style.left=x+'%';courier.style.height=height+'%';courier.style.bottom=bottom+'%';
+        courier.style.transform='translateX(-50%) scaleX('+(pose==='back'?-1:1)+')';
+        courier.dataset.act=walking?'walk':boarding?'drive':pose;
+        packet.hidden=pose!=='letter'&&pose!=='box';
+        if(!packet.hidden){
+          const t=Math.max(0,Math.min(1,(u-.24)*1.55));
+          packet.className=r.box?'parcel':'';
+          packet.style.left=(75+([89,90,83,83][town]-75)*t+5*Math.sin(t*Math.PI))+'%';
+          packet.style.top=(80-([37,34,37,33][town])*t-6*Math.sin(t*Math.PI))+'%';
+          packet.style.transform='translate(-50%,-50%) scale('+(1-.65*t)+')';
+          packet.style.opacity=String(Math.min(1,t*9,(1-t)*8));
+        }
+      }
+      timer=setTimeout(frame,live&&motion?65:900);
+    }
+    frame();
+    workController=new AbortController();
+    // A backgrounded tab must resume without resetting the delivery clock.
+    document.addEventListener('visibilitychange',function resume(){
+      if(generation!==rev||!dialog.open){document.removeEventListener('visibilitychange',resume);return}
+      if(!document.hidden)frame();
+    },{signal:workController.signal});
   }
   // One answer per person, overwritten on their next play. No presence or read flag.
   // Each row has a situation, two [action, possible motivation] pairs and a follow-up.
@@ -524,7 +685,7 @@ window.createRoomLife=function(env){
   }
   // Use the same action keys and illustrations as the controls in the room.
   function guide(){
-    bar.classList.remove('lf-new');save('guide-v8',true);
+    bar.classList.remove('lf-new');save('guide-v9',true);
     const topic=(art,title,sub,steps,note,action,label,id='')=>
       '<details class="rg-topic"'+(id?' id="'+id+'"':'')+'><summary>'+art+'<span>'+title+'<small>'+sub+'</small></span></summary>'+
       '<div class="rg-detail"><ol>'+steps.map(step=>'<li>'+step.replace(/「[^」]+」/g,word=>'<span>'+word+'</span>')+'</li>').join('')+'</ol>'+
@@ -532,20 +693,31 @@ window.createRoomLife=function(env){
     const group=(title,body)=>'<section class="rg-group"><h3>'+title+'</h3>'+body+'</section>';
     const intro='<section class="rg-welcome">'+img('bg/room-guide.webp')+
       '<h3>しし丸の部屋へようこそ</h3>'+
-      '<p>時間や天気で、部屋の様子が変わります。<br>起きているしし丸をタップして、<br>あいさつしてみましょう。</p>'+
+      '<p>時間や天気で、部屋の様子が変わります。<br>朝8時から夜7時までは「郵便局」で、<br>しし丸の仕事をのぞいてみましょう。</p>'+
       button('close','部屋に戻る','rg-go')+'</section>';
     const start=group('部屋でできること',
+      topic(img('room-poses/bike.webp'),'配達を見に行く','毎日 8時〜19時 ・ 日本時間',[
+        '部屋の「配達中」か、下の「郵便局」をタップ。しし丸が街を回り、手紙や小包を届けます。',
+        '速達や書留など、仕事は日替わり。アプリを閉じても配達は続き、夜7時に帰ってきます。',
+        'ふたりの累計が50枚になると翌朝から自転車で出発。乗り物が変わると配達が速くなり、手当も増えます。'
+      ],'勤務時間外は配達の記録を早送りで見返せます。','work','郵便局へ')+
+      topic(img('bg/route/home1.webp'),'部屋を改装する','貯金箱から新しい部屋へ',[
+        '「貯金箱」から「部屋を改装する」を開きます。最初の改装は25枚。写真と価格を確認して購入します。',
+        'ふたりの残高から一度だけ引かれ、ふたりとも使えるようになります。乗り物を決める累計は減りません。',
+        '購入済みの部屋には無料で戻れます。部屋の切り替えはこの端末だけに反映されます。'
+      ],'','bank','貯金箱へ')+
       topic(img('room-poses/wave.webp'),'しし丸に話しかける','部屋の中でタップできる場所',[
         'しし丸や遊びに来た子をタップすると、ひとこと話してくれます。',
         '左の窓をタップすると、しし丸が外の様子を教えてくれます。右の赤いポストからは「おてがみ」を開けます。'
       ],'朝8時から夜7時までは郵便屋さん。配達中は留守にします。夜10時から朝5時まではおやすみです。')+
-      topic(img('bg/play/17.webp'),'コインを拾う','部屋に金貨が現れたらタップ',[
-        '金貨は1日6回、20分ずつ現れます。タップすると自分の瓶に1枚、たまに3枚入ります。',
+      topic(img('bg/play/17.webp'),'コインを拾う','部屋にコインが現れたらタップ',[
+        'コインは1日6回、20分ずつ現れます。タップすると自分の瓶に入ります。',
+        '銅は1枚、銀は3枚、金は5枚、虹色は10枚。ダイヤモンドは30枚、伝説のしし丸コインは100枚！',
         'ふたりとも同じ時間に1回ずつ拾えます。先に拾っても相手の分は残ります。'
       ],'見つけたときだけで大丈夫。開かなかった日も、しし丸がお給料を貯めてくれます。',null,null,'rg-coins')+
       topic(img('bg/bank/0.webp'),'ふたりの貯金箱','棚の左が自分、右が相手',[
-        '棚に並ぶガラス瓶の中に、少しずつ金貨が積もります。どちらのスマホでも、自分の瓶が左に見えます。',
-        'しし丸も毎日19時に、お給料から1〜5枚を貯めます。1枚の日が多く、5枚なら大当たり！',
+        '棚に並ぶガラス瓶の中に、少しずつコインが積もります。どちらのスマホでも、自分の瓶が左に見えます。',
+        'しし丸は毎日19時に基本給1〜5枚と、乗り物やその日の仕事に応じた手当を貯金します。',
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
       ],'棚の瓶か「貯金箱」をタップすると、ふたりのコインとお給料を合わせた枚数がわかります。','bank','貯金箱を見る')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
@@ -564,7 +736,7 @@ window.createRoomLife=function(env){
         '日曜の朝8時10分から「ふたりの分を収穫する」を押せます。ひとりが収穫すると、ふたりの棚に収穫かごが飾られます。'
       ],'収穫を忘れても、日曜の夕方6時10分にしし丸が摘んでくれます。','garden','菜園を見る')+
       topic(icon(13),'旅の写真を見る','しし丸のおでかけ',[
-        '朝の配達から戻ったら「おでかけ」を開いて、今日の旅先とおみやげを見てみましょう。',
+        '朝の配達がひと段落したら「おでかけ」を開いて、今日の旅先とおみやげを見てみましょう。',
         '「旅の記録」をタップすると、これまでに訪れた場所の写真も見られます。'
       ],'','journey','おでかけを見る')+
       topic(img('bg/decor/moon.webp'),'棚の天体を調べる','曜日で変わる7つの置物',[
@@ -626,7 +798,7 @@ window.createRoomLife=function(env){
       const b=el.getBoundingClientRect();
       layer(src,1120*(b.left-r.left)/r.width,482*(b.top-r.top)/r.height,1120*b.width/r.width,482*b.height/r.height,flip);
     }
-    layer('bg/post-'+night+'.webp',0,0,1120,482);
+    layer(room.dataset.style?O.rooms[room.dataset.style].src:'bg/post-'+night+'.webp',0,0,1120,482);
     for(const c of room.querySelectorAll('.roomWin canvas:not([hidden])')){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
@@ -640,11 +812,11 @@ window.createRoomLife=function(env){
         const art=slot.querySelector('img');
         if(art)copy(art,art.src);
       }
-      if(!coinButton.hidden&&!live&&!room.matches('.showtime,.away,.replaying,.busy')){
+      if(!coinButton.hidden&&!live&&!room.matches('.showtime,.replaying,.busy')){
         const art=coinButton.querySelector('img');copy(art,art.src);
       }
       {
-        copy($('#awaySign'),'bg/home/away.webp');
+
         copy($('#roomCompanion img'),$('#roomCompanion img').src);
         if(!snowGuest.hidden){
           const guest=snowGuest.querySelector('img');
@@ -655,7 +827,7 @@ window.createRoomLife=function(env){
         }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
       }
     }
-    const caption=!snowGuest.hidden?(lastSky==='snow'?'雪の日のお客さん':'小さなお客さん'):room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
+    const caption=!snowGuest.hidden?(lastSky==='snow'?'雪の日のお客さん':'小さなお客さん'):room.classList.contains('away')?'しし丸は配達中':sleep?'おやすみなさい':'しし丸の部屋';
     const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
     const items=await Promise.all(layers.map(l=>l.source));
     ctx.fillStyle='#fffdf5';ctx.fillRect(0,0,1200,700);ctx.save();ctx.translate(40,40);
@@ -744,6 +916,11 @@ window.createRoomLife=function(env){
   async function action(key){
     if(pending)return;
     if(key==='dismiss')return dismiss();
+    if(key==='revisit')return workPage(true);
+    if(key==='work'){if(scene)dismiss();return workPage()}
+    if(key==='rooms')return roomPage();
+    if(key==='fleet')return fleetPage();
+    if(/^(buy|use|confirm)-[0-6]$/.test(key))return changeRoom(key);
     if(key==='bank'){if(scene)dismiss();return bankPage()}
     if(scene)dismiss();
     if(key==='close'){dialog.close();return}
@@ -807,7 +984,9 @@ window.createRoomLife=function(env){
     });
   }
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();else click(e)});
-  dialog.addEventListener('close',()=>{generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
+  dialog.addEventListener('close',()=>{if(page==='work')workController?.abort();
+    if(page==='careFilm')endCare();
+    generation++;page='';shot=null;dialog.replaceChildren();document.documentElement.classList.remove('lifeOpen')});
   bar.addEventListener('click',click);stand.addEventListener('click',click);
   function tick(force=false){
     const now=Date.now();

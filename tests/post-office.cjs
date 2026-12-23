@@ -1,0 +1,80 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+global.window={};
+require('../plush.js');
+require('../post-office.js');
+const {PostOffice:O,Plush:P}=window;
+const start=Date.parse('2026-12-23T08:00:00+09:00'),end=start+11*3600000;
+const ledger={values:[22,25],days:[{20809:22},{20809:25}],level:0};
+const before=O.balance(ledger,end-1),after=O.balance(ledger,end);
+assert.equal(before.gross,49);
+assert.equal(after.gross-before.gross,P.salary(20810)+after.bonus);
+assert.equal(after.amount,after.gross-before.gross);
+assert.equal(after.active,0);
+assert.equal(after.tier,1);
+assert.equal(O.balance(ledger,start+86400000).active,1);
+assert.equal(O.balance({...ledger,level:1},end).cash,after.gross-25);
+assert.equal(O.balance({...ledger,level:1},end).tier,1);
+assert.equal(O.balance(ledger,end+23*3600000).gross,after.gross);
+const core=new Function('const self={addEventListener(){}};'+fs.readFileSync('sw.js','utf8')+';return CORE')();
+assert.equal(new Set(core).size,core.length);
+for(const file of core)assert(fs.existsSync(file),file);
+for(const r of O.rooms)assert(core.includes(r.src));
+const scenes=new Set();
+for(let tier=0;tier<7;tier++){
+  assert(core.includes(O.ride(tier)));
+  assert.equal(O.route(start-1,tier).live,false);
+  assert.equal(O.route(start,tier).live,true);
+  assert.equal(O.route(end,tier).done,true);
+  assert.equal(O.route(end,tier).live,false);
+  let prev=0;
+  for(let n=0;n<39600;n++){
+    const r=O.route(start+n*1000,tier);
+    assert(r.live&&r.progress>=0&&r.progress<=1);
+    assert(r.delivered>=prev&&r.delivered<=prev+1&&r.delivered<=r.count);
+    prev=r.delivered;
+    scenes.add(r.pose);
+    if(n>=14400&&n<16200)assert(r.title.includes('お昼休み'));
+  }
+  assert.equal(prev,O.route(end,tier).count);
+}
+for(const k of scenes){
+  if(['ride','walk','back'].includes(k))continue;
+  assert(core.includes((k.startsWith('rare')?'bg/life/':'room-poses/')+k+'.webp'),k);
+}
+assert.equal(new Set(Array.from({length:49},(_,i)=>O.route(start+i*86400000,0).goal[0])).size,7);
+const slots=new Map();
+for(let day=20810;day<30810;day++)for(let i=0;i<6;i++){
+  const key=day+'-'+i;
+  slots.set(P.reward(key),key);
+}
+assert.deepEqual([...slots.keys()].sort((a,b)=>a-b),[1,3,5,10,30,100]);
+(async()=>{
+  const files=new Set();
+  const bucket={
+    list:async(path,{offset,limit})=>({data:[...files].filter(x=>x.startsWith(path+'/')).sort().slice(offset,offset+limit).map(x=>({name:x.split('/')[1]}))}),
+    upload:async(path,data,{upsert})=>{
+      assert(!upsert);
+      if(files.has(path))return {error:{statusCode:409}};
+      files.add(path);return {};
+    }
+  };
+  const a=P.vault(bucket),b=P.vault(bucket);
+  Date.now=()=>start;
+  await assert.rejects(a.upgrade('A','B',1));
+  const tag=await P.owner('A');
+  for(const [n,key] of slots)files.add('room-coins-v1-'+tag+'/'+key+(n===1?'':'-'+n)+'.json');
+  assert.equal((await a.status('A')).coins,149);
+  await assert.rejects(a.upgrade('A','B',2));
+  const both=await Promise.all([a.upgrade('A','B',1),b.upgrade('B','A',1)]);
+  assert.deepEqual(both.sort(),[false,true]);
+  assert.equal(O.balance(await b.ledger('B','A'),start).cash,126);
+  assert.equal(await b.upgrade('B','A',1),false);
+  assert.equal(await a.upgrade('A','B',2),true);
+  await assert.rejects(a.upgrade('A','B',3));
+  assert.equal(O.balance(await a.ledger('A','B'),start).cash,56);
+  Date.now=()=>end+1000*86400000;
+  for(let n=3;n<7;n++)assert(await b.upgrade('B','A',n));
+  assert.equal((await a.ledger('A','B')).level,6);
+  assert.equal(O.balance(await a.ledger('A','B'),Date.now()).next,undefined);
+  console.log('7 shifts, '+scenes.size+' actions, 6 currencies, simultaneous renovations and salary verified');
+})().catch(e=>{console.error(e);process.exitCode=1});

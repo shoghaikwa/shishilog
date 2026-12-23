@@ -52,6 +52,7 @@ for(let day=20803;day<20833;day++)for(let j=0;j<144;j++)for(const sky of ['clear
    for(const step of track){
     assert(step.start===t&&step.end>t);t=step.end;
     const k=step.k;
+    if(track===pet)assert.equal(k==='away',h>=8&&h<19);
     if(step.cameo!==undefined){
       assert(!step.moving&&!step.focused&&h>=5&&h<22&&!away(epoch),step.k);
       assert(core.has(life.rare(step.cameo)));
@@ -72,7 +73,8 @@ for(let day=20803;day<20833;day++)for(let j=0;j<144;j++)for(const sky of ['clear
 }
 for(const f of files)assert(fs.existsSync(f),f);
 assert.equal(truncated,0);
-assert.equal(seen.size,16);
+// Four former on-duty cameos no longer run inside the empty room.
+assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:12},(_,i)=>4+i));
 console.log({n,naps,truncated,cameos:seen.size});
 
 // Check all weeks and boundaries, in JST regardless of the host timezone.
