@@ -22,6 +22,23 @@ for(const r of O.rooms)assert(core.includes(r.src));
 assert.equal(O.towns.length,20);
 for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
 assert(core.includes('bg/route/sign.webp'));
+const stories=new Set(),themes=new Set();
+for(let d=0;d<49;d++){
+  for(let i=0;i<21;i++){
+    const at=sec=>O.route(start+d*86400000+i*60000+sec*1000,0);
+    const a=at(1),b=at(18),c=at(55);
+    assert(a.delivery&&b.delivery&&c.delivery);
+    assert.equal(a.item,b.item);
+    assert.equal(a.item,c.item);
+    assert.notEqual(a.item,a.goal[0]);
+    assert.equal(new Set([a.say,b.say,c.say]).size,3);
+    stories.add(a.item);
+    if(a.item===a.goal[1][0])themes.add(a.goal[0]);
+  }
+}
+assert.equal(themes.size,7);
+assert.equal(stories.size,19);
+assert(!O.route(start+14400000,0).delivery);
 const routes=new Set();
 for(let d=0;d<365;d++){
   const houses=[];

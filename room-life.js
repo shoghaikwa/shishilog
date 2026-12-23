@@ -501,7 +501,7 @@ window.createRoomLife=function(env){
     const started=performance.now();
     paint('work','しし丸郵便局',
       '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><span id="district"></span><img id="courier" alt="配達するしし丸"><i id="packet"></i></div>'+
-      '<div class="report"><strong id="task"></strong><div id="quote"></div></div></div>'+
+      '<div class="report"><strong id="task"></strong><div id="mailName" hidden></div><div id="quote"></div></div></div>'+
       '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
       button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
     updateBanks(true);
@@ -532,15 +532,18 @@ window.createRoomLife=function(env){
         }
         street.dataset.light=live?(hh()>=17?'dusk':room.matches('.wx-rain')?'rain':'day'):'rest';
         const location=r.departing?r.origin:r.place;
-        $('#district').textContent=live?(replay?'再生中　':pose==='ride'?'行き先　':'')+location:'勤務時間外';
+        $('#district').textContent=live?(replay?'再生中　':pose==='ride'?'行き先　':r.departing?'現在地　':'')+location:'勤務時間外';
         const link=$('.roundReplay');
         link.hidden=!replay&&actual.live;
         link.textContent=replay?'現在の様子に戻る':(actual.done?'今日':'昨日')+'の配達を見返す　▷';
-        $('#task').textContent=live?r.title:r.done?'本日の配達は終了しました':'朝8時に出発します';
+        const delivery=live&&r.delivery;
+        $('#mailName').hidden=!delivery;
+        $('#mailName').textContent=delivery?r.item:'';
+        $('#task').textContent=delivery?r.title+'　／　'+r.place+(r.phase<.39?'へ':''):live?r.title:r.done?'本日の配達は終了しました':'朝8時に出発します';
         $('#quote').textContent=live?r.say:r.done?'お疲れさま。しし丸はおうちに帰りました。':'今日の配達予定を確認できます。';
         const pay=replay?'記録を早送りで再生中 ・ 貯金は変わりません':game?(r.done?'19時に '+game.amount+'枚 入金済み':'19時に基本給 1〜5枚 ＋ 手当 '+game.bonus+'枚'):'';
         $('#round').innerHTML='<div><span>'+(replay?'配達の記録':'今日の配達')+'</span><b>'+r.delivered+' / '+r.count+' 件</b></div>'+
-          '<progress max="'+r.count+'" value="'+r.delivered+'"></progress><div><span>'+r.goal[0]+'</span><b>'+O.vehicles[tier]+'</b></div><small>'+
+          '<progress max="'+r.count+'" value="'+r.delivered+'"></progress><div><span>今日のテーマ　'+r.goal[0]+'</span><b>'+O.vehicles[tier]+'</b></div><small>'+
           (bankFailed?'前回の記録を表示中':pay||'貯金箱で名前を確認してね')+'</small>';
         const next=game&&O.limits[game.tier+1];
         $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
@@ -568,7 +571,7 @@ window.createRoomLife=function(env){
         courier.style.left=x+'%';courier.style.height=height+'%';courier.style.bottom=bottom+'%';
         courier.style.transform='translateX(-50%) scaleX('+(pose==='back'?-1:1)+')';
         courier.dataset.act=walking?'walk':boarding?'drive':pose;
-        packet.hidden=pose!=='letter'&&pose!=='box';
+        packet.hidden=pose!=='box'&&(pose!=='letter'||r.hand);
         if(!packet.hidden){
           const t=Math.max(0,Math.min(1,(u-.24)*1.55));
           packet.className=r.box?'parcel':'';

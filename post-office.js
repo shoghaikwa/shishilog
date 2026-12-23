@@ -7,14 +7,15 @@ window.PostOffice=(()=>{
   const coins={1:'銅',3:'銀',5:'金',10:'虹色',30:'ダイヤモンド',100:'伝説のしし丸'};
   const ride=i=>i<2?'room-poses/'+(i?'bike':'side')+'.webp':'bg/route/ride'+(i-2)+'.webp';
   const rank=n=>limits.filter(v=>v<=n).length-1;
+  // Item, story while sorting, on the way, and after delivery.
   const events=[
-    ['手紙の日','おばあちゃんに、孫からの手紙だよ',0],
-    ['速達便','出発前の船長さんに間に合った！',2],
-    ['絵はがき便','海の向こうから届いたよ',0],
-    ['お祝い便','リボンを結び直しておこう',1],
-    ['朝市の配達','市場の地図をもらったよ',0],
-    ['書留便','大事な書類、サインも忘れずに',1],
-    ['山の特別便','峠を越えて、山小屋にお届け！',2]
+    ['手紙の日',['孫からの手紙','おばあちゃんへ、初めてひとりで書いた手紙だよ。','宛名の「ば」の字、何度も書き直したんだね。','おばあちゃん、封筒を胸にぎゅっと抱いてたよ。'],0],
+    ['速達便',['フェリーの乗船券','明日、島へ帰る人に速達が来てるよ。','朝一番の船だから、今日中に届けよう。','「これで帰れる！」って、ほっとしてたよ。'],2],
+    ['絵はがき便',['海の絵はがき','海を初めて見た弟から、お姉ちゃんへ。','この青い海、色鉛筆で描いたんだって。','窓辺にさっそく、小さな海が飾られたよ。'],0],
+    ['お祝い便',['赤いリボンの贈り物','入学祝いに、おじいちゃんが選んだ筆箱だよ。','箱の中で鉛筆がカタカタ鳴ってる。','「明日持ってく！」って、もうかばんの中だよ。'],1,true],
+    ['朝市の配達',['いちごジャム','朝市の果物屋さんから、常連さんにひと瓶。','瓶が割れないように、段差はゆっくり。','ちょうどパンが焼けたところだって！'],0,true],
+    ['書留便',['書留の封筒','大事な書類だから、ご本人に手渡しするよ。','受け取りのサイン用に、ペンも用意したよ。','「これで引っ越しの手続きができる」って！'],1,false,true],
+    ['山の特別便',['山のりんご','山の果樹園から、離れて暮らす息子さんへ。','箱のすき間から、甘い香りがするよ。','おすそ分けに、真っ赤なりんごをもらったよ。'],2,true]
   ];
   const event=d=>events[(d+Math.floor(d/7)*2)%events.length];
   function balance({values,days,level},now){
@@ -68,12 +69,26 @@ window.PostOffice=(()=>{
     }
     return order[(idx+order.length)%order.length];
   }
-  const letters=['誕生日のカード','遠くの友だちからの手紙','結婚式の招待状','旅先からの絵はがき','お礼の手紙','コンサートのチケット'];
-  const parcels=['焼きたてのパン','手編みのマフラー','新しい絵本','コーヒー豆','お花の種','陶器のマグカップ'];
+  const letters=[
+    ['誕生日カード','お父さんから、今日６歳になる娘さんへ。','ろうそくを吹き消す前に届けたいな。','窓の向こうから、誕生日の歌が聞こえてきたよ。'],
+    ['転校した友だちからの手紙','引っ越してから、初めてのお便りだって。','差出人の横に、ふたりの似顔絵があるよ。','ポストまで走ってきて、すぐに封を開けてたよ。'],
+    ['結婚式の招待状','花嫁さんから、小学校の恩師に招待状だよ。','封筒のすみに、花の絵が描いてあるね。','先生、昔の卒業写真を出してきたよ。'],
+    ['旅先からの絵はがき','旅行中のお母さんから、お留守番中の家族へ。','切手もはがきも、同じ灯台の絵だ！','次は家族みんなで行くんだって。'],
+    ['お礼の手紙','迷子の犬を見つけてくれた人へ、お礼だよ。','封筒に、小さな肉球のスタンプがあるね。','「あの子、元気なんだね」って笑ってたよ。'],
+    ['コンサートのチケット','初めての舞台に立つ娘さんから、ご両親へ。','一番前の席をふたつ、取ってくれたんだって。','ふたりでカレンダーに大きな丸をつけてたよ。']
+  ];
+  const parcels=[
+    ['焼きたてのパン','パン屋さんから、常連さんに焼きたてを届けるよ。','袋からバターのいい匂い。おなかが鳴りそう。','玄関でパンを待ってたのは、子犬のほうだった！'],
+    ['手編みのマフラー','おばあちゃんから、寒がりのお孫さんへ。','箱から毛糸が一本。引っ張らないようにしよう。','首にふた巻きしても、まだ余ってる！'],
+    ['新しい絵本','待ちに待った絵本の続きが、本屋さんから届いたよ。','今度の表紙は、空を飛ぶくじらだって。','もう玄関に座って、１ページ目を開いてるよ。'],
+    ['コーヒー豆','喫茶店の店主さんが選んだ、今月の豆だよ。','かばんの中まで、香ばしい匂いになったよ。','家の中から、豆をひく音が聞こえてきたよ。'],
+    ['花の種','花屋さんから、庭づくりを始めたふたりへ。','何色が咲くかは、花が開くまで秘密だって。','玄関にはもう、空の鉢がふたつ並んでたよ。'],
+    ['おそろいのマグカップ','新居のお祝いに、青と白のカップが一組。','陶器だから、箱を両手でしっかり支えよう。','ふたりとも青がいいって、じゃんけんしてたよ。']
+  ];
   const surprises=[
     ['map','番地が似てるなぁ。地図で確認しよう'],
     ['tea','お茶をひと口。さあ、もうひと頑張り'],
-    ['phone','はい、裏口ですね！'],
+    ['phone','はい、お荷物のお問い合わせですね。'],
     ['stamp','消印をまっすぐ、ぽん！'],
     ['sort','次の通りの分を並べ直そう'],
     ['write','配達ノートに書いておこう'],
@@ -100,19 +115,21 @@ window.PostOffice=(()=>{
     const town=address(day,idx),from=address(day,idx-1);
     const [place,slotX,slotY,detail]=towns[town];
     const stop={town,from,slotX,slotY,place,origin:towns[from][0]};
-    const special=idx%7===day%7,box=special?event(day)[0]==='お祝い便':rand(7)<38;
-    const item=special?event(day)[0]:(box?parcels:letters)[rand(44)%6];
+    const goal=event(day),special=idx%7===day%7;
+    const box=special?!!goal[3]:rand(7)<38,hand=box||(special&&!!goal[4]);
+    const pool=box?parcels:letters;
+    const [item,intro,journey,ending]=special?goal[1]:pool[rand(44)%pool.length];
     const sec=total-idx*span,phase=sec/span;
-    const [extra,line]=rand(18)<10?mishaps[rand(91)%4]:special?['salute',event(day)[1]]:surprises[rand(22)%surprises.length];
+    const [extra,line]=rand(18)<10?mishaps[rand(91)%4]:special?['salute','お受け取り、ありがとうございます！']:surprises[rand(22)%surprises.length];
     const steps=[
-      [.11,'sort','仕分け','次は「'+item+'」だね'],
-      [.19,'map','道順を確認',place+'へ出発！'],
-      [.39,'ride','移動中',tier>4?'上空から配達先を探そう！':'今日も安全第一！'],
-      [.54,box?'carry':'walk','玄関へ','郵便でーす！'],
-      [.65,box?'box':'letter','お届け','「'+item+'」をお届けします'],
-      [.74,box?'write':'stamp','配達完了',box?'受け取りのサイン、ありがとう！':'ポストに届いたよ！'],
-      [.86,extra,extra.startsWith('rare')?'配達のひとこま':special?'特別便':'ひと息',extra==='tea'||extra==='stretch'?detail:line],
-      [1,'back','次の配達先へ','次の一通も、大切に。']
+      [.11,'sort','宛先を確認中',intro],
+      [.19,'map','道順を確認中',intro],
+      [.39,'ride','移動中',journey],
+      [.54,box?'carry':'walk','玄関へ',journey],
+      [.65,box?'box':'letter','お届け中',hand?'郵便です。こちらにサインをお願いします！':'ポストの奥まで、そっと入れるよ。'],
+      [.74,hand?'write':'stamp','配達完了',hand?'サインをいただいて、直接お渡ししたよ。':'ポストに入れたよ。気づいてくれるかな？'],
+      [.86,extra,'配達のひとこま',extra==='tea'||extra==='stretch'?detail:line],
+      [1,'back','配達を終えて',ending]
     ];
     const i=Math.max(0,steps.findIndex(s=>s[0]>phase)),[end,pose,title,say]=steps[i],start=steps[i-1]?.[0]||0;
     const finalising=live&&(phase>=1||elapsed<14400&&elapsed>=morning*span);
@@ -124,7 +141,7 @@ window.PostOffice=(()=>{
       return {day,live,done,count,idx,...stop,item,box,sec,pose,title:lunch?'お昼休み ・ 12時30分に再開':'配達記録',say,delivered,phase:0,
         progress:0,goal:event(day)};
     }
-    return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,
+    return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,hand,delivery:true,
       departing:phase<.19,progress:(phase-start)/(end-start),goal:event(day)};
   }
   return {towns,rooms,vehicles,limits,coins,ride,balance,route};

@@ -2342,9 +2342,11 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #packet{position:absolute;width:11%;aspect-ratio:1.48;background:linear-gradient(33deg,transparent 48%,#ab7b4b 50%,transparent 53%) left top/50% 100% no-repeat,linear-gradient(-33deg,transparent 48%,#ab7b4b 50%,transparent 53%) right top/50% 100% no-repeat,#fff9df;border:1px solid #b27a47;border-radius:2px;box-shadow:0 2px 4px #0003}
 #packet.parcel{aspect-ratio:1.1;background:linear-gradient(90deg,transparent 44%,#fff1dc 44% 56%,transparent 56%),#cd9259}
 #packet::after{content:'';position:absolute;inset:40% 40% 30%;border-radius:50%;background:#c54828}
-.report{padding:12px 5px 15px;line-height:1.6}
+.report{padding:10px 12px 12px;line-height:1.55}
 #task{font-size:13px;color:#9c4827;letter-spacing:.08em}
-#quote{font-weight:700;font-size:clamp(13px,3.9vw,16px);text-wrap:balance}
+#mailName{font-weight:800;font-size:clamp(16px,4.7vw,19px);margin:2px 0 3px}
+#quote{font-weight:600;font-size:clamp(13px,3.8vw,15px);text-wrap:balance;line-break:strict}
+#mailName:not([hidden])+#quote{min-height:3.1em;display:grid;align-items:center}
 #round,.fleetItem,.shopHead{background:#ffffff0c;padding:15px 17px;border-radius:17px;font-size:14px}
 #round>div,.house>div,.fleetItem{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #round b,.fleetItem b,.shopHead strong{color:#ffda98}
