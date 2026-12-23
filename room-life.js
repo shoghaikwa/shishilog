@@ -498,12 +498,13 @@ window.createRoomLife=function(env){
   function workPage(replay=false){
     const started=performance.now();
     paint('work','しし丸郵便局',
-      '<div id="dispatch"><div id="street"><span id="district"></span><img id="courier" alt="配達するしし丸"><i id="packet"></i></div>'+
+      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><span id="district"></span><img id="courier" alt="配達するしし丸"><i id="packet"></i></div>'+
       '<div class="report"><strong id="task"></strong><div id="quote"></div></div></div>'+
       '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
       button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
     updateBanks(true);
     const rev=generation,street=$('#street'),courier=$('#courier'),packet=$('#packet');
+    const strip=street.querySelector('.streetscape'),[oldHouse,newHouse]=strip.querySelectorAll('img');
     for(const k of ['step0','step1','step2'])new Image().src='bg/home/'+k+'.webp';
     let timer;
     function frame(){
@@ -522,9 +523,14 @@ window.createRoomLife=function(env){
       const key=[live,r.done,town,r.idx,pose,r.day,tier,game?.gross,bankFailed].join('/');
       if(street.dataset.key!==key){
         street.dataset.key=key;
-        street.style.backgroundImage='url(bg/route/town'+town+'.webp)';
+        // Reuse the previous destination while sorting. Preload the next door before departure.
+        for(const [el,id] of [[oldHouse,r.from],[newHouse,town]]){
+          const src='bg/route/town'+id+'.webp';
+          if(el.getAttribute('src')!==src)el.src=src;
+        }
         street.dataset.light=live?(hh()>=17?'dusk':room.matches('.wx-rain')?'rain':'day'):'rest';
-        $('#district').textContent=replay?'再生中　'+r.place:live?'● 配達中　'+r.place:'勤務時間外';
+        const location=r.departing?r.origin:r.place;
+        $('#district').textContent=live?(replay?'再生中　':pose==='ride'?'行き先　':'')+location:'勤務時間外';
         const link=$('.roundReplay');
         link.hidden=!replay&&actual.live;
         link.textContent=replay?'現在の様子に戻る':(actual.done?'今日':'昨日')+'の配達を見返す　▷';
@@ -537,6 +543,10 @@ window.createRoomLife=function(env){
         const next=game&&O.limits[game.tier+1];
         $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
       }
+      const progress=pose==='ride'&&live?p:r.departing?0:1;
+      const travel=motion?progress*progress*(3-2*progress):Number(progress>=.5);
+      strip.lastElementChild.style.opacity=String(Math.min(1,travel*12,(1-travel)*12));
+      strip.style.transform='translate3d('+(-travel*100)+'%,0,0)';
       courier.hidden=packet.hidden=!live;
       if(live){
         const boarding=pose==='ride',walking=pose==='walk'||pose==='back'||(boarding&&!tier);
@@ -544,11 +554,11 @@ window.createRoomLife=function(env){
         const u=motion?p:.5;
         let x=24,bottom=5,height=49;
         if(boarding){
-          x=21+27*u;
+          x=24+24*u;
           if(tier>=5){bottom=25+17*Math.sin(Math.PI*u);height=34}
           else if(tier>=2)height=42;
         }else if(scene==='approach')x=48+20*u;
-        else if(pose==='back')x=68-54*u;
+        else if(pose==='back')x=68-44*u;
         else if(r.phase>=.54)x=68;
         const step='bg/home/step'+[0,1,2,1][Math.floor(r.sec*6)%4]+'.webp';
         const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':walking?(motion?step:O.ride(0)):boarding?O.ride(tier):'room-poses/'+pose+'.webp';
@@ -560,13 +570,13 @@ window.createRoomLife=function(env){
         if(!packet.hidden){
           const t=Math.max(0,Math.min(1,(u-.24)*1.55));
           packet.className=r.box?'parcel':'';
-          packet.style.left=(75+([89,90,83,83][town]-75)*t+5*Math.sin(t*Math.PI))+'%';
-          packet.style.top=(80-([37,34,37,33][town])*t-6*Math.sin(t*Math.PI))+'%';
+          packet.style.left=(75+(r.slotX-75)*t+5*Math.sin(t*Math.PI))+'%';
+          packet.style.top=(80-(80-r.slotY)*t-6*Math.sin(t*Math.PI))+'%';
           packet.style.transform='translate(-50%,-50%) scale('+(1-.65*t)+')';
           packet.style.opacity=String(Math.min(1,t*9,(1-t)*8));
         }
       }
-      timer=setTimeout(frame,live&&motion?65:900);
+      timer=setTimeout(frame,live&&motion?(pose==='ride'?30:65):900);
     }
     frame();
     workController=new AbortController();
@@ -697,7 +707,7 @@ window.createRoomLife=function(env){
       button('close','部屋に戻る','rg-go')+'</section>';
     const start=group('部屋でできること',
       topic(img('room-poses/bike.webp'),'配達を見に行く','毎日 8時〜19時 ・ 日本時間',[
-        '部屋の「配達中」か、下の「郵便局」をタップ。しし丸が街を回り、手紙や小包を届けます。',
+        'ラグの上の「配達中」の看板か、部屋の下の「郵便局」をタップ。毎日違う順番で20軒を回ります。',
         '速達や書留など、仕事は日替わり。アプリを閉じても配達は続き、夜7時に帰ってきます。',
         'ふたりの累計が50枚になると翌朝から自転車で出発。乗り物が変わると配達が速くなり、手当も増えます。'
       ],'勤務時間外は配達の記録を早送りで見返せます。','work','郵便局へ')+

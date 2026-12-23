@@ -1965,7 +1965,10 @@ button.composeMail{width:100%;border:0;flex:none}
 /* Delivery rounds: keep the postbox and the visitor accessible. */
 #room.away :is(#roomPet,.viewOutside,.sortMail){display:none}
 #room.away{cursor:default}
-#awaySign:not([hidden]){position:absolute;z-index:3;left:50%;bottom:8%;translate:-50%;border:1px solid #ffdb95;border-radius:22px;padding:1.8cqw 4cqw;background:#fff6db;color:#743c1a;font-size:3.4cqw;font-weight:bold;box-shadow:0 3px 8px #45220b55}
+#awaySign:not([hidden]){position:absolute;z-index:3;left:50%;bottom:5%;translate:-50%;width:24%;aspect-ratio:4/3;border:0;padding:0;background:url(bg/route/sign.webp) center/contain no-repeat;filter:drop-shadow(0 .7cqw .4cqw #421d0875);transform-origin:center bottom;cursor:pointer}
+#awaySign span{position:absolute;inset:17% 11% 25%;display:grid;place-items:center;color:#703212;letter-spacing:.06em;font:800 4.55cqw/1 zatsuA,zatsuB,serif;text-shadow:0 1px #fff6d9}
+#awaySign:active{transform:rotate(-3deg)}
+
 /* A floor nap stays still, with the shadow directly beneath the sleeper. */
 #room #roomCompanion[data-action="nap"] img{animation:none}
 #room #roomCompanion[data-action="nap"] .roomBubble{bottom:64%}
@@ -2319,8 +2322,8 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 .mint img{display:block;width:75%;margin:0 auto 4px}
 .mint span{font-size:12px;color:#ffebc5}
 #lifePanel .mint small{font-size:10px;margin:0}
-#street:has(#courier[data-act=stamp])::after{content:'配達済';position:absolute;right:5%;top:8%;font-weight:bold;rotate:-12deg;border:3px double #a32d1c;border-radius:9px;color:#a32d1c;background:#fff4dfeb;padding:4px 9px;font-size:14px}
-@media(prefers-reduced-motion:no-preference){#street:has(#courier[data-act=stamp])::after{animation:stampDelivery .36s ease-in}}
+#street:has(#courier[data-act=stamp]:not([hidden]))::after{content:'配達済';position:absolute;right:5%;top:8%;font-weight:bold;rotate:-12deg;border:3px double #a32d1c;border-radius:9px;color:#a32d1c;background:#fff4dfeb;padding:4px 9px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){#street:has(#courier[data-act=stamp]:not([hidden]))::after{animation:stampDelivery .36s ease-in}}
 @keyframes stampDelivery{from{scale:1.6;opacity:0}80%{scale:.9}}
 #dispatch,.house{border-radius:20px;overflow:hidden;background:#fff3da;color:#522d1e}
 #street{position:relative;aspect-ratio:1.51;background:center/cover;overflow:hidden;isolation:isolate;container-type:inline-size}
@@ -2328,7 +2331,13 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #street[data-light=dusk]::before{background:linear-gradient(#e0754838,#67263c30)}
 #street[data-light=rest]::before{background:#10214175}
 #street[data-light=rain]::before{background:repeating-linear-gradient(108deg,#f5ffff50 0 1px,transparent 1px 27px),#223b593b}
-#district{position:absolute;top:6%;left:4%;background:#38281dde;color:#fff8e2;border:1px solid #fef0d047;border-radius:25px;padding:5px 11px;font-size:12px;letter-spacing:.04em}
+.streetscape{position:absolute;inset:0;z-index:-1;will-change:transform}
+.streetscape img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.streetscape img+img{left:calc(100% - 1px);width:calc(100% + 1px)}
+.streetscape i{position:absolute;bottom:23%;left:100%;translate:-43%;height:126%;aspect-ratio:1/2;background:url(bg/route/cypress.webp) center/contain no-repeat;filter:drop-shadow(.5cqw .4cqw .4cqw #30201166)}
+#district{position:absolute;top:5%;left:3%;color:#fff2ce;background:linear-gradient(#844725,#532b17);border:1px solid #e9ba74;border-radius:5px;box-shadow:inset 0 0 0 2px #51280c77,0 2px 4px #43210666;padding:6px 8px;font-size:clamp(11px,3.3cqw,15px);font-weight:700;letter-spacing:.04em}
+#district::before,#district::after{content:'';display:inline-block;vertical-align:middle;width:4px;height:4px;margin:0 5px;background:#efbf6f;border-radius:50%;box-shadow:0 1px #401c0c}
+
 #courier{position:absolute;width:auto;max-width:48%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 1cqw .7cqw #40220c54);transform-origin:center bottom}
 #packet{position:absolute;width:11%;aspect-ratio:1.48;background:linear-gradient(33deg,transparent 48%,#ab7b4b 50%,transparent 53%) left top/50% 100% no-repeat,linear-gradient(-33deg,transparent 48%,#ab7b4b 50%,transparent 53%) right top/50% 100% no-repeat,#fff9df;border:1px solid #b27a47;border-radius:2px;box-shadow:0 2px 4px #0003}
 #packet.parcel{aspect-ratio:1.1;background:linear-gradient(90deg,transparent 44%,#fff1dc 44% 56%,transparent 56%),#cd9259}

@@ -19,6 +19,29 @@ const core=new Function('const self={addEventListener(){}};'+fs.readFileSync('sw
 assert.equal(new Set(core).size,core.length);
 for(const file of core)assert(fs.existsSync(file),file);
 for(const r of O.rooms)assert(core.includes(r.src));
+assert.equal(O.towns.length,20);
+for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
+assert(core.includes('bg/route/sign.webp'));
+const routes=new Set();
+for(let d=0;d<365;d++){
+  const houses=[];
+  for(let i=0;i<21;i++){
+    const time=start+d*86400000+i*60000;
+    const sorting=O.route(time,0),moving=O.route(time+18000,0),arrived=O.route(time+35000,0);
+    assert(sorting.departing&&!arrived.departing);
+    assert.equal(moving.pose,'ride');
+    assert.equal(sorting.town,arrived.town);
+    assert.equal(moving.town,arrived.town);
+    assert.notEqual(sorting.from,arrived.town);
+    if(i)assert.equal(sorting.from,houses.at(-1));
+    assert.equal(arrived.place,O.towns[arrived.town][0]);
+    houses.push(arrived.town);
+  }
+  assert.equal(new Set(houses.slice(0,20)).size,20);
+  assert.equal(houses[0],houses[20]);
+  routes.add(houses.join(','));
+}
+assert.equal(routes.size,365);
 const scenes=new Set();
 for(let tier=0;tier<7;tier++){
   assert(core.includes(O.ride(tier)));

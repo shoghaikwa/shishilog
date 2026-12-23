@@ -1,8 +1,8 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261223144312';
+const C='shishi-app-20261223150547';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
-const CORE=['post-office.js',
-  ...['ride','town','home','coin'].flatMap((k,i)=>Array.from({length:[5,4,6,6][i]},(_,n)=>'bg/route/'+k+n+'.webp')),
+const CORE=['post-office.js','bg/route/sign.webp','bg/route/cypress.webp',
+  ...['ride','town','home','coin'].flatMap((k,i)=>Array.from({length:[5,20,6,6][i]},(_,n)=>'bg/route/'+k+n+'.webp')),
   ...'bento eat side bike map letter box carry stamp sort tea phone salute write stretch ribbon till'.split(' ').map(k=>'room-poses/'+k+'.webp'),
   'bg/room-guide.webp',...'wreath garland tree sun moon mars mercury jupiter venus saturn'.split(' ').map(k=>'bg/decor/'+k+'.webp'),
   ...lounge,...Array.from({length:11},(_,i)=>'bg/home/snow'+i+'.webp'),...Array.from({length:7},(_,i)=>'bg/bank/'+i+'.webp'),'room-poses/wave.webp','bg/home/journeys.png','room-poses/bed-quilt.webp','plush.js','journeys.js',...Array.from({length:20},(_,i)=>'bg/play/'+i+'.webp'),'room-life.js','garden.js','bg/garden/seed.svg',

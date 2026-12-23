@@ -32,7 +32,42 @@ window.PostOffice=(()=>{
     const spent=rooms.slice(0,level+1).reduce((n,r)=>n+r.price,0);
     return {day,last,active,previous,amount,income,bonus,gross,spent,cash:gross-spent,tier:rank(gross),level,next:rooms[level+1]};
   }
-  const towns=['こむぎ商店街','灯台の見える坂','もみじ小路','こな雪高原'];
+  // Mail slot centres in percent of the artwork, plus a detail for the carrier.
+  const towns=[
+    ['こむぎ商店街',89,43,'焼きたてのパンの香り！'],
+    ['灯台の見える坂',90,45,'海の向こうに船が見えるよ'],
+    ['もみじ小路',83,43,'手紙にもみじが一枚くっついてたよ'],
+    ['こな雪高原',83,49,'雪に足あとをつけて帰ろう'],
+    ['藤の花の家',90,44,'藤棚の下は涼しいね'],
+    ['ひまわり温室',90,43,'みんなお日さまの方を向いてる！'],
+    ['バラの石造りの家',90,45,'バラの香りをおすそ分けしたいな'],
+    ['大樹の隠れ家',88,47,'木の上にもお部屋があるんだね'],
+    ['南風の浜辺',90,43,'波の音がここまで聞こえるよ'],
+    ['漁師さんの港町',91,42,'大漁旗が見えるかな？'],
+    ['白い風車の丘',89,44,'潮風で風車が回ってるね'],
+    ['港の時計通り',92,43,'船の汽笛で時間がわかるんだ'],
+    ['桜の茶屋',89,45,'花びらが帽子に乗ってた！'],
+    ['稲穂の里',90,45,'田んぼにカエルがいたよ'],
+    ['藍染めのうつわ屋',89,41,'お茶碗、ふたりに似合いそう'],
+    ['夕焼け団子坂',90,43,'帰りにお団子、買っていこうかな'],
+    ['滝つぼの山荘',89,47,'水しぶきがひんやり！'],
+    ['お菓子の雪の家',91,47,'屋根のクリーム、ひと口だけ…'],
+    ['雲海のお城',93,47,'お城にもポストがあるんだよ'],
+    ['星読み天文台',91,48,'今夜は流れ星が見えるかな？']
+  ];
+  // A seeded permutation shared by both devices. One circuit visits every address.
+  let routeDay,order;
+  function address(day,idx){
+    if(routeDay!==day){
+      routeDay=day;
+      order=towns.map((_,i)=>i);
+      for(let i=order.length-1;i>0;i--){
+        const j=window.Plush.roll(day*101+i)%(i+1);
+        [order[i],order[j]]=[order[j],order[i]];
+      }
+    }
+    return order[(idx+order.length)%order.length];
+  }
   const letters=['誕生日のカード','遠くの友だちからの手紙','結婚式の招待状','旅先からの絵はがき','お礼の手紙','コンサートのチケット'];
   const parcels=['焼きたてのパン','手編みのマフラー','新しい絵本','コーヒー豆','お花の種','陶器のマグカップ'];
   const surprises=[
@@ -62,32 +97,35 @@ window.PostOffice=(()=>{
     const total=elapsed<14400?Math.min(morning*span,elapsed):morning*span+Math.max(0,elapsed-16200);
     const idx=Math.max(0,Math.min(count-1,Math.floor(total/span)));
     const rand=s=>window.Plush.roll(day*1357+idx*97+s);
-    const town=(day+Math.floor(idx/3)*(day%2?1:3))%4;
+    const town=address(day,idx),from=address(day,idx-1);
+    const [place,slotX,slotY,detail]=towns[town];
+    const stop={town,from,slotX,slotY,place,origin:towns[from][0]};
     const special=idx%7===day%7,box=special?event(day)[0]==='お祝い便':rand(7)<38;
     const item=special?event(day)[0]:(box?parcels:letters)[rand(44)%6];
     const sec=total-idx*span,phase=sec/span;
     const [extra,line]=rand(18)<10?mishaps[rand(91)%4]:special?['salute',event(day)[1]]:surprises[rand(22)%surprises.length];
     const steps=[
       [.11,'sort','仕分け','次は「'+item+'」だね'],
-      [.19,'map','道順を確認',towns[town]+'へ出発！'],
+      [.19,'map','道順を確認',place+'へ出発！'],
       [.39,'ride','移動中',tier>4?'上空から配達先を探そう！':'今日も安全第一！'],
       [.54,box?'carry':'walk','玄関へ','郵便でーす！'],
       [.65,box?'box':'letter','お届け','「'+item+'」をお届けします'],
       [.74,box?'write':'stamp','配達完了',box?'受け取りのサイン、ありがとう！':'ポストに届いたよ！'],
-      [.86,extra,extra.startsWith('rare')?'配達のひとこま':special?'特別便':'ひと息',line],
+      [.86,extra,extra.startsWith('rare')?'配達のひとこま':special?'特別便':'ひと息',extra==='tea'||extra==='stretch'?detail:line],
       [1,'back','次の配達先へ','次の一通も、大切に。']
     ];
     const i=Math.max(0,steps.findIndex(s=>s[0]>phase)),[end,pose,title,say]=steps[i],start=steps[i-1]?.[0]||0;
     const finalising=live&&(phase>=1||elapsed<14400&&elapsed>=morning*span);
     const delivered=done?count:lunch?morning:live?idx+Number(phase>=.65):0;
     if(lunch||finalising){
+      if(lunch||elapsed<14400){stop.town=from;stop.place=stop.origin}
       const rest=[['bento','お弁当、今日は何が入ってるかな'],['eat','いただきます！'],['tea','午後の分も届けてくるね']];
       const [pose,say]=lunch?rest[Math.floor((elapsed-14400)/600)]:['write','配達件数を確認中だよ'];
-      return {day,live,done,count,idx,town,item,box,sec,pose,title:lunch?'お昼休み ・ 12時30分に再開':'配達記録',say,delivered,phase:0,
-        progress:0,goal:event(day),place:towns[town]};
+      return {day,live,done,count,idx,...stop,item,box,sec,pose,title:lunch?'お昼休み ・ 12時30分に再開':'配達記録',say,delivered,phase:0,
+        progress:0,goal:event(day)};
     }
-    return {day,live,done,count,idx,town,item,box,sec,pose,title,say,delivered,phase,
-      progress:(phase-start)/(end-start),goal:event(day),place:towns[town]};
+    return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,
+      departing:phase<.19,progress:(phase-start)/(end-start),goal:event(day)};
   }
-  return {rooms,vehicles,limits,coins,ride,balance,route};
+  return {towns,rooms,vehicles,limits,coins,ride,balance,route};
 })();
