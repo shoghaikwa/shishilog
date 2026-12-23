@@ -1965,8 +1965,8 @@ button.composeMail{width:100%;border:0;flex:none}
 /* Delivery rounds: keep the postbox and the visitor accessible. */
 #room.away :is(#roomPet,.viewOutside,.sortMail){display:none}
 #room.away{cursor:default}
-#awaySign:not([hidden]){position:absolute;z-index:3;left:50%;bottom:5%;translate:-50%;width:24%;aspect-ratio:4/3;border:0;padding:0;background:url(bg/route/sign.webp) center/contain no-repeat;filter:drop-shadow(0 .7cqw .4cqw #421d0875);transform-origin:center bottom;cursor:pointer}
-#awaySign span{position:absolute;inset:17% 11% 25%;display:grid;place-items:center;color:#703212;letter-spacing:.06em;font:800 4.55cqw/1 zatsuA,zatsuB,serif;text-shadow:0 1px #fff6d9}
+#awaySign:not([hidden]){position:absolute;z-index:3;left:50%;bottom:8%;translate:-50%;width:21%;aspect-ratio:2;border:0;padding:0;background:url(bg/route/sign.webp) center/contain no-repeat;filter:drop-shadow(0 .7cqw .4cqw #421d0875);transform-origin:center bottom;cursor:pointer}
+#awaySign span{position:absolute;inset:7% 5% 36%;display:grid;place-items:center;color:#432d20;letter-spacing:.08em;font:700 3.8cqw/1 zatsuA,zatsuB,serif}
 #awaySign:active{transform:rotate(-3deg)}
 
 /* A floor nap stays still, with the shadow directly beneath the sleeper. */
@@ -2373,3 +2373,19 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #lifePanel .roundReplay[hidden]{display:none}
 #room.away:has(#roomCompanion:not([hidden])) #awaySign{left:61%}
 #lifePanel .lf-tip{text-wrap:balance}
+
+/* The light fixtures are painted into the normal room artwork. */
+#room.away{--window-light:url(bg/route/off0.webp)}
+#room.away.evening{--window-light:url(bg/route/off1.webp)}
+#room.away.night{--window-light:url(bg/route/off2.webp)}
+#room.away,#room.away[data-style]:not([data-style=""]){background-image:var(--dark-interior,var(--window-light))}
+#room.away[data-style]:not([data-style=""]).evening{background-image:linear-gradient(#57241124,#17172745),var(--dark-interior)}
+#room.away[data-style]:not([data-style=""]).night{background-image:linear-gradient(#17274c66,#0a0f244f),var(--dark-interior)}
+#room.away #roomDecor{display:none}
+#room.away #roomShelf.party::before{box-shadow:none}
+#room.away::before{opacity:.36}
+#room.away.night::before{opacity:.62}
+#room.away #awaySign{filter:brightness(.83) saturate(.7) drop-shadow(0 .45cqw .35cqw #1b120b85)}
+#room.away #awaySign::after{content:'';position:absolute;inset:-12% -5%}
+#room.away :is(#roomTree,.holidayDecor){filter:brightness(.59) saturate(.65) drop-shadow(0 .35cqw .3cqw #180c0855)}
+#room.away #awaySign:focus:not(:focus-visible){outline:none}

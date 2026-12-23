@@ -378,6 +378,8 @@ window.createRoomLife=function(env){
       if(room.dataset.style!==String(style||'')){
         room.dataset.style=String(style||'');
         room.style.setProperty('--interior','url('+O.rooms[style].src+')');
+        if(style)room.style.setProperty('--dark-interior','url(bg/route/off'+(style+2)+'.webp)');
+        else room.style.removeProperty('--dark-interior');
       }
     }
     if(page!=='bank'||!dialog.open)return;
@@ -808,7 +810,10 @@ window.createRoomLife=function(env){
       const b=el.getBoundingClientRect();
       layer(src,1120*(b.left-r.left)/r.width,482*(b.top-r.top)/r.height,1120*b.width/r.width,482*b.height/r.height,flip);
     }
-    layer(room.dataset.style?O.rooms[room.dataset.style].src:'bg/post-'+night+'.webp',0,0,1120,482);
+    const style=Number(room.dataset.style||0),awayNow=room.classList.contains('away');
+    const off=style?style+2:{day:0,evening:1,night:2}[night];
+    const backdrop=awayNow?'bg/route/off'+off+'.webp':style?O.rooms[style].src:'bg/post-'+night+'.webp';
+    layer(backdrop,0,0,1120,482);
     for(const c of room.querySelectorAll('.roomWin canvas:not([hidden])')){
       const clone=document.createElement('canvas');clone.width=c.width;clone.height=c.height;
       clone.getContext('2d').drawImage(c,0,0);copy(c,clone);
@@ -837,6 +842,8 @@ window.createRoomLife=function(env){
         }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
       }
     }
+    const sign=layers.length;
+    if(awayNow)copy($('#awaySign'),'bg/route/sign.webp');
     const caption=!snowGuest.hidden?(lastSky==='snow'?'雪の日のお客さん':'小さなお客さん'):room.classList.contains('away')?'しし丸は配達中':sleep?'おやすみなさい':'しし丸の部屋';
     const time=new Date(Date.now()+32400000).toISOString().slice(0,16).replace('T','  ').replaceAll('-','.');
     const items=await Promise.all(layers.map(l=>l.source));
@@ -848,10 +855,16 @@ window.createRoomLife=function(env){
         ctx.fillStyle='#95522b';
         ctx.fillRect(1120*(shelf.left-r.left)/r.width,246,1120*shelf.width/r.width,12);
       }
+      if(awayNow&&/decor\/(tree|garland|wreath)\.webp$/.test(items[i].src))ctx.filter='brightness(.59) saturate(.65)';
       if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);x=y=0}
       if(i){ctx.shadowColor='#36180755';ctx.shadowBlur=7;ctx.shadowOffsetY=5}
       ctx.drawImage(items[i],x,y,w,h);ctx.restore();
+      if(i===sign){
+        ctx.save();ctx.fillStyle='#432d20';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='bold 43px zatsuA,zatsuB,serif';ctx.fillText('配達中',x+w/2,y+h*.36);ctx.restore();
+      }
     });
+    if(awayNow){ctx.fillStyle=night==='night'?'#1017274a':'#131e351c';ctx.fillRect(0,0,1120,482)}
     if(sleep){ctx.fillStyle='#0a183c70';ctx.fillRect(0,0,1120,482)}
     ctx.restore();ctx.fillStyle='#3d3129';ctx.font='bold 46px sans-serif';ctx.fillText(caption,55,624);
     ctx.fillStyle='#806c57';ctx.font='30px monospace';ctx.textAlign='right';ctx.fillText(time,1144,622);
