@@ -1,6 +1,6 @@
 {
-const BUILD='20261223190941';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='15.9';
+const BUILD='20261224063157';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='16.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -3044,7 +3044,7 @@ function homeClock(now){
   c.style.setProperty('--hour',(m%720)*.5+'deg');
   c.style.setProperty('--minute',(m%60)*6+'deg');
 }
-function homeEffect(step,age){
+function homeEffect(step,age,guest){
   if(!motionOK()||age>1)return;
   const {x,k}=step,r=$('#room');
   function fly(el,frames,duration,delay=0){
@@ -3059,11 +3059,20 @@ function homeEffect(step,age){
   if(k==='camera'||k==='photos'){
     const shots=photos.filter(p=>!p.deleted&&!p.busy&&thumbOf(p)!==blank);
     if(!shots.length)return;
+    // Keep the whole flight below the faces, on the open side of the photographer.
+    const duration=Math.min(5200,(step.end-step.start-age)*1000-450);
+    if(duration<900||r.querySelector('img.homeFly'))return;
     const print=document.createElement('img');
     print.src=thumbOf(shots[Math.floor(Date.now()/60000)%shots.length]);
-    fly(print,[{left:(x-3)+'%',top:'58%',scale:.3,opacity:0},{left:(x-3)+'%',top:'65%',scale:1,opacity:1,offset:.12},
-      {left:'32%',top:'18%',rotate:'-8deg',opacity:1,offset:.41},{left:'32%',top:'18%',rotate:'-8deg',opacity:1,offset:.91},
-      {left:'32%',top:'18%',rotate:'-8deg',opacity:0}],6200,850);
+    const other=$(guest?'#roomPet':'#roomCompanion');
+    const bounds=r.getBoundingClientRect(),actor=other.getBoundingClientRect();
+    const otherX=actor.width?(actor.left+actor.width/2-bounds.left)*100/bounds.width:null;
+    const side=x<22?1:x>78?-1:otherX!==null?(otherX<x?1:-1):x<50?-1:1;
+    const rest={left:(x+side*15-5)+'%',top:'60%',rotate:side*7+'deg'};
+    fly(print,[{left:(x-5)+'%',top:'57%',scale:.28,opacity:0},
+      {...rest,scale:1,opacity:1,offset:.22},
+      {...rest,scale:1,opacity:1,offset:.87},
+      {...rest,scale:.92,opacity:0}],duration,400);
   }
 }
 function homeRender(step,id,t){
@@ -3087,7 +3096,7 @@ function homeRender(step,id,t){
     el.dataset.action=k;
     el.classList.toggle('walking',walk);
     el.style.transitionDuration='0s';
-    homeEffect(step,age);
+    homeEffect(step,age,guest);
   }
   // Follow the ground plane, including on resume halfway through a walk.
   const f=walk?progress:1;

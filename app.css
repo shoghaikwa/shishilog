@@ -1498,7 +1498,7 @@ html.locked #roomPetImg{animation-play-state:paused!important}
 #room .roomBubble::after{border-top-color:#fffbef}
 #room .roomHearts{pointer-events:none;position:absolute;inset:0;z-index:4}
 #room .roomHearts i{color:#ff9129;text-shadow:0 1px 2px white}
-#room .roomGift{width:12cqw}
+#room .roomGift{width:10cqw;left:85%;bottom:6%}
 .postDiary{display:grid;justify-items:center;gap:12px;text-align:center}
 .postDiary h3,.postDiary p{margin:0}
 .postDiary img{width:min(100%,46dvh,430px);aspect-ratio:1;border-radius:12px;object-fit:cover;box-shadow:0 5px 16px #0003}
@@ -1948,7 +1948,7 @@ button.composeMail{width:100%;border:0;flex:none}
 #room [data-action].walking{will-change:left}
 #room #roomPet[data-action].walking #roomPetImg,#room #roomCompanion[data-action].walking img{animation:footfall .333s ease-in-out infinite}
 #room [data-action] .roomBubble{max-width:40cqw}
-#room img.homeFly{z-index:5;width:7%;height:22%;object-fit:cover;padding:.45cqw .45cqw 1.3cqw;background:white}
+#room img.homeFly{z-index:5;box-sizing:border-box;width:10%;height:30%;object-fit:cover;padding:.45cqw .45cqw 1.3cqw;background:white}
 #room i.homeFly{z-index:5;width:6%;height:9%;background:linear-gradient(150deg,transparent 46%,#af8256 47%,#fff0cb 50%),#fff6da;border-radius:.3cqw}
 #room i.homeFly::after{content:'';position:absolute;top:40%;left:40%;width:20%;aspect-ratio:1;border-radius:50%;background:#b22618}
 @keyframes footfall{50%{transform:translateY(-2.4%) rotate(1deg)}}
