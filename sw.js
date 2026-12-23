@@ -1,7 +1,7 @@
 /* keeps the app itself on the phone so it opens without signal; always tries the network first */
-const C='shishi-app-20261223160843';
+const C='shishi-app-20261223163608';
 const lounge='alarm brush cake camera game guitar idle movie music noodles pancake photos read sketch star step0 step1 step2 stretch tea toast wash water wave yawn yoga'.split(' ').map(k=>'room-poses/lounge/'+k+'.webp');
-const CORE=['post-office.js','bg/route/sign.webp','bg/route/cypress.webp',
+const CORE=['post-office.js','bg/route/sign.webp','bg/route/cypress.webp','bg/route/delivery.webp',
   ...['ride','town','home','coin','off'].flatMap((k,i)=>Array.from({length:[5,20,6,6,9][i]},(_,n)=>'bg/route/'+k+n+'.webp')),
   ...'bento eat side bike map letter box carry stamp sort tea phone salute write stretch ribbon till'.split(' ').map(k=>'room-poses/'+k+'.webp'),
   'bg/room-guide.webp',...'wreath garland tree sun moon mars mercury jupiter venus saturn'.split(' ').map(k=>'bg/decor/'+k+'.webp'),

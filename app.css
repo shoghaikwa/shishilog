@@ -2338,10 +2338,11 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #district{position:absolute;top:5%;left:3%;color:#fff2ce;background:linear-gradient(#844725,#532b17);border:1px solid #e9ba74;border-radius:5px;box-shadow:inset 0 0 0 2px #51280c77,0 2px 4px #43210666;padding:6px 8px;font-size:clamp(11px,3.3cqw,15px);font-weight:700;letter-spacing:.04em}
 #district::before,#district::after{content:'';display:inline-block;vertical-align:middle;width:4px;height:4px;margin:0 5px;background:#efbf6f;border-radius:50%;box-shadow:0 1px #401c0c}
 
-#courier{position:absolute;width:auto;max-width:48%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 1cqw .7cqw #40220c54);transform-origin:center bottom}
-#packet{position:absolute;width:11%;aspect-ratio:1.48;background:linear-gradient(33deg,transparent 48%,#ab7b4b 50%,transparent 53%) left top/50% 100% no-repeat,linear-gradient(-33deg,transparent 48%,#ab7b4b 50%,transparent 53%) right top/50% 100% no-repeat,#fff9df;border:1px solid #b27a47;border-radius:2px;box-shadow:0 2px 4px #0003}
-#packet.parcel{aspect-ratio:1.1;background:linear-gradient(90deg,transparent 44%,#fff1dc 44% 56%,transparent 56%),#cd9259}
-#packet::after{content:'';position:absolute;inset:40% 40% 30%;border-radius:50%;background:#c54828}
+#courier{position:absolute;inset:0;transform-origin:50% 95%;pointer-events:none;will-change:transform}
+#courier>img,#courier>div{position:absolute;bottom:5%;left:50%;translate:-50% 0;height:49%;width:auto;max-width:48%;object-fit:contain;object-position:bottom}
+#courier>div{aspect-ratio:1;overflow:hidden}
+#courier>div img{display:block;width:300%;height:600%;max-width:none;will-change:transform}
+#courier::before{content:'';position:absolute;bottom:3%;left:39%;width:22%;height:5%;background:radial-gradient(ellipse,#301c0e66,transparent 70%)}
 .report{padding:10px 12px 12px;line-height:1.55}
 #task{font-size:13px;color:#9c4827;letter-spacing:.08em}
 #mailName{font-weight:800;font-size:clamp(16px,4.7vw,19px);margin:2px 0 3px}
@@ -2363,12 +2364,12 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #lifePanel .house small,.house b{color:#885025}
 #lifePanel .house button{font-size:13px;color:white;background:#773c21;padding:8px 14px}
 @media(prefers-reduced-motion:no-preference){
- #courier[data-act=drive]{animation:postalBounce .5s infinite alternate}
- #courier:not([data-act=walk],[data-act=drive]){animation:postalWork 2.1s ease-in-out infinite}
+ #courier[data-act=drive]>img{animation:postalBounce .5s infinite alternate}
+ #courier:not([data-act=walk],[data-act=drive])>img{animation:postalWork 2.1s ease-in-out infinite}
  .unveiled{animation:houseReveal .7s ease-out}
  #street[data-light=rain]::before{animation:routeRain .45s linear infinite}
 }
-@keyframes postalBounce{to{translate:0 -1.7%}}
+@keyframes postalBounce{to{transform:translateY(-1.7%)}}
 @keyframes postalWork{50%{rotate:3deg;scale:1.01 .98}}
 @keyframes houseReveal{from{opacity:0;scale:.91}}
 @keyframes routeRain{to{background-position:-28px 0}}

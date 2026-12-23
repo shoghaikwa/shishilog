@@ -500,28 +500,34 @@ window.createRoomLife=function(env){
   function workPage(replay=false){
     const started=performance.now();
     paint('work','しし丸郵便局',
-      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><span id="district"></span><img id="courier" alt="配達するしし丸"><i id="packet"></i></div>'+
+      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><span id="district"></span><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
       '<div class="report"><strong id="task"></strong><div id="mailName" hidden></div><div id="quote"></div></div></div>'+
       '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
       button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
     updateBanks(true);
-    const rev=generation,street=$('#street'),courier=$('#courier'),packet=$('#packet');
+    const rev=generation,street=$('#street'),courier=$('#courier');
     const strip=street.querySelector('.streetscape'),[oldHouse,newHouse]=strip.querySelectorAll('img');
-    for(const k of ['step0','step1','step2'])new Image().src='bg/home/'+k+'.webp';
-    let timer;
+    const [still,clip]=courier.children,atlas=clip.firstElementChild;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const controller=workController=new AbortController();
+    let timer,raf,lastCell=-1,lastPan;
+    function stop(){clearTimeout(timer);cancelAnimationFrame(raf)}
+    controller.signal.addEventListener('abort',stop,{once:true});
+    function resume(){stop();frame()}
+    document.addEventListener('visibilitychange',resume,{signal:controller.signal});
+    reduced.addEventListener('change',resume,{signal:controller.signal});
     function frame(){
-      clearTimeout(timer);
       if(rev!==generation||!dialog.open||document.hidden)return;
       const now=Date.now(),today=day();
       // Replay a completed round at 3x, without touching the clock used for payouts.
-      const replayDay=today-(hh()<8?1:0);
+      const replayDay=today-(replay&&hh()<8?1:0);
       const offset=(replayDay*17)%180;
       const replayStart=(replayDay*1440-60+offset)*60000;
       const tier=(replay&&replayDay<today?game?.previous:game?.active)||0;
       const actual=O.route(now,tier);
       if(replay&&actual.live)return workPage();
       const r=replay?O.route(replayStart+(performance.now()-started)*3,tier):actual;
-      const {live,pose,town,progress:p}=r,motion=env.motion();
+      const {live,pose,town,progress:p}=r,motion=!reduced.matches;
       const key=[live,r.done,town,r.idx,pose,r.day,tier,game?.gross,bankFailed].join('/');
       if(street.dataset.key!==key){
         street.dataset.key=key;
@@ -548,48 +554,60 @@ window.createRoomLife=function(env){
         const next=game&&O.limits[game.tier+1];
         $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
       }
-      const progress=pose==='ride'&&live?p:r.departing?0:1;
-      const travel=motion?progress*progress*(3-2*progress):Number(progress>=.5);
-      strip.lastElementChild.style.opacity=String(Math.min(1,travel*12,(1-travel)*12));
-      strip.style.transform='translate3d('+(-travel*100)+'%,0,0)';
-      courier.hidden=packet.hidden=!live;
-      if(live){
-        const boarding=pose==='ride',walking=pose==='walk'||pose==='back'||(boarding&&!tier);
-        const scene=boarding?'ride':pose==='carry'||pose==='walk'?'approach':pose;
-        const u=motion?p:.5;
-        let x=24,bottom=5,height=49;
-        if(boarding){
-          x=24+24*u;
-          if(tier>=5){bottom=25+17*Math.sin(Math.PI*u);height=34}
-          else if(tier>=2)height=42;
-        }else if(scene==='approach')x=48+20*u;
-        else if(pose==='back')x=68-44*u;
-        else if(r.phase>=.54)x=68;
-        const step='bg/home/step'+[0,1,2,1][Math.floor(r.sec*6)%4]+'.webp';
-        const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':walking?(motion?step:O.ride(0)):boarding?O.ride(tier):'room-poses/'+pose+'.webp';
-        if(courier.getAttribute('src')!==src)courier.src=src;
-        courier.style.left=x+'%';courier.style.height=height+'%';courier.style.bottom=bottom+'%';
-        courier.style.transform='translateX(-50%) scaleX('+(pose==='back'?-1:1)+')';
-        courier.dataset.act=walking?'walk':boarding?'drive':pose;
-        packet.hidden=pose!=='box'&&(pose!=='letter'||r.hand);
-        if(!packet.hidden){
-          const t=Math.max(0,Math.min(1,(u-.24)*1.55));
-          packet.className=r.box?'parcel':'';
-          packet.style.left=(75+(r.slotX-75)*t+5*Math.sin(t*Math.PI))+'%';
-          packet.style.top=(80-(80-r.slotY)*t-6*Math.sin(t*Math.PI))+'%';
-          packet.style.transform='translate(-50%,-50%) scale('+(1-.65*t)+')';
-          packet.style.opacity=String(Math.min(1,t*9,(1-t)*8));
-        }
+      const ride=pose==='ride',approach=pose==='carry'||pose==='walk',back=pose==='back';
+      const u=motion?p:.5;
+      const pan=ride&&live?(motion?ease(p):Number(p>=.5)):r.departing?0:1;
+      if(pan!==lastPan){
+        lastPan=pan;
+        strip.lastElementChild.style.opacity=String(Math.min(1,pan*12,(1-pan)*12));
+        strip.style.transform='translate3d('+(-pan*100)+'%,0,0)';
       }
-      timer=setTimeout(frame,live&&motion?(pose==='ride'?30:65):900);
+      if(courier.hidden===live)courier.hidden=!live;
+      if(live){
+        // One fixed, clipped texture. Move the camera and actor without laying out the street.
+        const travel=ride?pan:approach?ease(Math.min(1,u*1.65)):back?ease(u):0;
+        const walking=back||approach||(ride&&!tier);
+        let x=ride?24+24*travel:approach?48+20*travel:back?68-44*travel:r.phase>=.54?68:24;
+        let y=0,scale=1,angle=0,cell=-1;
+        if(walking){
+          // Tie each footfall to distance covered, including the street moving underfoot.
+          const stride=travel*(ride?20:back?10:5);
+          const lift=Math.sin(stride*Math.PI);
+          cell=approach&&r.box?[1,0,1,2][Math.floor(stride*2)%4]:9+(Math.floor(stride*4)+2)%8;
+          if(approach&&travel===1)cell=r.box?3:6;
+          if(motion){y=lift*lift*1.4;angle=1.8*lift}
+        }else if(ride){
+          if(tier>=5){y=20+17*Math.sin(Math.PI*travel);scale=.70}
+          else if(tier>=2)scale=.86;
+          if(motion)angle=Math.sin(r.sec*5)*1.2;
+        }else if(pose==='letter'||pose==='box'){
+          // Read, reach, release, then bow. The item is part of the drawing.
+          cell=u<.21?(r.box?3:6):u<.60?(r.box?4:7):u<.81?5:8;
+          if(motion){
+            x+=3*Math.sin(Math.PI*u);
+            angle=u<.81?-3*Math.sin(Math.PI*2*u):5*Math.sin(Math.PI*(u-.81)/.19);
+          }
+        }
+        const animated=cell>=0&&atlas.complete&&atlas.naturalWidth>0;
+        if(clip.hidden===animated){clip.hidden=!animated;still.hidden=animated}
+        if(animated){
+          if(cell!==lastCell){
+            atlas.style.transform='translate3d('+(-(cell%3)*100/3)+'%,'+(-Math.floor(cell/3)*100/6)+'%,0)';
+            lastCell=cell;
+          }
+        }else{
+          const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':ride?O.ride(tier):pose==='walk'||back?O.ride(0):'room-poses/'+pose+'.webp';
+          if(still.getAttribute('src')!==src)still.src=src;
+        }
+        const act=walking?'walk':ride?'drive':pose;
+        if(courier.dataset.act!==act)courier.dataset.act=act;
+        courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+(back?-scale:scale)+','+scale+') rotate('+angle+'deg)';
+      }
+      if(live&&motion&&(ride||approach||back||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
+      else timer=setTimeout(frame,live?100:800);
     }
+    function ease(t){return t*.6+.4*t*t*(3-2*t)}
     frame();
-    workController=new AbortController();
-    // A backgrounded tab must resume without resetting the delivery clock.
-    document.addEventListener('visibilitychange',function resume(){
-      if(generation!==rev||!dialog.open){document.removeEventListener('visibilitychange',resume);return}
-      if(!document.hidden)frame();
-    },{signal:workController.signal});
   }
   // One answer per person, overwritten on their next play. No presence or read flag.
   // Each row has a situation, two [action, possible motivation] pairs and a follow-up.

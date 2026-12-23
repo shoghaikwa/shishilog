@@ -22,6 +22,7 @@ for(const r of O.rooms)assert(core.includes(r.src));
 assert.equal(O.towns.length,20);
 for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
 assert(core.includes('bg/route/sign.webp'));
+assert(core.includes('bg/route/delivery.webp'));
 const stories=new Set(),themes=new Set();
 for(let d=0;d<49;d++){
   for(let i=0;i<21;i++){
