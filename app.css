@@ -1924,23 +1924,6 @@ button.composeMail{width:100%;border:0;flex:none}
   #mailCam .camFrame{aspect-ratio:4/3;width:min(100%,calc((100dvh - 150px)*4/3))}
 }
 
-/* One-time coin introduction after the forecast */
-.coinIntro{text-align:center;container-type:inline-size}
-.coinIntro article{overflow:hidden;border-radius:24px;background:#fff9ed;color:#473123;box-shadow:0 8px 24px #19110a35}
-.coinIntro article>img{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.coinCopy{padding:6cqw 3cqw 5cqw;font-size:clamp(13px,4.25cqw,17px);line-height:1.75}
-.coinCopy p{margin:0}
-.coinCopy .coinKicker{font-size:.85em;letter-spacing:.08em;color:#905217}
-.coinCopy h2{display:block;margin:1cqw 0 3cqw;font-size:6.5cqw;line-height:1.45;color:#432916;letter-spacing:.02em}
-.coinCopy h2::after{content:none}
-.coinCopy strong{color:#a44808}
-.coinHours{display:flex;justify-content:center;align-items:center;margin:4cqw auto 3cqw;padding:2cqw 0;background:#ffebc6;color:#743c0c;font-size:.94em;border-radius:12px;width:94%}
-.coinCopy small{display:block;font-size:3.62cqw;color:#725541;margin-top:3.5cqw}
-@media(max-height:700px){
- .coinCopy{padding-block:3cqw;line-height:1.55}
- .coinHours{margin-block:2.5cqw}
- .coinCopy small{margin-top:2.5cqw}
-}
 
 /* v10.3 — rainy-day visitor */
 #roomCompanion{padding:0;border:0;background:none;pointer-events:auto;transition:left ease-in-out}
@@ -2227,7 +2210,6 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 /* Coin visit — the ordinary room schedule continues underneath. */
 #coinVisit{position:absolute;z-index:6;bottom:2%;left:41%;width:18%;aspect-ratio:1;background:none;border:0;padding:0;overflow:visible;filter:drop-shadow(0 3px 2px #45230942)}
 #coinVisit img{display:block;width:100%}
-#room.downstairs #roomPet,#room.denSnow #snowGuest{visibility:hidden}
 #room:is(.showtime,.tending,.away,.replaying,.busy) #coinVisit{display:none}
 #coinVisit span{position:absolute;left:50%;bottom:100%;translate:-50% 0;font-size:3.1cqw;line-height:1.3;font-weight:700;color:#68370e;background:#fffae8;padding:1.25cqw 2.5cqw;border-radius:4cqw;white-space:nowrap}
 #coinVisit span::after{content:'';position:absolute;top:98%;left:45%;border:1.35cqw solid transparent;border-top-color:#fffae8}
@@ -2292,69 +2274,43 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #lifePanel .lf-tools button{padding-inline:1px;white-space:nowrap}
 
 /* ふたりの貯金箱 */
-.bankIntro{display:flex;align-items:end;justify-content:center;gap:3%;padding:6% 0 4%;background:radial-gradient(ellipse at bottom,#ffda92,#fff4dc)}
-.bankIntro img{width:22%;filter:drop-shadow(0 3px 3px #652a0b3d)}
-.bankIntro img:nth-child(2){width:30%}
 #roomBanks:not(:empty){position:absolute;z-index:1;left:41%;bottom:48.6%;width:18%;height:26%;display:flex;align-items:end;justify-content:space-between;padding:0;border:0;background:none}
 #roomBanks img{width:100%;pointer-events:none;filter:drop-shadow(0 .2cqw .22cqw #51270b78)}
 #room.away #roomBanks,#roomBanks:empty{display:none}
-.bankIntro img:not(:nth-child(2)){width:13%;align-self:center;transform:rotate(-15deg)}
-.bankIntro img:last-child{transform:rotate(15deg)}
 
-/* 地上の小さな訪問者とガラス瓶 */
-#roomBanks .denJar{width:49%}
-.denJar{display:block;position:relative;line-height:0;pointer-events:none}
-.denJar img{width:100%}
-.denJar i{position:absolute;width:18%;height:6%;border-radius:50%;background:linear-gradient(#fff19d,#ffbc23 44%,#ae570c 60%,#f9b127);box-shadow:0 0 .18cqw #9a510e}
+/* コインとガラス瓶 */
+#roomBanks .bankJar{width:49%}
+.bankJar{display:block;position:relative;line-height:0;pointer-events:none}
+.bankJar img{width:100%}
+.bankJar i{position:absolute;width:18%;height:6%;border-radius:50%;background:linear-gradient(#fff19d,#ffbc23 44%,#ae570c 60%,#f9b127);box-shadow:0 0 .18cqw #9a510e}
 #coinVisit{transition:left 1s ease}
 #coinVisit:disabled{opacity:1}
 #coinVisit img{transform-origin:50% 100%;filter:drop-shadow(0 0 1cqw #ffd28f6b)}
 #coinVisit span{font-size:2.9cqw}
-#coinVisit::after{content:'';position:absolute;left:29%;top:-11%;width:42%;aspect-ratio:1;background:radial-gradient(#fff7c6ac,transparent 70%);pointer-events:none}
-#coinVisit:disabled::after{display:none}
-#floorHint{position:absolute;z-index:4;bottom:4%;left:50%;transform:translateX(-50%);padding:1.2cqw 2.5cqw;font-size:3cqw;color:#fff5d4;background:#42210ad6;border:none;border-radius:3cqw}
-.denDrop{position:absolute;z-index:9;top:22%;left:42.7%;width:5.5%;aspect-ratio:1;background:url(bg/play/17.webp) center/contain no-repeat;animation:intoJar 1s both;pointer-events:none}
-#denStage{border-radius:18px;background:#211812;overflow:hidden;box-shadow:0 4px 12px #170e092e}
-#denStage:empty,#denNav:empty,#denReveal:empty,#denPay:empty{display:none}
-.denScene{position:relative;aspect-ratio:2/1;background:url(bg/den/room.webp) center/cover;isolation:isolate}
-.denScene.mine{background-image:url(bg/den/mine.webp)}
-.denScene.dim{filter:brightness(.68)}
-.denScene.z2{background-image:linear-gradient(#1c1a5599,#01153b99),url(bg/den/room.webp)}
-.denScene img{position:absolute;filter:drop-shadow(0 3px 2px #1d0b0699);transform-origin:center bottom}
-.denScene .prop1{transform:scaleY(.44)}
-.denScene .prop0{filter:drop-shadow(0 0 12px #ffb327)}
-.denScene .prop14{filter:drop-shadow(0 0 16px #65d8ff)}
-.denLine{font-size:14px;margin:11px;color:#ffe5c5}
-#denNav{display:flex;gap:6px}
-#lifePanel #denNav button{flex:1;padding:4px 1px;font-size:clamp(11px,3.3vw,14px)}
-#lifePanel #denNav .chosen{background:#ffdfac;color:#643b19}
-#denReveal{font-size:14px;color:#ffd28b;line-height:1.7;padding:6px;text-wrap:balance}
-.denJars,#denPay{background:#ffffff0b;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;padding:10px 4px;font-size:15px;font-weight:bold}
-.denJars{background:linear-gradient(130deg,#fff7e6,#f6dfbd);color:#593820;justify-content:space-evenly}
-.denJars .denJar{width:23%}
-#lifePanel .denJars small{color:#75573e}
-#denPay img{width:52px}
-#denPay span{text-align:left}
+#coinVisit img{width:51%;margin:auto}
+#coinVisit span:empty,#bankPay:empty{display:none}
+.payLion{position:relative}
 @media(prefers-reduced-motion:no-preference){
- #coinVisit:not([hidden]) img{animation:denPop 1.05s ease-out}
- #coinVisit.won img{animation:goodbye .52s ease-in-out alternate infinite}
- #floorHint,.denScene .denActor{animation:denBreath 3s ease-in-out infinite}
- .denScene .groove{animation:goodbye .65s ease-in-out infinite alternate}
- #denStage{animation:descend .6s cubic-bezier(.2,.8,.3,1)}
- .denScene .unveil{animation:denPop .85s both}
+ .payLion i{position:absolute;inset:50% auto auto 38%;width:28%;aspect-ratio:1;background:url(bg/play/17.webp) center/contain no-repeat;animation:receivePay .95s calc(var(--i)*.33s) both}
 }
-@keyframes denBreath{50%{translate:0 -2px}}
+@keyframes receivePay{0%{opacity:0;translate:130% -210%}35%{opacity:1;translate:40% -250%}80%{opacity:1;translate:0 0}100%{opacity:0;scale:.5}}
+.bankDrop{position:absolute;z-index:9;top:22%;left:42.7%;width:5.5%;aspect-ratio:1;background:url(bg/play/17.webp) center/contain no-repeat;animation:intoJar 1s both;pointer-events:none}
+.bankJars,#bankPay{background:#ffffff0b;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:18px;padding:10px 4px;font-size:15px;font-weight:bold}
+.bankJars{background:linear-gradient(130deg,#fff7e6,#f6dfbd);color:#593820;justify-content:space-evenly}
+.bankJars .bankJar{width:23%}
+#lifePanel .bankJars small{color:#75573e}
+#bankPay img{display:block;width:72px}
+#bankPay span{text-align:left}
+@media(prefers-reduced-motion:no-preference){
+ #coinVisit:not([hidden]) img{animation:coinPop 1.05s ease-out}
+ #coinVisit.won img{animation:goodbye .52s ease-in-out alternate infinite}
+}
 @keyframes goodbye{from{rotate:-6deg}to{rotate:6deg}}
-@keyframes denPop{0%{opacity:0;scale:.7 .1}35%{opacity:1;scale:1;rotate:-5deg}70%{rotate:5deg}}
-@keyframes descend{from{translate:0 45%;opacity:0}}
+@keyframes coinPop{0%{opacity:0;scale:.7 .1}35%{opacity:1;scale:1;rotate:-5deg}70%{rotate:5deg}}
 @keyframes intoJar{0%{opacity:0;transform:translate(var(--from),380%)}12%{opacity:1}55%{transform:translateY(-35%)}92%{opacity:1}100%{transform:translateY(270%) rotateY(360deg);opacity:0}}
 
-#bankView:empty,#denProgress:empty{display:none}
-#denProgress{border-radius:18px;background:#fff9ed;color:#593820;overflow:hidden}
-#denProgress .denJars{border-radius:0;padding:8px 4px}
-#denProgress strong{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
-#lifePanel #denProgress small{color:#765237;font-size:12px}
-.denNext{display:flex;align-items:center;justify-content:center;text-align:left;gap:9px;font-weight:700;padding:9px 13px;font-size:14px;border-top:1px solid #dbbd93}
-.denNext img{width:15%;max-width:54px}
-.denNext div{flex:1;line-height:1.45;text-wrap:balance}
-.denNext b{background:#fce8c8;padding:6px 9px;border-radius:14px;color:#863f0b;font-size:13px;white-space:nowrap}
+#bankView:empty,#bankProgress:empty{display:none}
+#bankProgress{border-radius:18px;background:#fff9ed;color:#593820;overflow:hidden}
+#bankProgress .bankJars{border-radius:0;padding:8px 4px}
+#bankProgress strong{display:block;font-size:26px;line-height:1.3;font-variant-numeric:tabular-nums}
+#lifePanel #bankProgress small{color:#765237;font-size:12px}

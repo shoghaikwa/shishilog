@@ -86,8 +86,7 @@ for(let i=0;i<8;i++){
   assert.equal(await a.claim(slots[1][0],'A',away),true);
   assert.deepEqual(await a.pair('A','B'),[503,3]);
   assert.equal(Plush.reward(slots[0][0]),3);
-  require('../den.js');
-  const D=window.SecretDen,at=Date.parse('2026-12-22T19:00:00+09:00');
+  const at=Date.parse('2026-12-22T19:00:00+09:00');
   assert.equal(Plush.payroll(at-1).total,0);
   let total=0;const histogram=[0,0,0,0,0,0];
   for(let i=0;i<10000;i++){
@@ -100,39 +99,6 @@ for(let i=0;i<8;i++){
     }
   }
   assert(histogram[1]>5500&&histogram[5]>50&&histogram[5]<150);
-  const paid=D.world(at,[12,15],away);
-  assert.equal(paid.sum,27+Plush.salary(20809));
-  assert.equal(paid.next.remaining,30-paid.sum);
-  const early=D.world(at-1,[15,8],away);
-  assert(D.stage(early,0,0).includes('z0 mine'));
-  assert.equal(early.next.remaining,7);
-  assert(!D.stage(D.world(at-1,[15,35],away),0,0).includes('z0 mine'));
-  const cast=new Set();
-  let quiet=0;
-  for(let i=0;i<7*24*60;i++){
-    const t=at+i*60000;
-    const state=D.world(t,[10,1490],away);
-    assert.equal(state.max,2);
-    if(!state.action.cast.length&&!Plush.offer(t,away))quiet++;
-    for(const k of state.action.cast){
-      assert(!/^(girl|boy):/.test(k));
-      if(k.startsWith('m'))assert(!Plush.offer(t,away));
-      if(!cast.has(k))assert(fs.existsSync(D.actor(k)),D.actor(k));
-      cast.add(k);
-    }
-  }
-  assert(quiet>0&&cast.has('m3'));
-  for(const [i,[threshold]] of D.levels.entries()){
-    const state=D.world(at-1,[threshold,0],away);
-    assert.equal(state.level,i);
-    assert.equal(state.sum,threshold);
-    const next=D.levels[i+1];
-    if(next){
-      assert.equal(state.next.title,next[1]);
-      assert.equal(state.next.remaining,next[0]-threshold);
-      assert(fs.existsSync(state.next.src));
-    }else assert.equal(state.next,null);
-    if(i)assert.equal(D.world(at-1,[0,threshold-1],away).level,i-1);
-  }
-  console.log('Trips, crops, 365 days of mole visits, three-coin claims, salary rollover, underground rooms OK',histogram,[...cast]);
+  assert.deepEqual(Plush.payroll(at),{last:20809,total:Plush.salary(20809),amount:Plush.salary(20809)});
+  console.log('Trips, crops, 365 days of coin offers, three-coin claims, salary rollover OK',histogram);
 })().catch(e=>{console.error(e);process.exitCode=1});

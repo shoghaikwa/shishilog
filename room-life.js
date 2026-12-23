@@ -199,7 +199,7 @@ window.createRoomLife=function(env){
   dialog.id='lifePanel';dialog.setAttribute('aria-labelledby','lifeTitle');
   const button=(key,txt,cls='')=>'<button type="button" class="'+cls+'" data-life="'+key+'">'+txt+'</button>';
   const cam=img('bg/play/18.webp');
-  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('bank',img('bg/den/f11.webp')+'地下室')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
+  bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('bank',img('bg/bank/0.webp')+'貯金箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
   bar.classList.toggle('lf-new',!local('guide-v8',false));
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
@@ -275,19 +275,17 @@ window.createRoomLife=function(env){
   }
   const coinButton=document.createElement('button');
   coinButton.type='button';coinButton.id='coinVisit';coinButton.hidden=true;
-  coinButton.setAttribute('aria-label','もぐ丸からコインを受け取る');
-  coinButton.innerHTML='<span aria-live="polite"></span><img alt=""><i aria-hidden="true"></i>';
+  coinButton.innerHTML='<span aria-live="polite"></span><img src="bg/play/17.webp" alt="">';
   room.append(coinButton);
   const speech=coinButton.querySelector('span');
   let checked='',checking='',claiming=false,thanks=false,retryAfter=0;
   function hideCoin(){
-    room.classList.remove('coinTime');
     coinButton.hidden=true;
   }
-  function positionMole(){
+  function positionCoin(){
     const rect=room.getBoundingClientRect();
     if(!rect.width)return;
-    const others=['#roomPetImg img','#roomCompanion img','#snowGuest','#floorHint'].map($)
+    const others=['#roomPetImg img','#roomCompanion img','#snowGuest'].map($)
       .filter(el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
       .map(el=>{const b=el.getBoundingClientRect();return [(b.left+b.width/2-rect.left)*100/rect.width,b.width*50/rect.width]});
     const gap=x=>Math.min(100,...others.map(([center,r])=>Math.abs(x-center)-r));
@@ -299,23 +297,9 @@ window.createRoomLife=function(env){
     speech.style.marginLeft=(Math.max(0,23-center)-Math.max(0,center-77))+'cqw';
   }
   function showOffer(){
-    positionMole();
-    const slot=coinButton.dataset.slot,big=P.reward(slot)===3;
-    const lines=['みつけた！','はい、どうぞ','掘れたよ〜','金ぴかだよ','今日は豊作','ここだけの話ね'];
-    const line=hh()>=22||hh()<5?'しーっ…寝てるからね':lines[(day()+Number(slot.at(-1)))%lines.length];
-    if(!coinButton.hidden){
-      if(!coinButton.disabled&&speech.textContent!==line)speech.textContent=line;
-      return;
-    }
-    const art=coinButton.querySelector('img');
-    const reveal=()=>{
-      if(coinButton.dataset.slot!==slot||thanks||claiming)return;
-      art.src='bg/den/m'+(big?8:1)+'.webp';
-      speech.textContent=line;coinButton.disabled=false;
-    };
-    coinButton.disabled=true;art.src='bg/den/m0.webp';speech.textContent='…';
-    coinButton.setAttribute('aria-label','もぐ丸からコインを'+(big?3:1)+'枚受け取る');
-    if(env.motion())setTimeout(reveal,1100);else reveal();
+    positionCoin();
+    speech.textContent='';
+    coinButton.setAttribute('aria-label','コインを'+P.reward(coinButton.dataset.slot)+'枚拾う');
   }
   async function coinVisit(now){
     if(!vault||claiming||thanks)return;
@@ -327,7 +311,7 @@ window.createRoomLife=function(env){
     }
     const id=name+'/'+slot;
     if(checked===id){
-      if(!coinButton.hidden)showOffer();
+      if(!coinButton.hidden)positionCoin();
       return;
     }
     if(checking===id||now<retryAfter)return;
@@ -341,7 +325,6 @@ window.createRoomLife=function(env){
       coinButton.dataset.slot=slot;
       showOffer();
       coinButton.hidden=false;
-      room.classList.add('coinTime');
     }catch{retryAfter=Date.now()+30000}
     finally{if(checking===id)checking=''}
   }
@@ -350,14 +333,13 @@ window.createRoomLife=function(env){
     if(claiming||thanks||coinButton.hidden||coinButton.disabled)return;
     const slot=coinButton.dataset.slot,name=env.name();
     if(checked!==name+'/'+slot)return hideCoin();
-    claiming=true;speech.textContent='お届け中…';
+    claiming=true;speech.textContent='貯金中…';
     try{
       const won=await vault.claim(slot,name,away);
       updateBanks(true);
-      speech.textContent=won?P.reward(slot)+'枚！ また掘ってくるね':'受け取り済みだよ';
-      coinButton.querySelector('img').src='bg/den/m2.webp';
+      speech.textContent=won?P.reward(slot)+'枚 貯金したよ':'受け取り済みだよ';
       if(won&&env.motion()){
-        const drop=document.createElement('span');drop.className='denDrop';room.append(drop);
+        const drop=document.createElement('span');drop.className='bankDrop';room.append(drop);
         const left=Number(coinButton.dataset.center);
         drop.style.setProperty('--from',(left-45.5)+'cqw');
         setTimeout(()=>drop.remove(),1200);
@@ -369,44 +351,22 @@ window.createRoomLife=function(env){
   });
   const banks=document.createElement('button');
   banks.id='roomBanks';banks.type='button';banks.dataset.life='bank';
-  banks.setAttribute('aria-label','貯金箱と地下室を見る');
+  banks.setAttribute('aria-label','貯金の合計を見る');
   banks.addEventListener('click',click);room.append(banks);
   let bankKey='',totals,bankTime=0,bankRequest=0,bankFailed=false;
-  const D=window.SecretDen;
-  const floorHint=document.createElement('button');
-  floorHint.type='button';floorHint.dataset.life='bank';floorHint.id='floorHint';floorHint.hidden=true;
-  floorHint.setAttribute('aria-label','地下室をのぞく');floorHint.addEventListener('click',click);room.append(floorHint);
-  let denZone=-1,denSignature='',unveiled='',denStart=-1;
-  function syncDen(){
-    if(!D)return;
-    const state=D.world(Date.now(),totals||[0,0],away);
-    const below=state.lion&&!room.matches('.away,.tending,.busy,.showtime,.replaying');
-    room.classList.toggle('downstairs',below);
-    floorHint.hidden=!below;
-    if(below)floorHint.textContent=state.action.cast.includes('l2')?'♪ 〜 ♫':'コトコト…';
-    room.classList.toggle('denSnow',state.action.cast.includes('snow'));
+  function syncSavings(){
     if(page!=='bank'||!dialog.open)return;
-    if(!totals){$('#denProgress').replaceChildren();$('#denStage').replaceChildren();$('#denNav').replaceChildren();$('#denPay').replaceChildren();$('#denReveal').replaceChildren();return}
-    const {level,pay,max,action,sum,next}=state;
-    const zone=denZone>=0&&denZone<=max?denZone:action.zone;
-    const sig=[sum,level,zone,action.line,pay.last,bankKey].join('|');
-    if(denSignature===sig)return;
-    denSignature=sig;
-    const key='den-seen-'+env.name();
-    const seen=local(key,0);
-    if(level>seen){
-      unveiled=D.levels.slice(seen+1,level+1).map(row=>row[1]).join('、');
-      denStart=seen;save(key,level);
-    }
-    $('#denReveal').textContent=unveiled?'新しく仲間入り　'+unveiled:'';
-    $('#denStage').innerHTML=D.stage(state,zone,denStart<0?level:denStart);
-    $('#denNav').innerHTML=max?D.titles.slice(0,max+1).map((title,i)=>button('zone-'+i,title,i===zone?'chosen':'')).join(''):'';
-    $('#denProgress').innerHTML='<section class="denJars">'+jar(totals[0])+
-      '<div>貯金の合計<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>ふたりの分 ＋ お給料</small></div>'+jar(totals[1])+'</section>'+
-      (next?'<div class="denNext">'+img(next.src)+'<div><small>次のお楽しみ</small>'+next.title+'</div><b>あと'+next.remaining.toLocaleString('ja-JP')+'枚</b></div>':
-      '<div class="denNext">地下室の設備がすべてそろったよ！</div>');
-    $('#denPay').innerHTML=img('room-poses/till.webp')+'<span>しし丸のお給料<small>'+
-      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'今日の19時から毎日、自動で貯金するよ')+'</small></span>';
+    const progress=$('#bankProgress'),salary=$('#bankPay');
+    if(!totals){progress.replaceChildren();salary.replaceChildren();delete progress.dataset.key;return}
+    const pay=P.payroll(Date.now()),key=[...totals,pay.last,day()].join();
+    if(progress.dataset.key===key)return;
+    progress.dataset.key=key;
+    const sum=totals[0]+totals[1]+pay.total;
+    progress.innerHTML='<section class="bankJars">'+jar(totals[0])+
+      '<div>貯金の合計<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>ふたりの分 ＋ お給料</small></div>'+jar(totals[1])+'</section>';
+    const coins=Array.from({length:pay.amount},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
+    salary.innerHTML='<div class="payLion">'+img('room-poses/till.webp')+coins+'</div><span>しし丸のお給料<small>'+
+      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'毎日19時に1〜5枚を自動で貯金するよ')+'</small></span>';
   }
   // The same clear glass at every stage. Logarithmic fill keeps small gaps subtle.
   const jarArt='bg/bank/0.webp';
@@ -417,15 +377,15 @@ window.createRoomLife=function(env){
       const row=Math.floor(i/4),x=[31,53,42,64][i%4]+(row%2?1:-2),y=9+row*4.8+(i%3);
       pile+='<i style="left:'+x+'%;bottom:'+y+'%;rotate:'+(i*17%23-11)+'deg"></i>';
     }
-    return '<span class="denJar">'+img(jarArt)+pile+'</span>';
+    return '<span class="bankJar">'+img(jarArt)+pile+'</span>';
   }
   function renderBanks(){
-    syncDen();
+    syncSavings();
     const view=$('#bankView');
     if(!view)return;
     if(!env.name()){view.innerHTML=tip('アルバム上部のベルから、自分の名前を決めてね。');return}
     const retry=bankFailed?tip(totals?'前回確認した貯金です。':'貯金を確認できませんでした。')+button('bank','もう一度読み込む','lf-soft'):'';
-    if(!totals){view.innerHTML=retry||tip('地下室のあかりをつけています…');return}
+    if(!totals){view.innerHTML=retry||tip('貯金を確認しています…');return}
     view.innerHTML=retry;
   }
   async function updateBanks(force=false){
@@ -433,7 +393,6 @@ window.createRoomLife=function(env){
     const name=env.name(),partner=env.partner?.(),key=JSON.stringify([name,partner]);
     if(key!==bankKey){
       bankKey=key;bankTime=0;bankRequest++;totals=null;bankFailed=false;
-      denSignature='';unveiled='';denStart=-1;
       banks.replaceChildren();delete banks.dataset.counts;renderBanks();
     }
     if(!name||(!force&&Date.now()-bankTime<60000))return;
@@ -452,10 +411,8 @@ window.createRoomLife=function(env){
     renderBanks();
   }
   function bankPage(){
-    denZone=-1;denSignature='';unveiled='';denStart=-1;
-    paint('bank','秘密の地下室','<div id="denStage"></div><div id="denNav"></div>'+
-      '<div id="denReveal" role="status"></div><div id="denProgress"></div><div id="bankView"></div><div id="denPay"></div>'+
-      button('coinGuide','もぐ丸と地下室の使い方','lf-soft'));
+    paint('bank','ふたりの貯金箱','<div id="bankProgress"></div><div id="bankView"></div><div id="bankPay"></div>'+
+      button('coinGuide','コインの集め方を見る','lf-soft'));
     updateBanks(true);renderBanks();
   }
   // One answer per person, overwritten on their next play. No presence or read flag.
@@ -560,7 +517,7 @@ window.createRoomLife=function(env){
     paint('home','今日の部屋',
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+
-      card('bank',img('bg/den/f11.webp'),'地下室','中をのぞく')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
+      card('bank',img('bg/bank/0.webp'),'貯金箱','合計を見る')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
       card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-tools">'+button('snap','撮る')+button('celestial','今日の天体')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
@@ -582,22 +539,15 @@ window.createRoomLife=function(env){
         'しし丸や遊びに来た子をタップすると、ひとこと話してくれます。',
         '左の窓をタップすると、しし丸が外の様子を教えてくれます。右の赤いポストからは「おてがみ」を開けます。'
       ],'朝8時から夜7時までは郵便屋さん。配達中は留守にします。夜10時から朝5時まではおやすみです。')+
-      topic(img('bg/den/m1.webp'),'もぐ丸からコインをもらう','黄色いヘルメットが目印',[
-        '床からもぐ丸が顔を出したら、金貨を差し出すまでちょっと待ってね。金貨を持ったもぐ丸をタップすると、自分の瓶に入ります。',
-        '昼も夜も、1日に6回、20分ずつ遊びに来ます。いつもは1枚。たまに3枚くれることも！',
-        'ふたりとも、同じ時間に1回ずつ受け取れます。先に取っても相手の分は残ります。'
-      ],'しし丸が眠っていても大丈夫。もぐ丸を見かけたときだけ、そっとタップしてね。',null,null,'rg-coins')+
+      topic(img('bg/play/17.webp'),'コインを拾う','部屋に金貨が現れたらタップ',[
+        '金貨は1日6回、20分ずつ現れます。タップすると自分の瓶に1枚、たまに3枚入ります。',
+        'ふたりとも同じ時間に1回ずつ拾えます。先に拾っても相手の分は残ります。'
+      ],'見つけたときだけで大丈夫。開かなかった日も、しし丸がお給料を貯めてくれます。',null,null,'rg-coins')+
       topic(img('bg/bank/0.webp'),'ふたりの貯金箱','棚の左が自分、右が相手',[
         '棚に並ぶガラス瓶の中に、少しずつ金貨が積もります。どちらのスマホでも、自分の瓶が左に見えます。',
-        'しし丸も毎日19時に、お給料から1〜5枚を地下室のために貯めます。1枚の日が多く、5枚なら大当たり！',
+        'しし丸も毎日19時に、お給料から1〜5枚を貯めます。1枚の日が多く、5枚なら大当たり！',
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
-      ],'これまでのコインもそのまま。部屋が変わっても貯金は減りません。')+
-      topic(img('bg/den/f11.webp'),'秘密の地下室','部屋の下の「地下室」をタップ',[
-        '棚の瓶からも入れます。最初は炭鉱ですが、少しずつ部屋に変わります。「貯金の合計」は、ふたりのコインとしし丸のお給料を合わせた枚数です。',
-        '「次のお楽しみ」には、次に増える家具や場所と、あと何枚で手に入るかが出ます。貯まると自動で部屋が変わります。',
-        '床から物音や音符が出たら、しし丸が地下にいる合図。タップして、何をしているか見てみよう。',
-        '場所の名前が並んだら、タップで移動できます。もぐ丸は炭鉱の奥に出かけることもあります。'
-      ],'しばらくお休みしても、増えたものは次に地下室を開いたときにお知らせします。','bank','地下室をのぞく')+
+      ],'棚の瓶か「貯金箱」をタップすると、ふたりのコインとお給料を合わせた枚数がわかります。','bank','貯金箱を見る')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
         '部屋の下の「撮る」をタップ。その瞬間の部屋がミニチェキになります。',
         '「この端末に残す」を押すと、「今日の部屋」の「観察アルバム」で見返せます。',
@@ -696,13 +646,13 @@ window.createRoomLife=function(env){
       {
         copy($('#awaySign'),'bg/home/away.webp');
         copy($('#roomCompanion img'),$('#roomCompanion img').src);
-        if(!snowGuest.hidden&&!room.matches('.denSnow')){
+        if(!snowGuest.hidden){
           const guest=snowGuest.querySelector('img');
           copy(guest,guest.src);
         }
         if(live){
           const a=$('#gardenLive'),b=a.cloneNode();b.getContext('2d').drawImage(a,0,0);copy(a,b);
-        }else if(!room.matches('.downstairs'))copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
+        }else copy($('#roomPetImg img'),$('#roomPetImg img').src,$('#roomPet').classList.contains('flip'));
       }
     }
     const caption=!snowGuest.hidden?(lastSky==='snow'?'雪の日のお客さん':'小さなお客さん'):room.classList.contains('away')?'配達に行ってきます':sleep?'おやすみなさい':'しし丸の部屋';
@@ -794,7 +744,6 @@ window.createRoomLife=function(env){
   async function action(key){
     if(pending)return;
     if(key==='dismiss')return dismiss();
-    if(/^zone-[012]$/.test(key)&&page==='bank'){denZone=Number(key.at(-1));syncDen();return}
     if(key==='bank'){if(scene)dismiss();return bankPage()}
     if(scene)dismiss();
     if(key==='close'){dialog.close();return}
@@ -869,7 +818,7 @@ window.createRoomLife=function(env){
 
     snowRest(now);
     coinVisit(now);
-    syncDen();
+    syncSavings();
     updateBanks();
     const g=garden(),minute=Math.floor(now/60000),tm=minute%20;
     if(!pending&&dialog.open&&g.key!==gardenKey&&page==='garden')gardenPage();
