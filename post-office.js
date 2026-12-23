@@ -144,5 +144,10 @@ window.PostOffice=(()=>{
     return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,hand,delivery:true,
       departing:phase<.19,progress:(phase-start)/(end-start),goal:event(day)};
   }
-  return {towns,rooms,vehicles,limits,coins,ride,balance,route};
+  // Each purchase starts a new level, superseding the previous shared selection.
+  function selectedRoom(level,choice){
+    if(choice?.level!==level||!Number.isInteger(choice.id)||choice.id<0||choice.id>level)return level;
+    return choice.id;
+  }
+  return {towns,rooms,vehicles,limits,coins,ride,balance,route,selectedRoom};
 })();

@@ -1,6 +1,6 @@
 {
-const BUILD='20261223163608';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='15.8';
+const BUILD='20261223190941';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='15.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2098,9 +2098,16 @@ sheet.addEventListener('click',async e=>{
   else if(k==='peel'&&x){stDraft.splice(stSel,1);stSel=-1;drawStk()}
   else if(k==='save'){await save({stickers:stDraft.map(({s,x,y,w,r})=>({s,x,y,w,r}))},stDraft.length?'シールを貼りました':'シールをはがしました')}
 });
+// Broadcast only an invalidation. Read the selection and ownership from authenticated storage.
+let activityChannel;
+function notifyRoomChange(){
+  activityChannel?.send?.({type:'broadcast',event:'room-changed',payload:{}}).catch(()=>{});
+}
 function startActs(){
   $('#bellBtn').hidden=false;$('#boxBtn').hidden=false;loadActs();startMail();try{roomStart()}catch(e){}
-  sb.channel('activity-live').on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
+  activityChannel=sb.channel('activity-live');
+  activityChannel.on('broadcast',{event:'room-changed'},()=>life?.refreshRoom())
+    .on('postgres_changes',{event:'*',schema:'public',table:'activity'},()=>{clearTimeout(actT);actT=setTimeout(loadActs,400)}).subscribe();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadActs()});
   setInterval(()=>{if(document.visibilityState==='visible')loadActs()},60e3);
   if(!myName)afterLaunch(()=>{if(!dlg.open)askName(null)},900);
@@ -3276,7 +3283,7 @@ function roomStart(){
   roomPose(roomShift()[1][0]);scheduleAlbumDay();
   life=window.createRoomLife?.({
     esc,motion:motionOK,canTend:()=>home.visible&&!roomBusy&&!dlg.open&&!$('#splash')&&!$('#briefing'),away:deliverySlot,coinBucket:sb.storage.from(BUCKET),
-    profile:()=>profile,sync:syncProfile,name:()=>myName,
+    profile:()=>profile,sync:syncProfile,name:()=>myName,notifyRoomChange,
     partner:()=>acts.find(a=>a.actor&&a.actor!=='だれか'&&a.actor!==myName)?.actor||letters.find(l=>l.sender&&l.sender!==myName)?.sender,
     photos:()=>photos.filter(p=>!p.deleted&&!p.letterOnly&&!p.busy&&!isDraft(p)&&!p.queued),
     guest:()=>home.current[1],weather:()=>roomWx,

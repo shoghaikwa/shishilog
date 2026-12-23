@@ -245,7 +245,7 @@ window.createRoomLife=function(env){
   async function write(kind,value){
     if(kind!=='Harvest'&&!env.name())throw Error('先にベルの設定で名前を決めてね');
     if(inFlight)await inFlight;
-    try{await env.sync({[kind==='Harvest'?'sl'+kind:keyFor(kind)]:value});refreshed=Date.now();tick(true)}
+    try{await env.sync({[kind==='Harvest'||kind==='HomeStyle'?'sl'+kind:keyFor(kind)]:value});refreshed=Date.now();tick(true)}
     catch{throw Error('保存できませんでした。電波の良い所でもう一度お試しください')}
   }
   const P=window.Plush,J=window.Journeys;
@@ -373,14 +373,17 @@ window.createRoomLife=function(env){
   function syncSavings(){
     if(ledger){
       game=O.balance(ledger,Date.now());
-      const choice=local('home-style',null);
-      const style=choice?.level===game.level&&O.rooms[choice.id]&&choice.id<=game.level?choice.id:game.level;
+      const style=O.selectedRoom(game.level,env.profile().slHomeStyle);
       if(room.dataset.style!==String(style||'')){
         room.dataset.style=String(style||'');
         room.style.setProperty('--interior','url('+O.rooms[style].src+')');
         if(style)room.style.setProperty('--dark-interior','url(bg/route/off'+(style+2)+'.webp)');
         else room.style.removeProperty('--dark-interior');
       }
+    }
+    if(page==='rooms'&&dialog.open&&game&&!bankFailed&&!purchasing&&shopKey!==shopState()){
+      const top=dialog.scrollTop;
+      roomPage();dialog.scrollTop=top;
     }
     if(page!=='bank'||!dialog.open)return;
     const progress=$('#bankProgress'),salary=$('#bankPay');
@@ -447,13 +450,28 @@ window.createRoomLife=function(env){
       button('coinGuide','コインの集め方を見る','lf-link'));
     updateBanks(true);renderBanks();
   }
-  let workController;
+  let roomTimer;
+  function refreshRoom(){
+    clearTimeout(roomTimer);
+    roomTimer=setTimeout(async()=>{
+      if(document.hidden)return;
+      if(inFlight)await inFlight;
+      if(purchasing||pending)return refreshRoom();
+      refresh();
+      updateBanks(true);
+    },250);
+  }
+  window.addEventListener('online',refreshRoom);
+  let workController,shopKey;
+  const shopState=()=>[game.level,game.cash,room.dataset.style].join('/');
+
   function roomPage(){
     if(!game||bankFailed){bankPage();return notice('貯金の読み込み後にもう一度お試しください。')}
+    shopKey=shopState();
     const selected=Number(room.dataset.style||0);
     paint('rooms','部屋の改装',
       '<div class="shopHead">使えるコイン　<strong>'+game.cash+' 枚</strong></div>'+
-      tip('上から順に改装できます。購入はふたりで共有。<br>解放した部屋は、端末ごとに無料で切り替えられます。')+
+      tip('どちらかが選んだ部屋が、ふたりの画面に表示されます。<br>解放済みの部屋には無料で戻れます。')+
       O.rooms.map(({name,src,price},i)=>{
         const owned=i<=game.level,next=i===game.level+1,ready=next&&game.cash>=price;
         const label=selected===i?'使用中':owned?'切り替える':ready?'改装する':next?'あと'+(price-game.cash)+'枚':'未解放';
@@ -467,8 +485,19 @@ window.createRoomLife=function(env){
     if(!game||purchasing)return;
     const id=Number(key.split('-')[1]),r=O.rooms[id];
     if(key.startsWith('use-')&&id<=game.level){
-      if(!save('home-style',{level:game.level,id}))return notice('部屋の設定を保存できませんでした');
-      syncSavings();dialog.close();return;
+      if(page!=='rooms')return;
+      const rev=generation;
+      purchasing=true;
+      const btn=dialog.querySelector('[data-life="'+key+'"]');
+      btn.textContent='変更中…';
+      try{
+        await write('HomeStyle',{level:game.level,id});
+        env.notifyRoomChange?.();
+        if(rev===generation)dialog.close();
+      }catch(err){
+        if(rev===generation){btn.textContent='切り替える';btn.closest('.house').after($('#lifeMsg'));notice(err.message)}
+      }finally{purchasing=false}
+      return;
     }
     if(game.level+1!==id||game.cash<r.price||bankFailed)return bankPage();
     if(key.startsWith('confirm-')){
@@ -482,12 +511,13 @@ window.createRoomLife=function(env){
     try{
       notice('改装を確認しています…');
       const bought=await vault.upgrade(env.name(),env.partner?.(),id);
+      if(bought)env.notifyRoomChange?.();
       await updateBanks(true);
       if(rev!==generation)return;
       if(!game||game.level<id||bankFailed)return bankPage();
       paint('finished',bought?'改装できました':'ふたりの部屋に追加済み',
         '<section class="house unveiled">'+img(r.src)+'<h3>'+r.name+'</h3></section>'+
-        tip('使えるコイン　'+game.cash+'枚')+button('use-'+id,'部屋を見に行く','lf-primary'),'rooms');
+        tip('使えるコイン　'+game.cash+'枚')+button('close','部屋を見に行く','lf-primary'),'rooms');
     }finally{purchasing=false}
   }
   function fleetPage(){
@@ -737,7 +767,7 @@ window.createRoomLife=function(env){
       topic(img('bg/route/home1.webp'),'部屋を改装する','貯金箱から新しい部屋へ',[
         '「貯金箱」から「部屋を改装する」を開きます。最初の改装は25枚。写真と価格を確認して購入します。',
         'ふたりの残高から一度だけ引かれ、ふたりとも使えるようになります。乗り物を決める累計は減りません。',
-        '購入済みの部屋には無料で戻れます。部屋の切り替えはこの端末だけに反映されます。'
+        'どちらかが改装したり「切り替える」を押したりすると、ふたりとも同じ部屋になります。購入済みの部屋には何度でも無料で戻れます。'
       ],'','bank','貯金箱へ')+
       topic(img('room-poses/wave.webp'),'しし丸に話しかける','部屋の中でタップできる場所',[
         'しし丸や遊びに来た子をタップすると、ひとこと話してくれます。',
@@ -1080,7 +1110,7 @@ window.createRoomLife=function(env){
   }
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){checked='';hideCoin();dismiss();endCare()}
-    else{if(Date.now()-refreshed>12000)refresh();tick(true)}
+    else{refreshRoom();tick(true)}
   });
-  return {care,endCare,enrich,remember,tick,observeSky,rare,dialog,story};
+  return {care,endCare,enrich,remember,tick,observeSky,rare,dialog,story,refreshRoom};
 };

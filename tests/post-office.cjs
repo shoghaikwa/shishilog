@@ -19,6 +19,11 @@ const core=new Function('const self={addEventListener(){}};'+fs.readFileSync('sw
 assert.equal(new Set(core).size,core.length);
 for(const file of core)assert(fs.existsSync(file),file);
 for(const r of O.rooms)assert(core.includes(r.src));
+assert.equal(O.selectedRoom(1),1);
+assert.equal(O.selectedRoom(1,{level:1,id:0}),0);
+assert.equal(O.selectedRoom(2,{level:1,id:0}),2);
+assert.equal(O.selectedRoom(1,{level:1,id:2}),1);
+assert.equal(O.selectedRoom(2,{level:2,id:1}),1);
 assert.equal(O.towns.length,20);
 for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
 assert(core.includes('bg/route/sign.webp'));
