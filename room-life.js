@@ -536,7 +536,8 @@ window.createRoomLife=function(env){
       button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
     updateBanks(true);
     const rev=generation,street=$('#street'),courier=$('#courier');
-    const strip=street.querySelector('.streetscape'),[oldHouse,newHouse]=strip.querySelectorAll('img');
+    const strip=street.querySelector('.streetscape');
+    let [oldHouse,newHouse]=strip.querySelectorAll('img');
     const [still,clip]=courier.children,atlas=clip.firstElementChild;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const controller=workController=new AbortController();
@@ -558,11 +559,16 @@ window.createRoomLife=function(env){
       if(replay&&actual.live)return workPage();
       const r=replay?O.route(replayStart+(performance.now()-started)*3,tier):actual;
       const {live,pose,town,progress:p}=r,motion=!reduced.matches;
-      const key=[live,r.done,town,r.idx,pose,r.day,tier,game?.gross,bankFailed].join('/');
+      const {block,pan,left,right,travel}=O.streetView(r,motion);
+      const key=[live,r.done,town,r.idx,pose,r.day,tier,block,game?.gross,bankFailed].join('/');
       if(street.dataset.key!==key){
         street.dataset.key=key;
-        // Reuse the previous destination while sorting. Preload the next door before departure.
-        for(const [el,id] of [[oldHouse,r.from],[newHouse,town]]){
+        // Keep the decoded house on screen. Only recycle the one that scrolled off.
+        if(newHouse.getAttribute('src')==='bg/route/town'+left+'.webp'){
+          strip.insertBefore(newHouse,oldHouse);
+          [oldHouse,newHouse]=[newHouse,oldHouse];
+        }
+        for(const [el,id] of [[oldHouse,left],[newHouse,right]]){
           const src='bg/route/town'+id+'.webp';
           if(el.getAttribute('src')!==src)el.src=src;
         }
@@ -584,9 +590,8 @@ window.createRoomLife=function(env){
         const next=game&&O.limits[game.tier+1];
         $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
       }
-      const ride=pose==='ride',approach=pose==='carry'||pose==='walk',back=pose==='back';
+      const ride=pose==='ride',approach=pose==='carry'||pose==='walk',leave=pose==='leave';
       const u=motion?p:.5;
-      const pan=ride&&live?(motion?ease(p):Number(p>=.5)):r.departing?0:1;
       if(pan!==lastPan){
         lastPan=pan;
         strip.lastElementChild.style.opacity=String(Math.min(1,pan*12,(1-pan)*12));
@@ -595,19 +600,18 @@ window.createRoomLife=function(env){
       if(courier.hidden===live)courier.hidden=!live;
       if(live){
         // One fixed, clipped texture. Move the camera and actor without laying out the street.
-        const travel=ride?pan:approach?ease(Math.min(1,u*1.65)):back?ease(u):0;
-        const walking=back||approach||(ride&&!tier);
-        let x=ride?24+24*travel:approach?48+20*travel:back?68-44*travel:r.phase>=.54?68:24;
+        const walking=leave||approach||(ride&&!tier);
+        let x=61;
         let y=0,scale=1,angle=0,cell=-1;
         if(walking){
           // Tie each footfall to distance covered, including the street moving underfoot.
-          const stride=travel*(ride?20:back?10:5);
+          const stride=(motion?travel:0)*(ride?12:4);
           const lift=Math.sin(stride*Math.PI);
           cell=approach&&r.box?[1,0,1,2][Math.floor(stride*2)%4]:9+(Math.floor(stride*4)+2)%8;
           if(approach&&travel===1)cell=r.box?3:6;
           if(motion){y=lift*lift*1.4;angle=1.8*lift}
         }else if(ride){
-          if(tier>=5){y=20+17*Math.sin(Math.PI*travel);scale=.70}
+          if(tier>=5){const lift=motion?Math.sin(Math.PI*travel):1;y=37*lift;scale=1-.30*lift}
           else if(tier>=2)scale=.86;
           if(motion)angle=Math.sin(r.sec*5)*1.2;
         }else if(pose==='letter'||pose==='box'){
@@ -626,17 +630,16 @@ window.createRoomLife=function(env){
             lastCell=cell;
           }
         }else{
-          const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':ride?O.ride(tier):pose==='walk'||back?O.ride(0):'room-poses/'+pose+'.webp';
+          const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':ride?O.ride(tier):pose==='walk'||leave?O.ride(0):'room-poses/'+pose+'.webp';
           if(still.getAttribute('src')!==src)still.src=src;
         }
         const act=walking?'walk':ride?'drive':pose;
         if(courier.dataset.act!==act)courier.dataset.act=act;
-        courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+(back?-scale:scale)+','+scale+') rotate('+angle+'deg)';
+        courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+scale+') rotate('+angle+'deg)';
       }
-      if(live&&motion&&(ride||approach||back||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
+      if(live&&motion&&(ride||approach||leave||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
       else timer=setTimeout(frame,live?100:800);
     }
-    function ease(t){return t*.6+.4*t*t*(3-2*t)}
     frame();
   }
   // One answer per person, overwritten on their next play. No presence or read flag.

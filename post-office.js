@@ -129,7 +129,7 @@ window.PostOffice=(()=>{
       [.65,box?'box':'letter','お届け中',hand?'郵便です。こちらにサインをお願いします！':'ポストの奥まで、そっと入れるよ。'],
       [.74,hand?'write':'stamp','配達完了',hand?'サインをいただいて、直接お渡ししたよ。':'ポストに入れたよ。気づいてくれるかな？'],
       [.86,extra,'配達のひとこま',extra==='tea'||extra==='stretch'?detail:line],
-      [1,'back','配達を終えて',ending]
+      [1,idx===count-1?'salute':'leave','配達を終えて',ending]
     ];
     const i=Math.max(0,steps.findIndex(s=>s[0]>phase)),[end,pose,title,say]=steps[i],start=steps[i-1]?.[0]||0;
     const finalising=live&&(phase>=1||elapsed<14400&&elapsed>=morning*span);
@@ -144,10 +144,26 @@ window.PostOffice=(()=>{
     return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,hand,delivery:true,
       departing:phase<.19,progress:(phase-start)/(end-start),goal:event(day)};
   }
+  // A whole house is one unit of forward travel. Keep the same view across
+  // the delivery counter rollover, route checks, and the midday break.
+  function streetView(r,motion){
+    const ride=r.pose==='ride',approach=r.pose==='walk'||r.pose==='carry',leave=r.pose==='leave';
+    const t=approach?Math.min(1,r.progress*1.65):r.progress;
+    const travel=t*t*(3-2*t);
+    const paused=!r.delivery&&r.delivered<r.count;
+    let distance=r.idx+1;
+    if(r.departing||paused)distance=r.idx+.18;
+    else if(ride)distance=r.idx+.18+.60*travel;
+    else if(approach)distance=r.idx+.78+.22*travel;
+    else if(leave)distance+=.18*travel;
+    if(!motion)distance=Math.round(distance);
+    const block=Math.floor(distance);
+    return {block,pan:distance-block,left:address(r.day,block-1),right:address(r.day,block),travel};
+  }
   // Each purchase starts a new level, superseding the previous shared selection.
   function selectedRoom(level,choice){
     if(choice?.level!==level||!Number.isInteger(choice.id)||choice.id<0||choice.id>level)return level;
     return choice.id;
   }
-  return {towns,rooms,vehicles,limits,coins,ride,balance,route,selectedRoom};
+  return {towns,rooms,vehicles,limits,coins,ride,balance,route,streetView,selectedRoom};
 })();

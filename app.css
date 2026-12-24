@@ -2333,7 +2333,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #street[data-light=rain]::before{background:repeating-linear-gradient(108deg,#f5ffff50 0 1px,transparent 1px 27px),#223b593b}
 .streetscape{position:absolute;inset:0;z-index:-1;will-change:transform}
 .streetscape img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
-.streetscape img+img{left:calc(100% - 1px);width:calc(100% + 1px)}
+.streetscape img+img{left:100%}
 .streetscape i{position:absolute;bottom:23%;left:100%;translate:-43%;height:126%;aspect-ratio:1/2;background:url(bg/route/cypress.webp) center/contain no-repeat;filter:drop-shadow(.5cqw .4cqw .4cqw #30201166)}
 #district{position:absolute;top:5%;left:3%;color:#fff2ce;background:linear-gradient(#844725,#532b17);border:1px solid #e9ba74;border-radius:5px;box-shadow:inset 0 0 0 2px #51280c77,0 2px 4px #43210666;padding:6px 8px;font-size:clamp(11px,3.3cqw,15px);font-weight:700;letter-spacing:.04em}
 #district::before,#district::after{content:'';display:inline-block;vertical-align:middle;width:4px;height:4px;margin:0 5px;background:#efbf6f;border-radius:50%;box-shadow:0 1px #401c0c}

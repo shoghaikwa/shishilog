@@ -72,11 +72,18 @@ for(let tier=0;tier<7;tier++){
   assert.equal(O.route(start,tier).live,true);
   assert.equal(O.route(end,tier).done,true);
   assert.equal(O.route(end,tier).live,false);
-  let prev=0;
+  let prev=0,lastView;
   for(let n=0;n<39600;n++){
     const r=O.route(start+n*1000,tier);
     assert(r.live&&r.progress>=0&&r.progress<=1);
     assert(r.delivered>=prev&&r.delivered<=prev+1&&r.delivered<=r.count);
+    const view=O.streetView(r,true);
+    if(lastView){
+      const delta=view.block-lastView.block+view.pan-lastView.pan;
+      assert(delta>=-1e-9&&delta<.14,'street jumped at '+tier+' / '+n);
+      assert.equal(view.left,view.block===lastView.block?lastView.left:lastView.right);
+    }
+    lastView=view;
     prev=r.delivered;
     scenes.add(r.pose);
     if(n>=14400&&n<16200)assert(r.title.includes('お昼休み'));
@@ -84,7 +91,7 @@ for(let tier=0;tier<7;tier++){
   assert.equal(prev,O.route(end,tier).count);
 }
 for(const k of scenes){
-  if(['ride','walk','back'].includes(k))continue;
+  if(['ride','walk','leave'].includes(k))continue;
   assert(core.includes((k.startsWith('rare')?'bg/life/':'room-poses/')+k+'.webp'),k);
 }
 assert.equal(new Set(Array.from({length:49},(_,i)=>O.route(start+i*86400000,0).goal[0])).size,7);
