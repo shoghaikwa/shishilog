@@ -2322,9 +2322,6 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 .mint img{display:block;width:75%;margin:0 auto 4px}
 .mint span{font-size:12px;color:#ffebc5}
 #lifePanel .mint small{font-size:10px;margin:0}
-#street:has(#courier[data-act=stamp]:not([hidden]))::after{content:'配達済';position:absolute;right:5%;top:8%;font-weight:bold;rotate:-12deg;border:3px double #a32d1c;border-radius:9px;color:#a32d1c;background:#fff4dfeb;padding:4px 9px;font-size:14px}
-@media(prefers-reduced-motion:no-preference){#street:has(#courier[data-act=stamp]:not([hidden]))::after{animation:stampDelivery .36s ease-in}}
-@keyframes stampDelivery{from{scale:1.6;opacity:0}80%{scale:.9}}
 #dispatch,.house{border-radius:20px;overflow:hidden;background:#fff3da;color:#522d1e}
 #street{position:relative;aspect-ratio:1.51;background:center/cover;overflow:hidden;isolation:isolate;container-type:inline-size}
 #street::before{content:'';position:absolute;inset:0}
@@ -2337,19 +2334,53 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 .streetscape img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
 .streetscape img+img{left:100%}
 .streetscape i{position:absolute;bottom:23%;left:100%;translate:-43%;height:126%;aspect-ratio:1/2;background:url(bg/route/cypress.webp) center/contain no-repeat;filter:drop-shadow(.5cqw .4cqw .4cqw #30201166)}
-#district{position:absolute;top:5%;left:3%;color:#fff2ce;background:linear-gradient(#844725,#532b17);border:1px solid #e9ba74;border-radius:5px;box-shadow:inset 0 0 0 2px #51280c77,0 2px 4px #43210666;padding:6px 8px;font-size:clamp(11px,3.3cqw,15px);font-weight:700;letter-spacing:.04em}
-#district::before,#district::after{content:'';display:inline-block;vertical-align:middle;width:4px;height:4px;margin:0 5px;background:#efbf6f;border-radius:50%;box-shadow:0 1px #401c0c}
 
 #courier{position:absolute;inset:0;transform-origin:50% 95%;pointer-events:none;will-change:transform}
 #courier>img,#courier>div{position:absolute;bottom:5%;left:50%;translate:-50% 0;height:49%;width:auto;max-width:48%;object-fit:contain;object-position:bottom}
 #courier>div{aspect-ratio:1;overflow:hidden}
 #courier>div img{display:block;width:300%;height:600%;max-width:none;will-change:transform}
 #courier::before{content:'';position:absolute;bottom:3%;left:39%;width:22%;height:5%;background:radial-gradient(ellipse,#301c0e66,transparent 70%)}
-.report{padding:10px 12px 12px;line-height:1.55}
-#task{font-size:13px;color:#9c4827;letter-spacing:.08em}
-#mailName{font-weight:800;font-size:clamp(16px,4.7vw,19px);margin:2px 0 3px}
-#quote{font-weight:600;font-size:clamp(13px,3.8vw,15px);text-wrap:balance;line-break:strict}
-#mailName:not([hidden])+#quote{min-height:3.1em;display:grid;align-items:center}
+#street #district{position:absolute;top:5%;left:3%;font-size:clamp(11px,3.3cqw,15px);font-weight:700;background:#281d15d9;border:1px solid #fff4dd5c;box-shadow:0 2px 8px #36231321;border-radius:24px;letter-spacing:.04em;padding:6px 11px;color:white}
+#street #district::before{content:'';display:inline-block;vertical-align:middle;border-radius:50%;width:6px;height:6px;background:#ffc05f;box-shadow:none;margin:0 7px 1px 0}
+#lifePanel .postalItem,#lifePanel .resident{display:block;background:url(bg/route/mail.webp) no-repeat;background-size:400% 500%;aspect-ratio:1;flex:none}
+#lifePanel .resident{background-image:url(bg/route/neighbors.webp);background-size:400% 800%}
+#lifePanel #neighbor[hidden],#lifePanel #neighbor i[hidden],#waybill[hidden]{display:none}
+#neighbor{position:absolute;width:25%;transform-origin:50% 100%;pointer-events:none}
+#neighbor::before{content:'';position:absolute;bottom:-4%;left:12%;width:76%;height:12%;background:radial-gradient(ellipse,#21100888,transparent 70%)}
+#neighbor .resident{position:relative;width:100%;transform-origin:bottom}
+#neighbor .postalItem{position:absolute;left:3%;bottom:11%;width:42%;filter:drop-shadow(0 1px 2px #3c23104a)}
+#greeting,#windfall{position:absolute;right:4%;top:23%;background:#fffaf0;color:#4b301d;box-shadow:0 3px 9px #25130d36;border-radius:14px;padding:6px 10px;font-weight:700;font-size:clamp(10px,3.4cqw,16px);max-width:61%;text-wrap:balance}
+#greeting::after{content:'';position:absolute;top:98%;right:24%;border:6px solid transparent;border-top-color:#fffaf0}
+#windfall{right:auto;left:4%;top:51%;max-width:40%;padding:7px 9px;background:#fff1be;color:#7d4005;border:1px solid #edbc55}
+#windfall::before{content:'';display:inline-block;vertical-align:middle;width:6cqw;aspect-ratio:1;background:url(bg/route/mail.webp) 100% 100%/400% 500%;margin-right:3px}
+@media(prefers-reduced-motion:no-preference){
+ #neighbor .resident{animation:neighborNod 1.9s ease-in-out infinite}
+ #windfall:not([hidden]){animation:tipPop .45s ease-out}
+}
+@keyframes neighborNod{50%{transform:rotate(-3deg) translateY(-1%)}}
+@keyframes tipPop{0%{opacity:0;transform:translateY(10px) scale(.65)}70%{transform:scale(1.06)}}
+.report{background:#fff9ed;color:#452918}
+#waybill{display:grid;grid-template-columns:1fr 1fr;padding:13px 0;position:relative}
+#waybill>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:0 5px}
+#waybill>div+div{border-left:1px dashed #d7ba92}
+#waybill::after{content:'→';position:absolute;left:50%;top:50%;translate:-50% -50%;background:#fff9ed;color:#b96b28;font:bold 20px/28px system-ui}
+#waybill i{width:clamp(42px,13vw,59px);filter:drop-shadow(0 2px 2px #54270420)}
+#lifePanel #waybill small{color:#8a512c;font-size:clamp(10px,3vw,13px);font-weight:700;line-height:1.4;margin:0 0 3px}
+#waybill strong{display:block;font-size:clamp(13px,3.8vw,17px);line-height:1.35;text-wrap:balance;word-break:auto-phrase}
+#quote{padding:8px 14px;background:#f7e9d0;display:grid;align-items:center;min-height:4.15em;font-weight:600;font-size:clamp(13px,3.6vw,15px);line-height:1.55;text-wrap:balance}
+#round .tipSum{display:flex;align-items:center;gap:6px}
+#round .tipSum i{width:22px;background-position:100% 100%}
+#lifePanel .postLinks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#lifePanel .postLinks button{font-size:15px;padding:9px 4px}
+#lifePanel #vehicle small{color:#7c4d30;font-weight:600;font-size:11px;margin:1px 0}
+#round .tipLine{min-height:36px}
+#lifePanel .tipReplay{background:#ffcc7417;color:#ffda98;font-size:12px;min-height:34px;padding:4px 10px;margin-right:auto;border-radius:12px}
+#lifePanel #round progress{margin:9px 0 5px}
+#lifePanel #round>small{padding-top:7px;margin-top:6px}
+#lifePanel #waybill strong{min-height:2.7em;display:grid;align-items:center}
+#lifePanel #waybill{padding:10px 0 6px}
+#lifePanel #windfall{font-size:clamp(14px,4.4cqw,20px);line-height:1.5}
+#lifePanel #windfall::before{width:8cqw}
 #round,.fleetItem,.shopHead{background:#ffffff0c;padding:15px 17px;border-radius:17px;font-size:14px}
 #round>div,.house>div,.fleetItem{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #round b,.fleetItem b,.shopHead strong{color:#ffda98}

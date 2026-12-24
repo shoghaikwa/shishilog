@@ -18,20 +18,49 @@ window.PostOffice=(()=>{
     ['山の特別便',['山のりんご','山の果樹園から、離れて暮らす息子さんへ。','箱のすき間から、甘い香りがするよ。','おすそ分けに、真っ赤なりんごをもらったよ。'],2,true]
   ];
   const event=d=>events[(d+Math.floor(d/7)*2)%events.length];
+  const spans=[36,33,30,28,27,25,24];
+  // One shared receipt per selected stop, derived from the same JST shift as route().
+  // Never write on playback or count an app opening as another delivery.
+  const tipStart=20812;
+  function tipSchedule(day,tier){
+    if(day<tipStart)return [];
+    const span=spans[tier],morning=Math.floor(14400/span),count=morning+Math.floor(23400/span);
+    const n=3+window.Plush.roll(day+518)%4;
+    return Array.from({length:n},(_,i)=>{
+      const seed=day*179+i*7;
+      const idx=Math.floor((i+.06+.88*window.Plush.roll(seed)/100)*count/n);
+      const at=day*86400000-3600000+(idx*span+(idx>=morning?16200-morning*span:0))*1000+span*650;
+      return {idx,at,value:window.Plush.roll(seed+1)<12?2:1};
+    });
+  }
+  let tipDay,tipTier,slots;
+  function stops(day,tier){
+    if(day!==tipDay||tier!==tipTier){
+      tipDay=day;tipTier=tier;slots=tipSchedule(day,tier);
+    }
+    return slots;
+  }
   function balance({values,days,level},now){
     const day=Math.floor((now+32400000)/86400000),last=Math.floor((now-36000000)/86400000);
     // Bonuses use the previous day's closing balance. Spending never lowers rank.
-    let income=0,amount=0,prior=0,bonus=0,active=0,previous=0;
+    let tips=0,todayTips=0,lastTip=null,income=0,amount=0,prior=0,bonus=0,active=0,previous=0;
     for(const book of days)for(const [d,n] of Object.entries(book))if(+d<20809)prior+=n;
     for(let d=20809;d<=day;d++){
-      previous=active;active=rank(prior+income);
+      previous=active;active=rank(prior+income+tips);
       bonus=d>=20810?active+event(d)[2]:0;
       if(d<=last){amount=window.Plush.salary(d)+bonus;income+=amount}
+      if(d>=tipStart){
+        for(const receipt of (d===day?stops(d,active):tipSchedule(d,active))){
+          if(receipt.at>now)break;
+          tips+=receipt.value;
+          if(d===day){todayTips+=receipt.value;lastTip=receipt}
+        }
+      }
       for(const book of days)prior+=book[d]||0;
     }
-    const gross=values[0]+values[1]+income;
+    const gross=values[0]+values[1]+income+tips;
     const spent=rooms.slice(0,level+1).reduce((n,r)=>n+r.price,0);
-    return {day,last,active,previous,amount,income,bonus,gross,spent,cash:gross-spent,tier:rank(gross),level,next:rooms[level+1]};
+    return {day,tips,todayTips,lastTip,last,active,previous,amount,income,bonus,gross,spent,cash:gross-spent,tier:rank(gross),level,next:rooms[level+1]};
   }
   // Mail slot centres in percent of the artwork, plus a detail for the carrier.
   const towns=[
@@ -54,8 +83,40 @@ window.PostOffice=(()=>{
     ['滝つぼの山荘',89,47,'水しぶきがひんやり！'],
     ['お菓子の雪の家',91,47,'屋根のクリーム、ひと口だけ…'],
     ['雲海のお城',93,47,'お城にもポストがあるんだよ'],
-    ['星読み天文台',91,48,'今夜は流れ星が見えるかな？']
+    ['星読み天文台',91,48,'今夜は流れ星が見えるかな？'],
+    ['草屋根の家',94,49,'今年もきのこが顔を出したよ'],
+    ['海辺のアイス屋',93,49,'今日は何味にしようかな'],
+    ['白樺の湖畔',92,46,'赤いカヌーが見えるね'],
+    ['弦楽器の工房',94,48,'窓からバイオリンの音がするよ'],
+    ['竹林の茶屋',92,52,'石灯籠が目印だね'],
+    ['ラベンダーの丘',93,49,'紫のじゅうたんみたい！'],
+    ['青いタイルの家',93,48,'オレンジがたくさん実ってるよ'],
+    ['いちごの洋菓子店',94,49,'ショーケースにいちごがずらり！'],
+    ['青い屋根の島',94,46,'海と屋根が同じ色だね'],
+    ['木陰の古書店',94,47,'絵本を探しにまた来よう'],
+    ['はちみつ工房',94,46,'はちみつの瓶が金色だよ'],
+    ['月面の温室',94,48,'月にも花が咲くんだね']
   ];
+  // Each home has its own resident, door centre and a local greeting.
+  const residents=[
+    [16,'くまのパン屋さん',76,'焼きたてをどうぞ！'],[7,'アヒルのマリン',78,'船が出る前でよかった！'],
+    [3,'きつねのコン',71,'紅葉、見ていってね'],[14,'ひつじのモコ',71,'手、冷たくなってない？'],
+    [1,'うさぎのミミ',77,'藤の花、いい香りでしょ'],[8,'あらいぐまのロイ',79,'ひまわりが背を越したよ'],
+    [18,'こじかのハナ',74,'バラが咲いたの！'],[0,'りすのクルミ',76,'木の上まで聞こえたよ'],
+    [30,'カピバラのユズ',78,'海風が気持ちいいねえ'],[4,'ペンギンのペペ',80,'今、港から戻ったよ！'],
+    [10,'いぬのサニー',76,'坂道、お疲れさま！'],[26,'ねずみのチク',81,'さすが時間ぴったり！'],
+    [5,'みけねこのチャコ',79,'お茶をいれたところよ'],[24,'ひよこのピヨ',75,'田んぼの道、迷わなかった？'],
+    [28,'しばいぬのマル',77,'いい器が焼けたよ'],[29,'しまりすのモミ',79,'お団子、ひとついかが？'],
+    [2,'こぐまのハチ',78,'山道、大変だったね'],[23,'こぶたのピーチ',79,'甘い香りがするでしょ'],
+    [6,'ぞうのパオ',75,'雲の上までありがとう！'],[22,'ふくろうのホシ',80,'今夜は星がよく見えるよ'],
+    [11,'はりねずみのチクル',76,'丸い扉が目印だよ'],[21,'こいぬのバニラ',80,'新作の味、当ててみて！'],
+    [13,'かわうそのカイ',80,'湖を一周してきたよ'],[19,'くろねこのベル',81,'ちょうど調律が終わったよ'],
+    [9,'パンダのロン',80,'竹の葉がさらさら鳴るね'],[27,'アルパカのララ',82,'ラベンダーを摘んでたの'],
+    [20,'レッサーパンダのリン',79,'オレンジが食べごろだよ'],[15,'とらねこのミル',82,'ケーキが焼けたよ！'],
+    [31,'かめのウミ',81,'島まで来てくれたんだね'],[12,'コアラのヨム',80,'本の続きが気になってね'],
+    [25,'ビーバーのダム',82,'はちみつ、ひとさじどう？'],[17,'かえるのルナ',84,'ここから地球が見えるよ！']
+  ];
+  const thanks=['宝物にするね','これで船に乗れる！','海の色がきれい！','明日から使うね！','パンに塗ってみよう','大事にしまっておくよ','甘い香りがする！','誕生日、覚えててくれた！','返事を書かなきゃ','晴れ姿が楽しみだね','この灯台、行ってみたい','肉球のはんこだ！','前の席だ、やった！','まだ温かいね','巻いてみようかな','続きが読める！','一杯いれていく？','何色が咲くかな？','どっちの色にしよう？'];
   // A seeded permutation shared by both devices. One circuit visits every address.
   let routeDay,order;
   function address(day,idx){
@@ -103,9 +164,9 @@ window.PostOffice=(()=>{
   ];
   // Each round contains several stops, followed by a different route.
   function route(now,tier){
-    const time=now/1000+32400,day=Math.floor(time/86400),elapsed=time%86400-28800;
+    const time=now+32400000,day=Math.floor(time/86400000),elapsed=(time%86400000-28800000)/1000;
     const live=elapsed>=0&&elapsed<39600,done=elapsed>=39600;
-    const span=[36,33,30,28,27,25,24][tier];
+    const span=spans[tier];
     // Half an hour for lunch. Round lengths divide both halves or use the final part for paperwork.
     const morning=Math.floor(14400/span),count=morning+Math.floor(23400/span);
     const lunch=elapsed>=14400&&elapsed<16200;
@@ -115,19 +176,27 @@ window.PostOffice=(()=>{
     const town=address(day,idx),from=address(day,idx-1);
     const [place,slotX,slotY,detail]=towns[town];
     const stop={town,from,slotX,slotY,place,origin:towns[from][0]};
-    const goal=event(day),special=idx%7===day%7;
+    const goal=event(day),special=idx%19===day%19;
+    const [guest,name,door,greeting]=residents[town];
+    const tip=stops(day,tier).find(s=>s.idx===idx)?.value||0;
+    const visit=!!tip||rand(63)<65;
     const box=special?!!goal[3]:rand(7)<38,hand=box||(special&&!!goal[4]);
     const pool=box?parcels:letters;
-    const [item,intro,journey,ending]=special?goal[1]:pool[rand(44)%pool.length];
-    const sec=total-idx*span,phase=sec/span;
-    const [extra,line]=rand(18)<10?mishaps[rand(91)%4]:special?['salute','お受け取り、ありがとうございます！']:surprises[rand(22)%surprises.length];
+    const pick=(idx+day+Math.floor(idx/13)*2)%pool.length;
+    const [item,intro,journey,ending]=special?goal[1]:pool[pick];
+    const icon=special?events.indexOf(goal):(box?13:7)+pick;
+    const customer=visit||hand;
+    const reply=thanks[icon];
+    const hello=rand(126)<60?greeting:['待ってたよ！','しし丸だ！','いつもありがとう','あっ、うちの荷物？','はーい、今出ます！'][rand(225)%5];
+    const ms=Math.round((total-idx*span)*1000),sec=ms/1000,phase=ms/(span*1000);
+    const [extra,line]=tip?['salute','お礼を言って、次の配達へ！']:rand(18)<10?mishaps[rand(91)%4]:special?['salute','お受け取り、ありがとうございます！']:surprises[rand(22)%surprises.length];
     const steps=[
       [.11,'sort','宛先を確認中',intro],
       [.19,'map','道順を確認中',intro],
       [.39,'ride','移動中',journey],
       [.54,box?'carry':'walk','玄関へ',journey],
-      [.65,box?'box':'letter','お届け中',hand?'郵便です。こちらにサインをお願いします！':'ポストの奥まで、そっと入れるよ。'],
-      [.74,hand?'write':'stamp','配達完了',hand?'サインをいただいて、直接お渡ししたよ。':'ポストに入れたよ。気づいてくれるかな？'],
+      [.65,box?'box':'letter','お届け中',hand?'郵便です。こちらにサインをお願いします！':customer?'お手紙です。どうぞ！':'ポストの奥まで、そっと入れるよ。'],
+      [.74,hand?'write':'stamp','配達完了',hand?'サインをいただいて、直接お渡ししたよ。':customer?'お手紙を直接お渡ししたよ。':'ポストに入れたよ。気づいてくれるかな？'],
       [.86,extra,'配達のひとこま',extra==='tea'||extra==='stretch'?detail:line],
       [1,idx===count-1?'salute':'leave','配達を終えて',ending]
     ];
@@ -141,7 +210,7 @@ window.PostOffice=(()=>{
       return {day,live,done,count,idx,...stop,item,box,sec,pose,title:lunch?'お昼休み ・ 12時30分に再開':'配達記録',say,delivered,phase:0,
         progress:0,goal:event(day)};
     }
-    return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,hand,delivery:true,
+    return {day,live,done,count,idx,...stop,item,box,sec,pose,title,say,delivered,phase,hand,guest,name,door,greeting:hello,detail,tip,customer,reply,icon,delivery:true,
       departing:phase<.19,progress:(phase-start)/(end-start),goal:event(day)};
   }
   // A whole house is one unit of forward travel. Keep the same view across
@@ -165,5 +234,5 @@ window.PostOffice=(()=>{
     if(choice?.level!==level||!Number.isInteger(choice.id)||choice.id<0||choice.id>level)return level;
     return choice.id;
   }
-  return {towns,rooms,vehicles,limits,coins,ride,balance,route,streetView,selectedRoom};
+  return {towns,rooms,vehicles,limits,coins,ride,balance,tipSchedule,route,streetView,selectedRoom};
 })();

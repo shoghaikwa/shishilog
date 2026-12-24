@@ -24,7 +24,7 @@ assert.equal(O.selectedRoom(1,{level:1,id:0}),0);
 assert.equal(O.selectedRoom(2,{level:1,id:0}),2);
 assert.equal(O.selectedRoom(1,{level:1,id:2}),1);
 assert.equal(O.selectedRoom(2,{level:2,id:1}),1);
-assert.equal(O.towns.length,20);
+assert.equal(O.towns.length,32);
 for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
 assert(core.includes('bg/route/sign.webp'));
 assert(core.includes('bg/route/delivery.webp'));
@@ -32,7 +32,7 @@ assert(core.includes('bg/route/wet.webp')&&core.includes('bg/route/splash.webp')
 assert.equal(O.route(start+36000,0).idx,1);
 const stories=new Set(),themes=new Set();
 for(let d=0;d<49;d++){
-  for(let i=0;i<21;i++){
+  for(let i=0;i<33;i++){
     const at=sec=>O.route(start+d*86400000+i*36000+sec*1000,0);
     const a=at(1),b=at(11),c=at(33);
     assert(a.delivery&&b.delivery&&c.delivery);
@@ -50,7 +50,7 @@ assert(!O.route(start+14400000,0).delivery);
 const routes=new Set();
 for(let d=0;d<365;d++){
   const houses=[];
-  for(let i=0;i<21;i++){
+  for(let i=0;i<33;i++){
     const time=start+d*86400000+i*36000;
     const sorting=O.route(time,0),moving=O.route(time+11000,0),arrived=O.route(time+21000,0);
     assert(sorting.departing&&!arrived.departing);
@@ -62,11 +62,43 @@ for(let d=0;d<365;d++){
     assert.equal(arrived.place,O.towns[arrived.town][0]);
     houses.push(arrived.town);
   }
-  assert.equal(new Set(houses.slice(0,20)).size,20);
-  assert.equal(houses[0],houses[20]);
+  assert.equal(new Set(houses.slice(0,32)).size,32);
+  assert.equal(houses[0],houses[32]);
   routes.add(houses.join(','));
 }
 assert.equal(routes.size,365);
+for(const sheet of ['neighbors','mail'])assert(core.includes('bg/route/'+sheet+'.webp'));
+const guests=new Set();
+for(let i=0;i<32;i++)guests.add(O.route(start+i*36000,0).guest);
+assert.equal(guests.size,32);
+assert.deepEqual(O.tipSchedule(20811,0),[]);
+for(let tier=0;tier<7;tier++){
+  for(const d of [20812,20813,20814,20815]){
+    const slots=O.tipSchedule(d,tier);
+    assert(slots.length>=3&&slots.length<=6);
+    for(const {at,value,idx} of slots){
+      const r=O.route(at,tier);
+      assert(r.customer&&r.live&&r.delivery);
+      assert.equal(r.idx,idx);assert.equal(r.tip,value);
+      assert.equal(r.delivered,idx+1);
+      assert.equal(O.route(at-1,tier).delivered,idx);
+    }
+  }
+}
+const opening=Date.parse('2026-12-25T08:00:00+09:00');
+const book={values:[0,0],days:[{},{}],level:0};
+const initial=O.balance(book,opening);
+let sum=0;
+for(const {at,value} of O.tipSchedule(initial.day,initial.active)){
+  assert.equal(O.balance(book,at-1).todayTips,sum);
+  sum+=value;
+  assert.equal(O.balance(book,at).todayTips,sum);
+  assert.equal(O.balance(book,at).cash,initial.cash+sum);
+}
+const tomorrow=O.balance(book,opening+86400000);
+assert.equal(tomorrow.todayTips,0);
+assert.equal(tomorrow.tips,sum);
+assert.equal(tomorrow.cash,initial.cash+sum+tomorrow.amount);
 const scenes=new Set();
 for(let tier=0;tier<7;tier++){
   assert(core.includes(O.ride(tier)));

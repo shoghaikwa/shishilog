@@ -387,7 +387,7 @@ window.createRoomLife=function(env){
     if(page!=='bank'||!dialog.open)return;
     const progress=$('#bankProgress'),salary=$('#bankPay');
     if(!totals){progress.replaceChildren();salary.replaceChildren();delete progress.dataset.key;return}
-    const pay=game,key=[...totals,pay.last,day(),game.level].join();
+    const pay=game,key=[...totals,pay.last,pay.tips,day(),game.level].join();
     if(progress.dataset.key===key)return;
     progress.dataset.key=key;
     const sum=game.cash;
@@ -395,7 +395,7 @@ window.createRoomLife=function(env){
       '<div>使えるコイン<strong>'+sum.toLocaleString('ja-JP')+' 枚</strong><small>累計 '+game.gross+'枚 ・ 使用 '+game.spent+'枚</small></div>'+jar(totals[1])+'</section>';
     const coins=Array.from({length:pay.amount},(_,i)=>'<i style="--i:'+i+'"></i>').join('');
     salary.innerHTML='<div class="payLion">'+img('room-poses/till.webp')+coins+'</div><span>しし丸のお給料<small>'+
-      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'毎日19時に自動で貯金するよ')+'</small></span>';
+      (pay.amount?(pay.last===day()?'今日':'昨日')+'の19時に '+pay.amount+'枚 貯金したよ':'毎日19時に自動で貯金するよ')+'</small><small>チップも自動貯金　今日 '+pay.todayTips+'枚・累計 '+pay.tips+'枚</small></span>';
     $('#upgradeInfo').textContent=game.next?'次は「'+game.next.name+'」 ・ '+game.next.price+'枚':'すべての部屋を解放しました';
   }
   // The same clear glass at every stage. Logarithmic fill keeps small gaps subtle.
@@ -603,22 +603,30 @@ window.createRoomLife=function(env){
         }
       }
       if(motion&&step!==null&&step!==lastStep&&lastStep!=null){
-        foot={x:offset+w*.67,at:time};
+        foot={x:offset+w*.60,at:time};
       }
       lastStep=step;
       if(foot&&motion)splash(foot.x-offset,h*.944,79,time-foot.at);
       ctx.globalAlpha=1;
     };
   }
+  function sprite(el,n,rows){
+    el.style.backgroundPosition=(n%4*100/3)+'% '+(Math.floor(n/4)*100/(rows-1))+'%';
+  }
   function workPage(replay=false){
+    const receipt=replay==='tip'?game?.lastTip:null;
+    if(replay==='tip'&&!receipt)return workPage();
     const started=performance.now();
     paint('work','しし丸郵便局',
-      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><canvas id="streetRain" width="600" height="398" hidden aria-hidden="true"></canvas><span id="district"></span><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
-      '<div class="report"><strong id="task"></strong><div id="mailName" hidden></div><div id="quote"></div></div></div>'+
-      '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
-      button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
+      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><canvas id="streetRain" width="600" height="398" hidden aria-hidden="true"></canvas><span id="district"></span><div id="neighbor" hidden><i class="resident"></i><i class="postalItem" hidden></i></div><div id="greeting" hidden></div><div id="windfall" hidden></div><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
+      '<div class="report"><div id="waybill" hidden><div><i class="postalItem"></i><span><small>お届けもの</small><strong id="mailName"></strong></span></div>'+
+      '<div><i class="resident"></i><span><small id="receiver"></small><strong id="destination"></strong></span></div></div>'+
+      '<div id="quote"></div></div></div>'+
+      '<div id="round"></div>'+button(replay?'work':'revisit','','lf-link roundReplay')+
+      '<div class="postLinks">'+button('fleet','<span id="vehicle"></span>','lf-soft')+button('bank','貯金箱・改装','lf-primary')+'</div>');
     updateBanks(true);
     const rev=generation,street=$('#street'),courier=$('#courier');
+    const neighbor=$('#neighbor'),parcel=neighbor.lastElementChild;
     const strip=street.querySelector('.streetscape');
     let [oldHouse,newHouse]=strip.querySelectorAll('img');
     const [still,clip]=courier.children,atlas=clip.firstElementChild;
@@ -640,12 +648,17 @@ window.createRoomLife=function(env){
       const replayStart=(replayDay*1440-60+offset)*60000;
       const tier=(replay&&replayDay<today?game?.previous:game?.active)||0;
       const actual=O.route(now,tier);
-      if(replay&&actual.live)return workPage();
-      const r=replay?O.route(replayStart+(performance.now()-started)*3,tier):actual;
+      const elapsed=performance.now()-started;
+      if(receipt?(elapsed>13000||today!==game?.day):(replay&&actual.live))return workPage();
+      const r=receipt?O.route(receipt.at-6500+elapsed,tier):replay?O.route(replayStart+elapsed*3,tier):actual;
+      const visit=r.live&&r.customer&&r.phase>=.49&&r.phase<.86;
+      const received=visit&&r.phase>=.606;
+      const reward=!!(visit&&r.tip&&r.phase>=.65);
+      if(!replay&&reward&&ledger&&game?.lastTip?.idx!==r.idx)syncSavings();
       const {live,pose,town,progress:p}=r,motion=!reduced.matches;
       const {block,pan,left,right,travel}=O.streetView(r,motion);
       const rain=live&&room.classList.contains('wx-rain'),dusk=hh()>=17;
-      const key=[live,r.done,town,r.idx,pose,r.day,tier,block,game?.gross,bankFailed,rain,dusk].join('/');
+      const key=[live,r.done,town,r.idx,pose,r.day,tier,block,visit,received,reward,r.phase>=.80,game?.gross,bankFailed,rain,dusk].join('/');
       if(street.dataset.key!==key){
         street.dataset.key=key;
         // Keep the decoded house on screen. Only recycle the one that scrolled off.
@@ -661,22 +674,43 @@ window.createRoomLife=function(env){
         street.classList.toggle('raining',rain);
         rainCanvas.hidden=!rain;
         if(rain&&!drawRain)drawRain=rainyStreet(rainCanvas);
-        const location=r.departing?r.origin:r.place;
-        $('#district').textContent=live?(replay?'再生中　':pose==='ride'?'行き先　':r.departing?'現在地　':'')+location:'勤務時間外';
+        const delivery=live&&r.delivery;
+        $('#district').textContent=(replay?'再生中　':'')+(live?r.title:r.done?'本日の配達終了':'勤務前');
         const link=$('.roundReplay');
         link.hidden=!replay&&actual.live;
         link.textContent=replay?'現在の様子に戻る':(actual.done?'今日':'昨日')+'の配達を見返す　▷';
-        const delivery=live&&r.delivery;
-        $('#mailName').hidden=!delivery;
-        $('#mailName').textContent=delivery?r.item:'';
-        $('#task').textContent=delivery?r.title+'　／　'+r.place+(r.phase<.39?'へ':''):live?r.title:r.done?'本日の配達は終了しました':'朝8時に出発します';
-        $('#quote').textContent=live?r.say:r.done?'お疲れさま。しし丸はおうちに帰りました。':'今日の配達予定を確認できます。';
-        const pay=replay?'記録を早送りで再生中 ・ 貯金は変わりません':game?(r.done?'19時に '+game.amount+'枚 入金済み':'19時に基本給 1〜5枚 ＋ 手当 '+game.bonus+'枚'):'';
+        $('#waybill').hidden=!delivery;
+        if(delivery){
+          $('#mailName').textContent=r.item;
+          $('#destination').textContent=r.place;
+          $('#receiver').textContent=r.name+' 宛て';
+          sprite($('#waybill .postalItem'),r.icon,5);
+          sprite($('#waybill .resident'),r.guest,8);
+        }
+        neighbor.hidden=!visit;
+        parcel.hidden=!received;
+        const speech=$('#greeting');
+        speech.hidden=!visit||r.phase>=.8;
+        if(visit){
+          sprite(neighbor.firstElementChild,r.guest,8);
+          sprite(parcel,r.icon,5);
+          speech.textContent=reward?'お礼のチップだよ！':received?r.reply:r.greeting;
+        }
+        const gift=$('#windfall');
+        gift.hidden=!reward;
+        if(reward)gift.textContent='＋'+r.tip+'枚';
+        const after=visit&&r.phase>=.74;
+        const narration=after?(reward?'チップはふたりの貯金箱に入れたよ。':r.detail):r.say;
+        $('#quote').textContent=live?narration:r.done?'配達を終えて、おうちに帰りました。':'朝8時に郵便局を出発します。';
+        const pay=replay?'再生中は貯金が増えません':game?(r.done?'19時に '+game.amount+'枚 入金済み':'19時のお給料　基本給 1〜5枚 ＋ 手当 '+game.bonus+'枚'):'';
         $('#round').innerHTML='<div><span>'+(replay?'配達の記録':'今日の配達')+'</span><b>'+r.delivered+' / '+r.count+' 件</b></div>'+
-          '<progress max="'+r.count+'" value="'+r.delivered+'"></progress><div><span>今日のテーマ　'+r.goal[0]+'</span><b>'+O.vehicles[tier]+'</b></div><small>'+
-          (bankFailed?'前回の記録を表示中':pay||'貯金箱で名前を確認してね')+'</small>';
+          '<progress aria-label="配達の進み具合" max="'+r.count+'" value="'+r.delivered+'"></progress>'+
+          '<div class="tipLine"><span class="tipSum"><i class="postalItem"></i>今日のチップ</span>'+
+          (!replay&&game?.lastTip?button('tipReplay','見返す ▷','tipReplay'):'')+
+          '<b>'+(game?game.todayTips+' 枚':'確認中')+'</b></div>'+
+          '<small>'+(bankFailed?'前回の記録を表示中':pay||'貯金箱で名前を確認してね')+'</small>';
         const next=game&&O.limits[game.tier+1];
-        $('#vehicle').textContent=game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]+'　›':next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]+'　›':'配達手段を見る　›';
+        $('#vehicle').innerHTML=O.vehicles[tier]+'　›<small>'+(game&&game.tier>game.active?'明日から'+O.vehicles[game.tier]:next?'あと'+(next-game.gross)+'枚で'+O.vehicles[game.tier+1]:'配達手段を見る')+'</small>';
       }
       const ride=pose==='ride',approach=pose==='carry'||pose==='walk',leave=pose==='leave';
       const u=motion?p:.5;
@@ -689,7 +723,20 @@ window.createRoomLife=function(env){
       if(live){
         // One fixed, clipped texture. Move the camera and actor without laying out the street.
         const walking=leave||approach||(ride&&!tier);
-        let x=61,step=null;
+        let x=54,step=null;
+        if(visit){
+          // Start behind the threshold, walk down to the courier, then return.
+          const t=motion?Math.min(1,(r.phase-.49)/.075,(.86-r.phase)/.065):1;
+          const f=Math.max(0,t),bounce=Math.abs(Math.sin(f*3*Math.PI));
+          neighbor.style.left=(r.door+(79-r.door)*f-pan*100)+'%';
+          neighbor.style.bottom=(26-19*f+bounce*1.5)+'%';
+          neighbor.style.transform='translateX(-50%) scale('+(.48+.52*f)+')';
+          neighbor.style.opacity=String(Math.min(1,f*4));
+          if(received&&motion){
+            const pass=Math.min(1,(r.phase-.606)/.033);
+            parcel.style.transform='translateX('+(-80*(1-pass))+'%) rotate('+(-9*pass)+'deg)';
+          }else parcel.style.transform='';
+        }
         let y=0,scale=1,angle=0,cell=-1;
         if(walking){
           // Tie each footfall to distance covered, including the street moving underfoot.
@@ -727,7 +774,7 @@ window.createRoomLife=function(env){
         if(courier.dataset.act!==act)courier.dataset.act=act;
         courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+scale+') rotate('+angle+'deg)';
       }
-      if(live&&motion&&(rain||ride||approach||leave||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
+      if(live&&motion&&(visit||rain||ride||approach||leave||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
       else timer=setTimeout(frame,live?100:800);
     }
     frame();
@@ -853,8 +900,9 @@ window.createRoomLife=function(env){
       button('close','部屋に戻る','rg-go')+'</section>';
     const start=group('部屋でできること',
       topic(img('room-poses/bike.webp'),'配達を見に行く','毎日 8時〜19時 ・ 日本時間',[
-        'ラグの上の「配達中」の看板か、部屋の下の「郵便局」をタップ。毎日違う順番で20軒を回ります。',
-        '速達や書留など、仕事は日替わり。アプリを閉じても配達は続き、夜7時に帰ってきます。',
+        'ラグの上の「配達中」の看板か、部屋の下の「郵便局」をタップ。32軒を毎日違う順番で回ります。',
+        '写真の下に、届ける品物とお届け先が並びます。玄関からお客さんが顔を出したら、受け取ったときのひとことにも注目。',
+        'たまにお礼のチップが1〜2枚、ふたりの貯金に入ります。アプリを閉じていても大丈夫。「今日のチップ」の横の「見返す」で、直近の場面をもう一度見られます。',
         'ふたりの累計が50枚になると翌朝から自転車で出発。乗り物が変わると配達が速くなり、手当も増えます。'
       ],'勤務時間外は配達の記録を早送りで見返せます。','work','郵便局へ')+
       topic(img('bg/route/home1.webp'),'部屋を改装する','貯金箱から新しい部屋へ',[
@@ -875,7 +923,7 @@ window.createRoomLife=function(env){
         '棚に並ぶガラス瓶の中に、少しずつコインが積もります。どちらのスマホでも、自分の瓶が左に見えます。',
         'しし丸は毎日19時に基本給1〜5枚と、乗り物やその日の仕事に応じた手当を貯金します。',
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
-      ],'棚の瓶か「貯金箱」をタップすると、ふたりのコインとお給料を合わせた枚数がわかります。','bank','貯金箱を見る')+
+      ],'棚の瓶か「貯金箱」をタップすると、ふたりのコインとお給料、チップを合わせた枚数がわかります。','bank','貯金箱を見る')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
         '部屋の下の「撮る」をタップ。その瞬間の部屋がミニチェキになります。',
         '「この端末に残す」を押すと、「今日の部屋」の「観察アルバム」で見返せます。',
@@ -1083,6 +1131,7 @@ window.createRoomLife=function(env){
   async function action(key){
     if(pending)return;
     if(key==='dismiss')return dismiss();
+    if(key==='tipReplay')return workPage('tip');
     if(key==='revisit')return workPage(true);
     if(key==='work'){if(scene)dismiss();return workPage()}
     if(key==='rooms')return roomPage();
