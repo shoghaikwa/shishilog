@@ -2330,7 +2330,9 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #street::before{content:'';position:absolute;inset:0}
 #street[data-light=dusk]::before{background:linear-gradient(#e0754838,#67263c30)}
 #street[data-light=rest]::before{background:#10214175}
-#street[data-light=rain]::before{background:repeating-linear-gradient(108deg,#f5ffff50 0 1px,transparent 1px 27px),#223b593b}
+#street.raining::before{background:linear-gradient(#11294566,#28456035 63%,#172d4559)}
+#street.raining[data-light=dusk]::before{background:linear-gradient(#32234377,#21355261)}
+#streetRain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .streetscape{position:absolute;inset:0;z-index:-1;will-change:transform}
 .streetscape img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
 .streetscape img+img{left:100%}
@@ -2367,12 +2369,10 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
  #courier[data-act=drive]>img{animation:postalBounce .5s infinite alternate}
  #courier:not([data-act=walk],[data-act=drive])>img{animation:postalWork 2.1s ease-in-out infinite}
  .unveiled{animation:houseReveal .7s ease-out}
- #street[data-light=rain]::before{animation:routeRain .45s linear infinite}
 }
 @keyframes postalBounce{to{transform:translateY(-1.7%)}}
 @keyframes postalWork{50%{rotate:3deg;scale:1.01 .98}}
 @keyframes houseReveal{from{opacity:0;scale:.91}}
-@keyframes routeRain{to{background-position:-28px 0}}
 #lifePanel .roundReplay[hidden]{display:none}
 #room.away:has(#roomCompanion:not([hidden])) #awaySign{left:61%}
 #lifePanel .lf-tip{text-wrap:balance}

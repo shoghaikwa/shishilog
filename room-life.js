@@ -20,7 +20,6 @@ window.createRoomLife=function(env){
     '12-21':['ツリーのてっぺんに',1],'12-22':['飾りを折ってるよ',4],'12-23':['包むのは得意だよ',15],
     '12-24':['今夜はごちそう',11],'12-25':['メリークリスマス！',15],'12-26':['食べすぎたかも…',10],'12-31':['今年もありがとう',9]
   };
-  const lunar=d=>((d-10962.4)%29.53059+29.53059)%29.53059;
   function occasion(d){
     const ds=date(d),md=ds.slice(5),p=env.profile(),since=p.shishiSince;
     const days=since&&Math.floor((Date.parse(ds)-Date.parse(since))/dayMs)+1;
@@ -527,10 +526,94 @@ window.createRoomLife=function(env){
         (i?'1日 ＋'+i+'枚':'基本給 1〜5枚')+'</small></span><b>'+
         (i===game.active?'使用中':i<=game.tier?(i>game.active?'明日から':'解放済み'):'累計 '+O.limits[i]+'枚')+'</b></div>').join(''),'work');
   }
+  // Rain is drawn in street coordinates, so rings stay on the pavement as the camera moves.
+  function rainyStreet(canvas){
+    const ctx=canvas.getContext('2d'),road=new Image(),spray=new Image();
+    road.src='bg/route/wet.webp';spray.src='bg/route/splash.webp';
+    // Work in the artwork's coordinate space with a smaller mobile backing store.
+    const w=762,h=506,ground=382;
+    ctx.scale(canvas.width/w,canvas.height/h);
+    const reflections=new WeakMap();
+    function reflection(img){
+      const old=reflections.get(img);
+      if(old?.src===img.src)return old.layer;
+      const layer=document.createElement('canvas');
+      layer.width=381;layer.height=62;
+      const c=layer.getContext('2d');
+      c.translate(0,62);c.scale(1,-1);
+      c.drawImage(img,0,126*img.naturalHeight/h,img.naturalWidth,248*img.naturalHeight/h,0,0,381,62);
+      reflections.set(img,{src:img.src,layer});
+      return layer;
+    }
+    const drops=Array.from({length:176},()=>{
+      const depth=Math.random(),speed=570+depth*670;
+      return {x:Math.random()*w,y:ground+10+depth*110,v:speed,
+        start:Math.random()*2,period:.95+Math.random()*.55,
+        length:8+depth*24,width:1+depth*1.8,alpha:.21+depth*.41};
+    });
+    let last=-Infinity,foot,lastStep;
+    function splash(x,y,width,age){
+      const i=Math.floor(age*24);
+      if(i<0||i>=6||!spray.naturalWidth)return;
+      ctx.globalAlpha=.86;
+      ctx.drawImage(spray,(i%3)*192,Math.floor(i/3)*96,192,96,x-width/2,y-width*.44,width,width/2);
+    }
+    return (motion,code,block,pan,houses,step)=>{
+      const time=motion?performance.now()/1000:0;
+      if(motion&&time-last<.031)return;
+      last=time;
+      const offset=(block+pan)*w;
+      ctx.clearRect(0,0,w,h);
+      ctx.globalAlpha=.92;
+      if(road.naturalWidth)for(let i=0;i<2;i++){
+        ctx.save();ctx.translate((i-pan)*w,ground);
+        if((block+i)%2){ctx.translate(w,0);ctx.scale(-1,1)}
+        ctx.drawImage(road,0,0,w+1,h-ground);ctx.restore();
+      }
+      // Reflect the actual two facades in broken horizontal bands.
+      for(let i=0;i<2;i++){
+        const img=houses[i];
+        if(!img.complete||!img.naturalWidth||(!pan&&i))continue;
+        const layer=reflection(img);
+        for(let y=0;y<h-ground;y+=8){
+          ctx.globalAlpha=.27*(1-y/155);
+          const drift=Math.sin(y*2.7+time*3)*4+Math.sin(y*.59-time*4)*3;
+          ctx.drawImage(layer,0,y/2,381,4,(i-pan)*w+drift,ground+y,w,8);
+        }
+      }
+      const count=code<60?72:[65,67,82,95,96,99].includes(code)?176:118;
+      const wind=.11+.052*Math.sin(time*1.4)+.024*Math.sin(time*3.7);
+      ctx.strokeStyle='#e2f5ff';ctx.lineCap='round';
+      for(let i=0;i<count;i++){
+        const d=drops[i],cycle=(time+d.start)/d.period,n=Math.floor(cycle);
+        const age=(cycle-n)*d.period-.9;
+        const dx=d.x+n*293.7-offset;
+        const x=dx-w*Math.floor(dx/w);
+        if(age<0){
+          const y=d.y+age*d.v;
+          if(y<0)continue;
+          const head=(x+(d.y-y)*wind)%w;
+          ctx.globalAlpha=d.alpha;ctx.lineWidth=d.width;
+          ctx.beginPath();ctx.moveTo(head,y);ctx.lineTo(head+d.length*wind,y-d.length);ctx.stroke();
+        }else if(age<.47){
+          const radius=2+age*d.width*21;
+          ctx.globalAlpha=.68*(1-age/.47);ctx.lineWidth=1.45;
+          ctx.beginPath();ctx.ellipse(x,d.y,radius,radius*.23,0,0,Math.PI*2);ctx.stroke();
+          if(i%5===0)splash(x,d.y,15+d.width*7,age);
+        }
+      }
+      if(motion&&step!==null&&step!==lastStep&&lastStep!=null){
+        foot={x:offset+w*.67,at:time};
+      }
+      lastStep=step;
+      if(foot&&motion)splash(foot.x-offset,h*.944,79,time-foot.at);
+      ctx.globalAlpha=1;
+    };
+  }
   function workPage(replay=false){
     const started=performance.now();
     paint('work','しし丸郵便局',
-      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><span id="district"></span><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
+      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><canvas id="streetRain" width="600" height="398" hidden aria-hidden="true"></canvas><span id="district"></span><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
       '<div class="report"><strong id="task"></strong><div id="mailName" hidden></div><div id="quote"></div></div></div>'+
       '<div id="round"></div>'+button(replay?'work':'revisit',replay?'現在の様子に戻る':'今日の配達を見返す','lf-link roundReplay')+button('fleet','<span id="vehicle">配達手段を見る</span>','lf-soft')+
       button('bank','貯金箱と部屋の改装','lf-primary')+tip('勤務は毎日 8時〜19時。閉じていても配達は進みます。'));
@@ -541,7 +624,8 @@ window.createRoomLife=function(env){
     const [still,clip]=courier.children,atlas=clip.firstElementChild;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const controller=workController=new AbortController();
-    let timer,raf,lastCell=-1,lastPan;
+    const rainCanvas=$('#streetRain');
+    let timer,raf,lastCell=-1,lastPan,drawRain;
     function stop(){clearTimeout(timer);cancelAnimationFrame(raf)}
     controller.signal.addEventListener('abort',stop,{once:true});
     function resume(){stop();frame()}
@@ -560,7 +644,8 @@ window.createRoomLife=function(env){
       const r=replay?O.route(replayStart+(performance.now()-started)*3,tier):actual;
       const {live,pose,town,progress:p}=r,motion=!reduced.matches;
       const {block,pan,left,right,travel}=O.streetView(r,motion);
-      const key=[live,r.done,town,r.idx,pose,r.day,tier,block,game?.gross,bankFailed].join('/');
+      const rain=live&&room.classList.contains('wx-rain'),dusk=hh()>=17;
+      const key=[live,r.done,town,r.idx,pose,r.day,tier,block,game?.gross,bankFailed,rain,dusk].join('/');
       if(street.dataset.key!==key){
         street.dataset.key=key;
         // Keep the decoded house on screen. Only recycle the one that scrolled off.
@@ -572,7 +657,10 @@ window.createRoomLife=function(env){
           const src='bg/route/town'+id+'.webp';
           if(el.getAttribute('src')!==src)el.src=src;
         }
-        street.dataset.light=live?(hh()>=17?'dusk':room.matches('.wx-rain')?'rain':'day'):'rest';
+        street.dataset.light=live?(dusk?'dusk':'day'):'rest';
+        street.classList.toggle('raining',rain);
+        rainCanvas.hidden=!rain;
+        if(rain&&!drawRain)drawRain=rainyStreet(rainCanvas);
         const location=r.departing?r.origin:r.place;
         $('#district').textContent=live?(replay?'再生中　':pose==='ride'?'行き先　':r.departing?'現在地　':'')+location:'勤務時間外';
         const link=$('.roundReplay');
@@ -601,15 +689,16 @@ window.createRoomLife=function(env){
       if(live){
         // One fixed, clipped texture. Move the camera and actor without laying out the street.
         const walking=leave||approach||(ride&&!tier);
-        let x=61;
+        let x=61,step=null;
         let y=0,scale=1,angle=0,cell=-1;
         if(walking){
           // Tie each footfall to distance covered, including the street moving underfoot.
-          const stride=(motion?travel:0)*(ride?12:4);
+          const stride=(motion?travel:0)*(ride?16:6);
+          if(travel<1)step=Math.floor(stride+.5);
           const lift=Math.sin(stride*Math.PI);
           cell=approach&&r.box?[1,0,1,2][Math.floor(stride*2)%4]:9+(Math.floor(stride*4)+2)%8;
           if(approach&&travel===1)cell=r.box?3:6;
-          if(motion){y=lift*lift*1.4;angle=1.8*lift}
+          if(motion){y=lift*lift*1.65;angle=2.1*lift}
         }else if(ride){
           if(tier>=5){const lift=motion?Math.sin(Math.PI*travel):1;y=37*lift;scale=1-.30*lift}
           else if(tier>=2)scale=.86;
@@ -622,6 +711,7 @@ window.createRoomLife=function(env){
             angle=u<.81?-3*Math.sin(Math.PI*2*u):5*Math.sin(Math.PI*(u-.81)/.19);
           }
         }
+        if(rain)drawRain(motion,env.weather()?.code??61,block,pan,[oldHouse,newHouse],step);
         const animated=cell>=0&&atlas.complete&&atlas.naturalWidth>0;
         if(clip.hidden===animated){clip.hidden=!animated;still.hidden=animated}
         if(animated){
@@ -637,7 +727,7 @@ window.createRoomLife=function(env){
         if(courier.dataset.act!==act)courier.dataset.act=act;
         courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+scale+') rotate('+angle+'deg)';
       }
-      if(live&&motion&&(ride||approach||leave||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
+      if(live&&motion&&(rain||ride||approach||leave||pose==='letter'||pose==='box'))raf=requestAnimationFrame(frame);
       else timer=setTimeout(frame,live?100:800);
     }
     frame();
@@ -1104,7 +1194,7 @@ window.createRoomLife=function(env){
     mist.classList.toggle('show',hh()>=6&&hh()<23&&tm===3);
     const weather=env.weather(),md=date(day()).slice(5),night=hh()>=18;
     const sky=lastSky==='snow'?'⛄':
-      night&&/^(08-1[1234]|12-1[2345])$/.test(md)?'🌠':night&&Math.abs(lunar(day())-14.76)<.65?'🌕':
+      night&&/^(08-1[1234]|12-1[2345])$/.test(md)?'🌠':
       !night&&/^(03-2[0-9]|04-0[1-9])$/.test(md)?'🌸':weather?.temp>=30?'🎐':'';
     if(skyArt.textContent!==sky)skyArt.textContent=sky;
     const nap=guest?.k==='nap';

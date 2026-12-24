@@ -105,7 +105,7 @@ window.PostOffice=(()=>{
   function route(now,tier){
     const time=now/1000+32400,day=Math.floor(time/86400),elapsed=time%86400-28800;
     const live=elapsed>=0&&elapsed<39600,done=elapsed>=39600;
-    const span=[60,55,50,48,45,40,36][tier];
+    const span=[36,33,30,28,27,25,24][tier];
     // Half an hour for lunch. Round lengths divide both halves or use the final part for paperwork.
     const morning=Math.floor(14400/span),count=morning+Math.floor(23400/span);
     const lunch=elapsed>=14400&&elapsed<16200;
@@ -148,8 +148,8 @@ window.PostOffice=(()=>{
   // the delivery counter rollover, route checks, and the midday break.
   function streetView(r,motion){
     const ride=r.pose==='ride',approach=r.pose==='walk'||r.pose==='carry',leave=r.pose==='leave';
-    const t=approach?Math.min(1,r.progress*1.65):r.progress;
-    const travel=t*t*(3-2*t);
+    const t=approach?Math.min(1,r.progress*1.32):r.progress;
+    const travel=.68*t+.32*t*t*(3-2*t);
     const paused=!r.delivery&&r.delivered<r.count;
     let distance=r.idx+1;
     if(r.departing||paused)distance=r.idx+.18;

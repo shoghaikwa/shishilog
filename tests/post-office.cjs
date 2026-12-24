@@ -28,11 +28,13 @@ assert.equal(O.towns.length,20);
 for(const [id] of O.towns.entries())assert(core.includes('bg/route/town'+id+'.webp'));
 assert(core.includes('bg/route/sign.webp'));
 assert(core.includes('bg/route/delivery.webp'));
+assert(core.includes('bg/route/wet.webp')&&core.includes('bg/route/splash.webp'));
+assert.equal(O.route(start+36000,0).idx,1);
 const stories=new Set(),themes=new Set();
 for(let d=0;d<49;d++){
   for(let i=0;i<21;i++){
-    const at=sec=>O.route(start+d*86400000+i*60000+sec*1000,0);
-    const a=at(1),b=at(18),c=at(55);
+    const at=sec=>O.route(start+d*86400000+i*36000+sec*1000,0);
+    const a=at(1),b=at(11),c=at(33);
     assert(a.delivery&&b.delivery&&c.delivery);
     assert.equal(a.item,b.item);
     assert.equal(a.item,c.item);
@@ -49,8 +51,8 @@ const routes=new Set();
 for(let d=0;d<365;d++){
   const houses=[];
   for(let i=0;i<21;i++){
-    const time=start+d*86400000+i*60000;
-    const sorting=O.route(time,0),moving=O.route(time+18000,0),arrived=O.route(time+35000,0);
+    const time=start+d*86400000+i*36000;
+    const sorting=O.route(time,0),moving=O.route(time+11000,0),arrived=O.route(time+21000,0);
     assert(sorting.departing&&!arrived.departing);
     assert.equal(moving.pose,'ride');
     assert.equal(sorting.town,arrived.town);
@@ -80,7 +82,7 @@ for(let tier=0;tier<7;tier++){
     const view=O.streetView(r,true);
     if(lastView){
       const delta=view.block-lastView.block+view.pan-lastView.pan;
-      assert(delta>=-1e-9&&delta<.14,'street jumped at '+tier+' / '+n);
+      assert(delta>=-1e-9&&delta<.15,'street jumped at '+tier+' / '+n);
       assert.equal(view.left,view.block===lastView.block?lastView.left:lastView.right);
     }
     lastView=view;
