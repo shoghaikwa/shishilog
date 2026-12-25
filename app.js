@@ -1,6 +1,6 @@
 {
-const BUILD='20261225084700';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='16.3';
+const BUILD='20261225111115';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='16.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2429,6 +2429,21 @@ function companionWeather(sky){
   if(window.requestIdleCallback)requestIdleCallback(preload,{timeout:5000});
   else setTimeout(preload,3000);
 }
+// Keep the previous pose visible until the most recent request is decoded.
+let petRequest;
+function showPetImage(src){
+  const wrap=$('#roomPetImg'),current=wrap.querySelector('img');
+  if(current.getAttribute('src')===src){petRequest=null;return}
+  if(petRequest?.getAttribute('src')===src)return;
+  const next=petRequest=new Image();
+  next.alt=current.alt;
+  next.src=src;
+  next.decode().then(()=>{
+    if(petRequest!==next)return;
+    current.replaceWith(next);
+    petRequest=null;
+  }).catch(()=>{if(petRequest===next)petRequest=null});
+}
 function roomPose(k,duration,independent=false){
   const wrap=$('#roomPetImg');if(!wrap||(!ROOM_POSES[k]&&!loungePoses[k]))return;
   if(!independent){
@@ -2454,7 +2469,7 @@ function roomPose(k,duration,independent=false){
     roomX=44;
     pet.style.left=roomX+'%';
   }
-  wrap.querySelector('img').src=roomSprite(k,tokyoHour())+'.webp';
+  showPetImage(roomSprite(k,tokyoHour())+'.webp');
   if(!['side','run','cart','sack','carry','bike'].includes(k))$('#roomPet').classList.remove('flip');
 }
 function roomBubbleFit(){
@@ -3101,6 +3116,7 @@ function homeRender(step,id,t){
   // Follow the ground plane, including on resume halfway through a walk.
   const f=walk?progress:1;
   const set=(xx,yy)=>{
+    if(guest&&$('#room').classList.contains('away'))xx=Math.min(xx,26);
     el.style.left=(xx-(guest?13.5:0))+'%';
     el.style.bottom=yy+'%';
     el.style.scale=1-(yy-4)*.017;
@@ -3119,7 +3135,8 @@ function homeRender(step,id,t){
       const h=tokyoHour();
       const src=guest?companionSprite('step'+frame,h)
         :(onDuty(h)?'bg/home/':'room-poses/lounge/')+'step'+frame+'.webp';
-      if(img.getAttribute('src')!==src)img.src=src;
+      if(!guest)showPetImage(src);
+      else if(img.getAttribute('src')!==src)img.src=src;
     }
     if(!guest)roomBubbleFit();
   }else if(changed){
@@ -3149,7 +3166,7 @@ function roomAct(){
       dressCompanion(img,img.dataset.pose,tokyoHour());
     }
     const wrap=$('#roomPetImg'),src=roomSprite(wrap.dataset.pose,tokyoHour())+'.webp';
-    if(wrap.querySelector('img').getAttribute('src')!==src)wrap.querySelector('img').src=src;
+    showPetImage(src);
     return;
   }
 

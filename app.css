@@ -2336,9 +2336,7 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 .streetscape i{position:absolute;bottom:23%;left:100%;translate:-43%;height:126%;aspect-ratio:1/2;background:url(bg/route/cypress.webp) center/contain no-repeat;filter:drop-shadow(.5cqw .4cqw .4cqw #30201166)}
 
 #courier{position:absolute;inset:0;transform-origin:50% 95%;pointer-events:none;will-change:transform}
-#courier>img,#courier>div{position:absolute;bottom:5%;left:50%;translate:-50% 0;height:49%;width:auto;max-width:48%;object-fit:contain;object-position:bottom}
-#courier>div{aspect-ratio:1;overflow:hidden}
-#courier>div img{display:block;width:300%;height:600%;max-width:none;will-change:transform}
+#courier>canvas{position:absolute;bottom:5%;left:50%;translate:-50% 0;height:49%;width:auto;transform-origin:bottom}
 #courier::before{content:'';position:absolute;bottom:3%;left:39%;width:22%;height:5%;background:radial-gradient(ellipse,#301c0e66,transparent 70%)}
 #street #district{position:absolute;top:5%;left:3%;font-size:clamp(11px,3.3cqw,15px);font-weight:700;background:#281d15d9;border:1px solid #fff4dd5c;box-shadow:0 2px 8px #36231321;border-radius:24px;letter-spacing:.04em;padding:6px 11px;color:white}
 #street #district::before{content:'';display:inline-block;vertical-align:middle;border-radius:50%;width:6px;height:6px;background:#ffc05f;box-shadow:none;margin:0 7px 1px 0}
@@ -2397,15 +2395,14 @@ body.searchingPhotos :is(#room,#lifeBar){display:none}
 #lifePanel .house small,.house b{color:#885025}
 #lifePanel .house button{font-size:13px;color:white;background:#773c21;padding:8px 14px}
 @media(prefers-reduced-motion:no-preference){
- #courier[data-act=drive]>img{animation:postalBounce .5s infinite alternate}
- #courier:not([data-act=walk],[data-act=drive])>img{animation:postalWork 2.1s ease-in-out infinite}
+ #courier[data-act=drive]>canvas{animation:postalBounce .5s infinite alternate}
+ #courier:not([data-act=walk],[data-act=drive])>canvas{animation:postalWork 2.1s ease-in-out infinite}
  .unveiled{animation:houseReveal .7s ease-out}
 }
 @keyframes postalBounce{to{transform:translateY(-1.7%)}}
 @keyframes postalWork{50%{rotate:3deg;scale:1.01 .98}}
 @keyframes houseReveal{from{opacity:0;scale:.91}}
 #lifePanel .roundReplay[hidden]{display:none}
-#room.away:has(#roomCompanion:not([hidden])) #awaySign{left:61%}
 #lifePanel .lf-tip{text-wrap:balance}
 
 /* The light fixtures are painted into the normal room artwork. */

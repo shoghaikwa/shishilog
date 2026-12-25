@@ -613,12 +613,48 @@ window.createRoomLife=function(env){
   function sprite(el,n,rows){
     el.style.backgroundPosition=(n%4*100/3)+'% '+(Math.floor(n/4)*100/(rows-1))+'%';
   }
+  // One persistent surface for both atlas frames and individual poses. Never
+  // clear it while the next image is in flight or if the request fails.
+  function courierPainter(canvas){
+    const ctx=canvas.getContext('2d'),images=new Map(),sheet='bg/route/delivery.webp';
+    let painted='';
+    ctx.globalCompositeOperation='copy';
+    function ready(src){
+      if(!images.has(src)){
+        const img=new Image();
+        images.set(src,null);
+        img.src=src;
+        img.decode().then(()=>images.set(src,img)).catch(()=>{
+          setTimeout(()=>images.delete(src),3000);
+        });
+      }
+      return images.get(src);
+    }
+    ready(sheet);
+    ready('room-poses/sort.webp');
+    ready('room-poses/map.webp');
+    return (cell,pose,tier)=>{
+      const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':pose==='ride'?O.ride(tier):
+        pose==='walk'||pose==='leave'?O.ride(0):'room-poses/'+pose+'.webp';
+      const atlas=cell>=0&&ready(sheet);
+      const img=atlas||ready(src);
+      if(!img)return;
+      const key=atlas?cell:src;
+      if(key===painted)return;
+      const sw=atlas?256:img.naturalWidth,sh=atlas?256:img.naturalHeight;
+      const scale=Math.min(canvas.width/sw,canvas.height/sh);
+      const w=sw*scale,h=sh*scale;
+      ctx.drawImage(img,atlas?cell%3*sw:0,atlas?Math.floor(cell/3)*sh:0,sw,sh,
+        (canvas.width-w)/2,canvas.height-h,w,h);
+      painted=key;
+    };
+  }
   function workPage(replay=false){
     const receipt=replay==='tip'?game?.lastTip:null;
     if(replay==='tip'&&!receipt)return workPage();
     const started=performance.now();
     paint('work','しし丸郵便局',
-      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><canvas id="streetRain" width="600" height="398" hidden aria-hidden="true"></canvas><span id="district"></span><div id="neighbor" hidden><i class="resident"></i><i class="postalItem" hidden></i></div><div id="greeting" hidden></div><div id="windfall" hidden></div><div id="courier" role="img" aria-label="配達するしし丸" hidden><img alt=""><div hidden><img src="bg/route/delivery.webp" alt=""></div></div></div>'+
+      '<div id="dispatch"><div id="street"><div class="streetscape" aria-hidden="true"><img alt=""><img alt=""><i></i></div><canvas id="streetRain" width="600" height="398" hidden aria-hidden="true"></canvas><span id="district"></span><div id="neighbor" hidden><i class="resident"></i><i class="postalItem" hidden></i></div><div id="greeting" hidden></div><div id="windfall" hidden></div><div id="courier" role="img" aria-label="配達するしし丸" hidden><canvas width="500" height="340"></canvas></div></div>'+
       '<div class="report"><div id="waybill" hidden><div><i class="postalItem"></i><span><small>お届けもの</small><strong id="mailName"></strong></span></div>'+
       '<div><i class="resident"></i><span><small id="receiver"></small><strong id="destination"></strong></span></div></div>'+
       '<div id="quote"></div></div></div>'+
@@ -629,11 +665,11 @@ window.createRoomLife=function(env){
     const neighbor=$('#neighbor'),parcel=neighbor.lastElementChild;
     const strip=street.querySelector('.streetscape');
     let [oldHouse,newHouse]=strip.querySelectorAll('img');
-    const [still,clip]=courier.children,atlas=clip.firstElementChild;
+    const paintCourier=courierPainter(courier.firstElementChild);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const controller=workController=new AbortController();
     const rainCanvas=$('#streetRain');
-    let timer,raf,lastCell=-1,lastPan,drawRain;
+    let timer,raf,lastPan,drawRain;
     function stop(){clearTimeout(timer);cancelAnimationFrame(raf)}
     controller.signal.addEventListener('abort',stop,{once:true});
     function resume(){stop();frame()}
@@ -759,17 +795,7 @@ window.createRoomLife=function(env){
           }
         }
         if(rain)drawRain(motion,env.weather()?.code??61,block,pan,[oldHouse,newHouse],step);
-        const animated=cell>=0&&atlas.complete&&atlas.naturalWidth>0;
-        if(clip.hidden===animated){clip.hidden=!animated;still.hidden=animated}
-        if(animated){
-          if(cell!==lastCell){
-            atlas.style.transform='translate3d('+(-(cell%3)*100/3)+'%,'+(-Math.floor(cell/3)*100/6)+'%,0)';
-            lastCell=cell;
-          }
-        }else{
-          const src=pose.startsWith('rare')?'bg/life/'+pose+'.webp':ride?O.ride(tier):pose==='walk'||leave?O.ride(0):'room-poses/'+pose+'.webp';
-          if(still.getAttribute('src')!==src)still.src=src;
-        }
+        paintCourier(cell,pose,tier);
         const act=walking?'walk':ride?'drive':pose;
         if(courier.dataset.act!==act)courier.dataset.act=act;
         courier.style.transform='translate3d('+(x-50)+'%,'+(-y)+'%,0) scale('+scale+') rotate('+angle+'deg)';
