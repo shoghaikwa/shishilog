@@ -11,7 +11,7 @@ window.createRoomLife=function(env){
   const prop=n=>'bg/life/prop'+n+'.webp',rare=n=>n===13?'room-poses/sunny/booking.webp':'bg/life/rare'+n+'.webp';
   const icon=(n,cls='')=>'<img class="'+cls+'" alt="" src="'+prop(n)+'">';
   const img=path=>'<img alt="" src="'+esc(path)+'">';
-  const pose=(who,k,h=hh())=>'room-poses/'+(who?who+'/':'')+((h<8||h>=19)&&k!=='bed'?'lounge/':'')+k+'.webp';
+  const pose=(who,k,h=hh())=>!who&&h>=8&&h<19&&O.holiday()?'room-poses/newyear/'+(['tea','read','wave'].includes(k)?k:'idle')+'.webp':'room-poses/'+(who?who+'/':'')+((h<8||h>=19)&&k!=='bed'?'lounge/':'')+k+'.webp';
   const secrets=['あと一面だけ…！','宛先、混ざってないよね？','えっ、口に何かついてる？','風に負けました…','昨日の子と、ぎゅーっ','あと１回…が重い！','すやぁ…','映画の前に食べちゃった','本日、局長ですっ','何皿あるでしょう','えっ、どこが端っこ？','似てる？','ボール見かけなかった？','ドラゴン行く？','もう３回もやったよ','まだ見ちゃだめ！'];
   const festivals={
     '01-01':['あけましておめでとう',4],'01-02':['初夢、覚えてる？',6],'02-13':['明日のために味見中',10],'02-14':['甘いものを半分こ',1],
@@ -90,7 +90,7 @@ window.createRoomLife=function(env){
   // Sparse cameos replace an idle activity, never a conversation, delivery or sleep.
   function enrich(tracks,epoch,h,sky){
     const [lion,guest]=tracks,localTime=epoch+54,d=Math.floor(localTime/144),slot=localTime%144;
-    if(h<5||h>=22||away(epoch))return;
+    if(h<5||h>=22||away(epoch)||window.PostOffice?.holiday(d))return;
     const work=h>=8&&h<19,seed=(Math.imul(epoch,2654435761)>>>0);
     function surprise(track,n){
       const choices=track.filter(s=>!s.focused&&!s.moving&&!s.line&&s.end-s.start>=3.5&&s.end<=600&&!['away','sleep','bed','yawn','idle'].includes(s.k));
@@ -159,7 +159,7 @@ window.createRoomLife=function(env){
   }
   const careLabel=mode=>({sow:'種まきと水やり',water:'水やり',pick:'収穫'})[mode];
   function replay(mode){
-    if(hh()>=8&&hh()<19){
+    if(hh()>=8&&hh()<19&&!O.holiday()){
       endCare();
       paint('careFilm','菜園の記録', '<div class="garden-film"><canvas id="careFilm"></canvas></div>'+tip(careLabel(mode)+'の様子です。今は配達に出ています。'),'garden');
       stopRoom=window.ShishiGarden.play($('#careFilm'),garden(),mode,()=>{stopRoom=null},()=>{});
@@ -209,6 +209,7 @@ window.createRoomLife=function(env){
   const cam=img('bg/play/18.webp');
   bar.innerHTML=button('home',icon(1)+'<span>今日の部屋</span>','lf-news')+button('work',img('room-poses/bike.webp')+'郵便局')+button('bank',img('bg/bank/0.webp')+'貯金箱')+button('snap',cam+'撮る')+button('guide',img('bg/play/19.webp')+'使い方','lf-guide-link');
   bar.classList.toggle('lf-new',!local('guide-v9',false));
+  bar.innerHTML+=button('choices',img('mascot-face.webp')+'<span>今日の究極の二択<small aria-live="polite"></small></span><b>›</b>','choiceEntry');
   room.after(bar);document.body.append(dialog);
   const stand=document.createElement('button');
   stand.type='button';stand.id='lifeStand';stand.dataset.life='garden';room.append(stand);
@@ -270,14 +271,14 @@ window.createRoomLife=function(env){
   const actor=k=>'<img class="host" src="'+pose('',k)+'" alt="しし丸">';
   const words=(heading,line,actions='')=>'<div class="stage-words"><strong>'+heading+'</strong><span role="status">'+line+'</span>'+actions+'</div>';
   function journey(auto=false,t=trip()){
-    if(t.day<debut)return onStage(actor('wave')+words('おでかけの準備中','朝の配達がひと段落したら、旅の写真を見せるね。'));
+    if(t.day<debut)return onStage(actor('wave')+words('おでかけの準備中','午前中に旅の写真を見せるね。'));
     if(t.day===trip().day)save('trip-day',t.day);
     onStage(J.print(t)+words('おみやげ',t.souvenir+' '+t.item+'<br>'+t.line,button('passport','旅の記録 ›')),auto);
     if(auto)sceneTimer=setTimeout(dismiss,10500);
   }
   function passport(){
     const last=trip().day,total=Math.min(47,Math.max(0,last-debut+1));
-    paint('passport','しし丸の旅',tip('朝の配達で１日１か所。帰ってくるまで行き先はひみつ。')+
+    paint('passport','しし丸の旅',tip('１日１か所。帰ってくるまで行き先はひみつ。')+
       '<h3>'+total+' / 47 都道府県</h3><div class="journey-list">'+Array.from({length:total},(_,i)=>{
         const t=J.state(last-i,Infinity,away);
         return button('visit-'+t.day,'<span>'+t.souvenir+'</span>'+t.region+'<small>'+t.item+'</small>');
@@ -650,6 +651,10 @@ window.createRoomLife=function(env){
     };
   }
   function workPage(replay=false){
+    if(O.holiday())return paint('work','しし丸郵便局',
+      '<section class="lf-daily" id="holidayCard"><small>12月29日 〜 1月3日</small>'+
+      img('room-poses/newyear/tea.webp')+'<h3>お正月休み</h3><p>今はおうちでひと休み。<br>1月4日の朝8時から、また配達に行くよ！</p></section>'+
+      tip('お休み中も19時に基本給が貯まります。<br>配達手当とチップはお休みです。')+button('bank','貯金箱を見る','lf-soft'));
     const receipt=replay==='tip'?game?.lastTip:null;
     if(replay==='tip'&&!receipt)return workPage();
     const started=performance.now();
@@ -679,7 +684,9 @@ window.createRoomLife=function(env){
       if(rev!==generation||!dialog.open||document.hidden)return;
       const now=Date.now(),today=day();
       // Replay a completed round at 3x, without touching the clock used for payouts.
-      const replayDay=today-(replay&&hh()<8?1:0);
+      if(O.holiday(today))return workPage();
+      let replayDay=today-(replay&&hh()<8?1:0);
+      while(O.holiday(replayDay))replayDay--;
       const offset=(replayDay*17)%180;
       const replayStart=(replayDay*1440-60+offset)*60000;
       const tier=(replay&&replayDay<today?game?.previous:game?.active)||0;
@@ -805,7 +812,7 @@ window.createRoomLife=function(env){
     }
     frame();
   }
-  // One answer per person, overwritten on their next play. No presence or read flag.
+  // Keep the order stable so earlier answers still refer to the original questions.
   // Each row has a situation, two [action, possible motivation] pairs and a follow-up.
   const pairs=[
     ['一日だけ、ふたりで時間旅行。|どっちの日に行く？',
@@ -871,33 +878,101 @@ window.createRoomLife=function(env){
     ['来年の働き方を選べるなら？',
       ['休みは別々|毎晩一緒に夕食','毎日の暮らしを一緒に楽しみたい'],['休みは毎週同じ|平日は会えない','休日を丸ごと一緒に過ごしたい'],'ふたりで続けたい習慣はある？']
   ];
-  function answers(){
-    const d=day(),valid=v=>v?.day===d&&(v.pick===0||v.pick===1);
-    const mine=env.profile()[keyFor('ChoiceV2')],picked=valid(mine);
-    const other=picked&&peers('ChoiceV2').find(valid);
-    return {d,mine,picked,other,both:!!other};
+  // Keep the old rotation intact for dates already played.
+  const holidayQuestions=[
+    ['今年最後のデート。|使えるのはあと３時間。',['初デートの店に|もう一度行く','ふたりの歩みを振り返りたい'],['初めての街を|ふたりで歩く','新しい思い出を増やしたい'],'初めて会った日のこと、何を覚えてる？'],
+    ['今年の写真を１枚だけ|部屋に飾るなら？',['一番笑った日の|変顔の写真','見るたびに笑いたい'],['一番おしゃれな|記念日の写真','特別な日を大切にしたい'],'実際にししログから１枚ずつ選んでみよう！'],
+    ['ふたりで年を越すなら？',['夜更かしして|０時に乾杯','年が変わる瞬間を一緒に祝いたい'],['早く寝て|初日の出を見る','新しい朝を一緒に迎えたい'],'年が明けたら最初に何て言う？'],
+    ['初詣でひとつだけ|願いが叶うなら？',['毎月ふたりで|旅行に行ける','ふたりで冒険したい'],['毎日ふたりで|夕飯を食べられる','一緒に過ごす日常が好き'],'今年ふたりで行きたい場所はどこ？'],
+    ['ふたりでお年玉１万円。|全部使うなら？',['今日の夕飯を|豪華にする','今この瞬間を楽しみたい'],['おそろいの|食器を買う','思い出を形に残したい'],'おそろいにするなら何色がいい？'],
+    ['お休みの最終日。|どっちで締めくくる？',['朝から遠出して|雪見温泉へ','最後まで特別な時間を過ごしたい'],['こたつで一日中|映画を見る','気を抜ける時間が心地いい'],'一緒にもう一度見たい映画はある？']
+  ];
+  const firstHoliday=Date.UTC(2026,11,29)/86400000;
+  // Start the expanded rotation after the six seasonal questions.
+  const rotation=pairs.concat([
+    ['１年間、デートで行けるのは？',['お気に入りの店|何度でも通える','いつもの場所で安心したい'],['初めての店だけ|毎回開拓する','新しい発見を一緒に楽しみたい'],'また行きたいお店を一つずつ教えて。'],
+    ['遠距離になったら、|どちらかひとつだけ。',['毎日５分|電話できる','毎日声を聞くと安心する'],['毎週１回|１時間話せる','ゆっくり話に耳を傾けたい'],'電話で一番聞きたい言葉は？'],
+    ['旅の最終日。帰りの電車まで|あと１時間なら？',['行列の名物を|食べに行く','最後まで旅を味わいたい'],['駅のカフェで|写真を見返す','思い出を一緒に振り返りたい'],'旅先でまた食べたいものは？'],
+    ['ふたりで１週間だけ|入れ替われるなら？',['相手の仕事を|体験する','頑張っていることを知りたい'],['相手の趣味に|没頭する','好きなものを一緒に楽しみたい'],'一日だけ教え合うなら何を教える？'],
+    ['一生無料になるなら？',['ふたりの外食代|ただし近所だけ','日々の楽しみを増やしたい'],['ふたりの航空券|ただし年１回','特別な冒険を楽しみにしたい'],'明日から使えるならどこに行く？'],
+    ['次の誕生日。もらうなら？',['欲しかった物|手紙はなし','好みを覚えていてほしい'],['手書きの長い手紙|贈り物はなし','気持ちを言葉で受け取りたい'],'昔もらって今も大切にしているものは？'],
+    ['ふたりの家に１部屋だけ|増やせるなら？',['大画面で観る|映画館','一緒に物語に浸りたい'],['星を眺められる|露天風呂','静かにくつろぎたい'],'その部屋で過ごす最初の夜は何をする？'],
+    ['けんかのあと、仲直りの|きっかけにするなら？',['その場で話す|夜更かし覚悟','今日のうちに安心したい'],['一晩寝てから|朝食を一緒に作る','気持ちを整えて向き合いたい'],'どんな一言なら話し始めやすい？'],
+    ['10年後のふたりから|届くならどっち？',['ある日の暮らしを|写した動画１分','未来の日常をのぞいてみたい'],['今のふたりへの|助言ひとつ','これからの選択に生かしたい'],'未来のふたりに今伝えたいことは？'],
+    ['次のデート、どっちを選ぶ？',['行き先は秘密で|全部任せる','予想外の楽しみが好き'],['相手の希望を聞き|全部自分で決める','喜ぶ顔を想像するのが好き'],'秘密のデートなら何を着て行きたい？']
+  ]);
+  const questionFor=d=>d<firstHoliday?pairs[d%pairs.length]:
+    holidayQuestions[d-firstHoliday]||rotation[(d-firstHoliday-6+pairs.length)%rotation.length];
+  // One character per day, newest first. Keep the legacy day/pick for older phones.
+  function pickAt(row,d){
+    if(!Number.isInteger(row?.day)||row.day<d||row.day-d>=366)return;
+    const pick=row.day===d?row.pick:row.past?.[row.day-d-1];
+    if(pick===0||pick==='0')return 0;
+    if(pick===1||pick==='1')return 1;
+  }
+  function recordChoice(row,d,pick){
+    const past=Array.from({length:365},(_,i)=>pickAt(row,d-i-1)??'-').join('').replace(/-+$/,'');
+    return {day:d,pick,past};
+  }
+  function answers(d=day()){
+    const mine={pick:pickAt(env.profile()[keyFor('ChoiceV2')],d)},picked=mine.pick!==undefined;
+    const peer=peers('ChoiceV2').find(v=>pickAt(v,d)!==undefined);
+    const other=peer&&picked?{pick:pickAt(peer,d)}:null;
+    return {d,mine,picked,other,ready:!!peer,both:!!other};
+  }
+  function shishiLine({picked,ready,both}){
+    return both?'ふたりの答えがそろったよ！':ready?'相手が選んだよ。きみはどっち？':picked?'選んでくれてありがとう。相手の答えを待とうね':'今日のお題が届いたよ。どっちにする？';
   }
   function daily(){
-    const {d,mine,other,picked,both}=answers();
-    const [question,a,b,prompt]=pairs[d%pairs.length],options=[a,b];
+    const state=answers(),{d,mine,other,picked,both}=state;
+    const [question,a,b,prompt]=questionFor(d),options=[a,b];
     const cards=options.map(([label],i)=>{
       const tag=!picked?'':mine.pick===i?both&&other.pick===i?'ふたり':'自分':both&&other.pick===i?'相手':'';
-      const face='<span class="lf-letter" aria-hidden="true">'+(i?'B':'A')+'</span>'+'<strong>'+label.replace('|','<br>')+'</strong>';
+      const face='<span class="lf-letter">'+(i?'B':'A')+'</span><strong>'+label.replace('|','<br>')+'</strong>';
       return picked?'<div class="answer '+(tag?'chosen':'')+'">'+face+'<small>'+tag+'</small></div>':
-        button('vote-'+d+'-'+i,face,'answer');
+        button('pick-'+d+'-'+i,face,'answer');
     }).join('');
-    let result='<p>'+(picked?'相手も選んだら、ここで答え合わせ。':'ふたりが選ぶと、お互いの答えが見えるよ。')+'</p>';
+    let result='<p>'+img('mascot-face.webp')+shishiLine(state)+'</p>';
     if(both){
       const thought=(who,pick)=>'<p><b>'+who+'</b><span>'+options[pick][1]+'</span></p>';
       const reading=mine.pick===other.pick?thought('ふたり',mine.pick):thought('自分',mine.pick)+thought('相手',other.pick);
-      result='<div class="lf-insight"><b>こんな気持ちかも？</b>'+reading+'<p>'+img('mascot-face.webp')+prompt+'</p></div>';
+      result='<div class="lf-insight"><b>'+(mine.pick===other.pick?'同じ答えだね！':'それぞれの理由、聞いてみよう')+'</b>'+reading+'<p>'+img('mascot-face.webp')+prompt+'</p></div>';
     }
     return {d,both,html:'<small>今日の究極の二択</small><h3>'+question.replace('|','<br>')+'</h3><div class="answers">'+cards+'</div>'+result};
   }
-  let homeKey='';
+  let homeKey='',choiceKey='';
   function dashboardKey(g){
-    const {d,picked,mine,other}=answers();
-    return [g.key,trip().day,d,picked?mine.pick:'',other?.pick].join('|');
+    const {d,picked,mine,other,ready}=answers();
+    return [g.key,trip().day,d,picked?mine.pick:'',ready,other?.pick].join('|');
+  }
+  function choicePage(){
+    const today=daily(),stamp=date(today.d);
+    choiceKey=dashboardKey(garden());
+    if(today.both)save('choice-v2-result-day',today.d);
+    paint('choices',Number(stamp.slice(5,7))+'月'+Number(stamp.slice(8))+'日の二択',
+      '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
+      button('history','ふたりの回答履歴　›','lf-soft')+
+      tip('毎日、日本時間の午前0時に新しいお題が届きます。<br>相手の答えは、ふたりが選ぶまで秘密です。'));
+  }
+  function historyPage(){
+    const rows=[];
+    let count=0,same=0;
+    const today=day();
+    for(let d=today;d>today-366;d--){
+      const {mine,other,picked,both}=answers(d);
+      if(!picked)continue;
+      const [q,a,b,prompt]=questionFor(d);
+      const label=i=>(i?'B　':'A　')+[a,b][i][0].replace('|','');
+      const match=both&&mine.pick===other.pick;
+      if(both)count++;
+      if(match)same++;
+      rows.push('<details class="choiceRow"><summary><small>'+date(d).replaceAll('-','.')+'　'+(match?'ふたり同じ':both?'別々の答え':'自分の回答')+'</small>'+q.replace('|','')+'</summary>'+
+        '<p>自分　'+label(mine.pick)+'</p>'+(both?'<p>相手　'+label(other.pick)+'</p><p>'+prompt+'</p>':'')+'</details>');
+    }
+    paint('history','ふたりの回答履歴',
+      (rows.length?'<div class="choiceCount">答え合わせ '+count+' 回　・　同じ答え '+same+' 回</div>'+rows.join(''):
+      tip('まだ回答がないよ。<br>今日の二択から始めてみよう！'))+
+      button('choices','今日の二択へ','lf-soft')+tip('自分が回答した日を直近366日分表示します。<br>ふたりが答えた日は、相手の答えも見られます。'),'choices');
   }
   function story(){
     const g=garden(),ev=occasion(day()),today=daily();
@@ -906,8 +981,9 @@ window.createRoomLife=function(env){
     const card=(key,art,title,caption)=>button(key,art+'<span>'+title+'<small>'+esc(caption)+'</small></span>','lf-place');
     paint('home','今日の部屋',
       '<section class="lf-daily" aria-live="polite">'+today.html+'</section>'+
+      button('history','ふたりの回答履歴　›','lf-link')+
       '<div class="lf-places">'+card('garden',img(g.src),'菜園・'+(g.weekday+1)+'日目',g.stage===11?g.name:g.title)+
-      card('bank',img('bg/bank/0.webp'),'貯金箱','合計を見る')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝の配達で出発':'昨日の旅を見る')+
+      card('bank',img('bg/bank/0.webp'),'貯金箱','合計を見る')+card('journey',icon(13),'おでかけ',trip().ready?'旅の写真を見る':trip().day<debut?'朝に出発':'昨日の旅を見る')+
       card('book',icon(6),'観察アルバム','この端末だけ')+'</div>'+
       (ev&&ev!==festivals[date(day()).slice(5)]?tile('event',ev[1],ev[0],'今日の記念切手'):'')+
       '<div class="lf-tools">'+button('snap','撮る')+button('celestial','今日の天体')+button('settings','お祝い設定')+button('guide','使い方')+'</div>');
@@ -922,10 +998,10 @@ window.createRoomLife=function(env){
     const group=(title,body)=>'<section class="rg-group"><h3>'+title+'</h3>'+body+'</section>';
     const intro='<section class="rg-welcome">'+img('bg/room-guide.webp')+
       '<h3>しし丸の部屋へようこそ</h3>'+
-      '<p>時間や天気で、部屋の様子が変わります。<br>朝8時から夜7時までは「郵便局」で、<br>しし丸の仕事をのぞいてみましょう。</p>'+
+      '<p>時間や天気で、部屋の様子が変わります。<br>'+(O.holiday()?'1月3日まではお正月休み。<br>昼間は羽織袴のしし丸に会えます。':'朝8時から夜7時までは「郵便局」で、<br>しし丸の仕事をのぞいてみましょう。')+'</p>'+
       button('close','部屋に戻る','rg-go')+'</section>';
     const start=group('部屋でできること',
-      topic(img('room-poses/bike.webp'),'配達を見に行く','毎日 8時〜19時 ・ 日本時間',[
+      topic(img('room-poses/bike.webp'),'配達を見に行く','通常 8時〜19時 ・ 日本時間',[
         'ラグの上の「配達中」の看板か、部屋の下の「郵便局」をタップ。32軒を毎日違う順番で回ります。',
         '写真の下に、届ける品物とお届け先が並びます。玄関からお客さんが顔を出したら、受け取ったときのひとことにも注目。',
         'たまにお礼のチップが1〜2枚、ふたりの貯金に入ります。アプリを閉じていても大丈夫。「今日のチップ」の横の「見返す」で、直近の場面をもう一度見られます。',
@@ -947,7 +1023,7 @@ window.createRoomLife=function(env){
       ],'見つけたときだけで大丈夫。開かなかった日も、しし丸がお給料を貯めてくれます。',null,null,'rg-coins')+
       topic(img('bg/bank/0.webp'),'ふたりの貯金箱','棚の左が自分、右が相手',[
         '棚に並ぶガラス瓶の中に、少しずつコインが積もります。どちらのスマホでも、自分の瓶が左に見えます。',
-        'しし丸は毎日19時に基本給1〜5枚と、乗り物やその日の仕事に応じた手当を貯金します。',
+        '毎日19時に基本給1〜5枚を貯金します。12月29日〜1月3日は正月休み。仕事の日は乗り物や配達に応じた手当もつきます。',
         'お給料はふたりの瓶とは別の貯金です。アプリを開かなかった日も貯まるので、受け取る操作はいりません。'
       ],'棚の瓶か「貯金箱」をタップすると、ふたりのコインとお給料、チップを合わせた枚数がわかります。','bank','貯金箱を見る')+
       topic(cam,'部屋を撮る','お気に入りの瞬間をミニチェキに',[
@@ -957,16 +1033,16 @@ window.createRoomLife=function(env){
       ],'観察アルバムはこの端末専用です。ふたりの写真アルバムには追加されません。','book','観察アルバムを見る'));
     const dailyGuide=group('「今日の部屋」を開いたら',
       topic(img('bg/play/19.webp'),'ふたりで二択に答える','答えはふたりが選んでから',[
-        'いちばん上の「今日の究極の二択」で、AかBをタップ。選び直しはできません。',
-        '相手も選んだら、同じ場所にふたりの答えが並びます。別々の時間に答えても大丈夫です。'
-      ],'お題は毎日、日本時間の午前0時に変わります。','home','今日の部屋を開く')+
+        '部屋の下の「今日の究極の二択」を開き、AかBを選んで「決定する」をタップ。決定までは選び直せます。',
+        '相手が選ぶと、部屋の下でしし丸がお知らせ。ふたりが選ぶと答えが並びます。「ふたりの回答履歴」で日付をタップすると見返せます。'
+      ],'お題は毎日、日本時間の午前0時に変わります。','choices','今日の二択を開く')+
       topic(img('bg/garden/plant2.webp'),'菜園をのぞく','月曜に種まき、日曜に収穫',[
         '「菜園」をタップすると、今日までの成長がわかります。棚の左の鉢からも開けます。',
         '水やりはしし丸におまかせ。何が育つかは、収穫までのお楽しみです。',
         '日曜の朝8時10分から「ふたりの分を収穫する」を押せます。ひとりが収穫すると、ふたりの棚に収穫かごが飾られます。'
       ],'収穫を忘れても、日曜の夕方6時10分にしし丸が摘んでくれます。','garden','菜園を見る')+
       topic(icon(13),'旅の写真を見る','しし丸のおでかけ',[
-        '朝の配達がひと段落したら「おでかけ」を開いて、今日の旅先とおみやげを見てみましょう。',
+        '午前中のお楽しみ。「おでかけ」を開いて、今日の旅先とおみやげを見てみましょう。',
         '「旅の記録」をタップすると、これまでに訪れた場所の写真も見られます。'
       ],'','journey','おでかけを見る')+
       topic(img('bg/decor/moon.webp'),'棚の天体を調べる','曜日で変わる7つの置物',[
@@ -1073,7 +1149,7 @@ window.createRoomLife=function(env){
         ctx.fillStyle='#95522b';
         ctx.fillRect(1120*(shelf.left-r.left)/r.width,246,1120*shelf.width/r.width,12);
       }
-      if(awayNow&&/decor\/(tree|garland|wreath)\.webp$/.test(items[i].src))ctx.filter='brightness(.59) saturate(.65)';
+      if(awayNow&&/decor\/(kadomatsu|mochi|fan|shime)\.webp$/.test(items[i].src))ctx.filter='brightness(.59) saturate(.65)';
       if(flip){ctx.translate(x+w,y);ctx.scale(-1,1);x=y=0}
       if(i){ctx.shadowColor='#36180755';ctx.shadowBlur=7;ctx.shadowOffsetY=5}
       ctx.drawImage(items[i],x,y,w,h);ctx.restore();
@@ -1166,6 +1242,8 @@ window.createRoomLife=function(env){
     if(key==='bank'){if(scene)dismiss();return bankPage()}
     if(scene)dismiss();
     if(key==='close'){dialog.close();return}
+    if(key==='choices'){choicePage();if(Date.now()-refreshed>5000)refresh();return}
+    if(key==='history')return historyPage();
     if(key==='home'){story();if(Date.now()-refreshed>10000)refresh();return}
     if(key==='garden'){if(garden().weekday===6&&Date.now()-refreshed>5000)refresh();return gardenPage()}
     if(['watch-sow','watch-water','watch-pick'].includes(key))return replay(key.slice(6));
@@ -1189,14 +1267,25 @@ window.createRoomLife=function(env){
     pending=true;
     const rev=generation,valid=()=>dialog.open&&generation===rev;
     try{
-      if(key.startsWith('vote-')){
+      if(key.startsWith('pick-')||key.startsWith('vote-')){
+        const redraw=page==='choices'?choicePage:story;
         const [,stamp,answer]=key.split('-'),d=day();
-        if(Number(stamp)!==d||!['0','1'].includes(answer)||env.profile()[keyFor('ChoiceV2')]?.day===d)return story();
+        if(Number(stamp)!==d||!['0','1'].includes(answer)||env.profile()[keyFor('ChoiceV2')]?.day===d)return redraw();
         const section=dialog.querySelector('.lf-daily');
+        if(key.startsWith('pick-')){
+          section.querySelectorAll('.answer').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(answer))));
+          section.querySelector('p').innerHTML=button('vote-'+d+'-'+answer,(answer==='0'?'A':'B')+'で決定する','confirmChoice')+'決定後は変更できません';
+          return;
+        }
         section.querySelector('p').textContent='答えを保存中…';
-        try{await write('ChoiceV2',{day:d,pick:Number(answer)})}
+        try{
+          if(inFlight)await inFlight;
+          const row=env.profile()[keyFor('ChoiceV2')];
+          if(d!==day()||row?.day>=d){if(valid())redraw();return}
+          await write('ChoiceV2',recordChoice(row,d,Number(answer)));
+        }
         catch(err){if(valid())section.querySelector('p').textContent=err.message;return}
-        if(valid())story();
+        if(valid())redraw();
         return;
       }
       if(key==='harvest'){
@@ -1234,6 +1323,8 @@ window.createRoomLife=function(env){
     const now=Date.now();
     if(!force&&Math.abs(now-lastTick)<4000)return;
     lastTick=now;
+    room.classList.toggle('newYear',O.festive(day()));
+    if(page==='work'&&dialog.open&&!!$('#holidayCard')!==O.holiday())workPage();
     if(dialog.open&&page==='celestial'&&skyDay!==day())celestialPage();
     if(now-refreshed>30000&&!document.hidden&&!pending)refresh();
 
@@ -1243,11 +1334,14 @@ window.createRoomLife=function(env){
     updateBanks();
     const g=garden(),minute=Math.floor(now/60000),tm=minute%20;
     if(!pending&&dialog.open&&g.key!==gardenKey&&page==='garden')gardenPage();
+    const status=bar.querySelector('.choiceEntry small'),line=shishiLine(answers());
+    if(status.textContent!==line)status.textContent=line;
+    if(!pending&&dialog.open&&page==='choices'&&choiceKey!==dashboardKey(g))choicePage();
     if(!pending&&dialog.open&&page==='home'&&homeKey!==dashboardKey(g)){
       const top=dialog.scrollTop;story();dialog.scrollTop=top;
     }
     const travel=trip();
-    if(travel.ready&&travel.day>=debut&&window.scrollY<24&&!document.body.classList.contains('searchingPhotos')&&seenTrip()!==travel.day&&!scene&&!stopRoom&&!dialog.open&&!document.hidden&&env.canTend()&&hh()<22&&hh()>=8&&!room.classList.contains('away')&&(!env.motion()||local('garden-show','')===shownCare)){
+    if(!O.holiday()&&travel.ready&&travel.day>=debut&&window.scrollY<24&&!document.body.classList.contains('searchingPhotos')&&seenTrip()!==travel.day&&!scene&&!stopRoom&&!dialog.open&&!document.hidden&&env.canTend()&&hh()<22&&hh()>=8&&!room.classList.contains('away')&&(!env.motion()||local('garden-show','')===shownCare)){
       journey(true,travel);
     }
     const src=g.src;

@@ -31,7 +31,8 @@ assert(core.includes('bg/route/delivery.webp'));
 assert(core.includes('bg/route/wet.webp')&&core.includes('bg/route/splash.webp'));
 assert.equal(O.route(start+36000,0).idx,1);
 const stories=new Set(),themes=new Set();
-for(let d=0;d<49;d++){
+for(let d=0;d<55;d++){
+  if(O.holiday(20810+d))continue;
   for(let i=0;i<33;i++){
     const at=sec=>O.route(start+d*86400000+i*36000+sec*1000,0);
     const a=at(1),b=at(11),c=at(33);
@@ -48,7 +49,8 @@ assert.equal(themes.size,7);
 assert.equal(stories.size,19);
 assert(!O.route(start+14400000,0).delivery);
 const routes=new Set();
-for(let d=0;d<365;d++){
+for(let d=0;d<371;d++){
+  if(O.holiday(20810+d))continue;
   const houses=[];
   for(let i=0;i<33;i++){
     const time=start+d*86400000+i*36000;
@@ -128,7 +130,7 @@ for(const k of scenes){
   if(['ride','walk','leave'].includes(k))continue;
   assert(core.includes((k.startsWith('rare')?'bg/life/':'room-poses/')+k+'.webp'),k);
 }
-assert.equal(new Set(Array.from({length:49},(_,i)=>O.route(start+i*86400000,0).goal[0])).size,7);
+assert.equal(new Set(Array.from({length:49},(_,i)=>O.route(start+(i+12)*86400000,0).goal[0])).size,7);
 const slots=new Map();
 for(let day=20810;day<30810;day++)for(let i=0;i<6;i++){
   const key=day+'-'+i;
@@ -165,3 +167,17 @@ assert.deepEqual([...slots.keys()].sort((a,b)=>a-b),[1,3,5,10,30,100]);
   assert.equal(O.balance(await a.ledger('A','B'),Date.now()).next,undefined);
   console.log('7 shifts, '+scenes.size+' actions, 6 currencies, simultaneous renovations and salary verified');
 })().catch(e=>{console.error(e);process.exitCode=1});
+const leave=Date.parse('2026-12-29T00:00:00+09:00');
+for(let i=0;i<6;i++){
+  const morning=leave+(i*24+9)*3600000;
+  const d=Math.floor((morning+32400000)/86400000);
+  assert(O.holiday(d));
+  assert(!O.route(morning,2).live);
+  assert.deepEqual(O.tipSchedule(d,2),[]);
+  const evening=O.balance(ledger,morning+36000000);
+  assert.equal(evening.amount,P.salary(d));
+  assert.equal(evening.todayTips,0);
+  assert.equal(evening.bonus,0);
+}
+assert(O.route(leave-12*3600000,0).live);
+assert(O.route(Date.parse('2027-01-04T08:00:00+09:00'),0).live);

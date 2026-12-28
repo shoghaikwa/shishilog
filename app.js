@@ -1,6 +1,6 @@
 {
-const BUILD='20261225111115';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
-const VTAG='16.4';
+const BUILD='20261228225334';(()=>{let tries=0;const chk=()=>{fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/app\.js\?v=(\d+)/);if(m&&m[1]>BUILD&&!sessionStorage.getItem('shishi-rl')){if(window.__shishiBusy&&window.__shishiBusy()&&tries<24){tries++;setTimeout(chk,5000);return}sessionStorage.setItem('shishi-rl','1');location.reload()}}).catch(()=>{})};setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+const VTAG='16.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const INK=['k','b','r','g','n'],INK_FG={k:'#0a0a0b',b:'#2b5fe0',r:'#e0353c',g:'#2a9a55',n:'#a8642f'},INK_NAME={k:'黒',b:'青',r:'赤',g:'緑',n:'茶'};
@@ -2200,7 +2200,8 @@ for(const pose of ['run','wave','bento','bike','box','carry','eat','idle','lette
   'alarm','brush','stamp','cart','map','ribbon','post','lantern','book','quilt','moon','pillow']){
   ROOM_POSES[pose]='room-poses/'+(bedPoses.has(pose)?'bed-':'')+pose;
 }
-const onDuty=h=>h>=8&&h<19;
+const holidayHours=h=>h>=8&&h<19&&window.PostOffice?.holiday();
+const onDuty=h=>h>=8&&h<19&&!holidayHours(h);
 const loungeLines={
   idle:['今日は何しようかな'],wave:['一緒にのんびりしよ'],stretch:['のび〜っ'],toast:['サクサクだよ'],
   tea:['ひとくち飲む？'],brush:['シャカシャカ…'],guitar:['新しい曲、聴いて！'],game:['あと一面だけ！','やった、クリア！'],
@@ -2212,6 +2213,8 @@ const loungeLines={
 const loungePoses={...Object.fromEntries(Object.keys(loungeLines).map(k=>[k,k])),side:'step0'};
 function roomSprite(k,h){
   if(bedPoses.has(k))return ROOM_POSES[k];
+  if(holidayHours(h)&&['idle','side','tea','read','wave','salute'].includes(k))
+    return 'room-poses/newyear/'+(k==='side'?'idle':k==='salute'?'wave':k);
   if(onDuty(h))return ROOM_POSES[k]||ROOM_POSES.idle;
   return 'room-poses/lounge/'+(loungePoses[k]||'idle');
 }
@@ -2752,7 +2755,6 @@ function roomDecor(){
   shelf.classList.toggle('party',special);
   shelf.classList.toggle('carved',n>=25);
   shelf.innerHTML=prop('seasonal',season)+`<img class="celestial" src="bg/decor/${celestial}.webp" alt="">`
-    +'<img class="holidayDecor" id="shelfTrim" src="bg/decor/garland.webp" alt="">'
     +(special?prop('bells',8)+'<span class="bunting"></span>':'');
   const count=roomMilestones.filter(limit=>n>=limit).length;
   const bulbs=[[32,5],[38.5,7],[44.5,5],[50,2],[56,6],[62,7],[68,4],[28.5,4],[71,3],[87,14],[96,44]];
@@ -2803,6 +2805,7 @@ const roomShifts=[
 ];
 function roomShift(){
   const h=tokyoHour();
+  if(holidayHours(h))return [8,['idle'],[]];
   return roomShifts.find((s,i)=>h>=s[0]&&h<(roomShifts[i+1]?.[0]??24))||roomShifts.at(-1);
 }
 // Three short delivery rounds per Tokyo day. Shared across devices, even offline.
@@ -2872,7 +2875,7 @@ function planHome(epoch,h,sky){
   if(h===19)evening.push([74,'noodles tea'],[58,'cake']);
   if(h===20)evening.push([56,'cake movie'],[74,'camera photos']);
   if(h===21)evening.splice(0,2,[56,'yoga stretch'],[74,'wash brush'],[57,'star yawn']);
-  const activities=atHome?(morning?breakfast:evening)
+  const activities=holidayHours(h)?[[windowSeat,'tea read'],[70,'wave tea'],[49,'read'],[58,'idle wave'],[71,'tea']]:atHome?(morning?breakfast:evening)
     :morning?[[71,'mirror salute'],...chores,[74,'map'],...work]
     :lunch?[...kitchen,[57,'eat'],[76,'bento tea'],[56,'sleep']]
     :late?[[69,'write post'],[55,'sweep'],[74,'lantern'],[58,'letter tea'],...kitchen]
@@ -2936,7 +2939,7 @@ function planHome(epoch,h,sky){
     });
     if(!atHome)return;
     // The postman keeps his own schedule, leaving space and quiet on the rug.
-    const calm=atHome?['read','sketch','photos','tea','music']:['write','map','letter','tea','sort'];
+    const calm=holidayHours(h)?['read','tea','idle']:atHome?['read','sketch','photos','tea','music']:['write','map','letter','tea','sort'];
     let last;
     while(pet.t<friend.t){
       const pose=pick(calm.filter(k=>k!==last));
@@ -3005,7 +3008,13 @@ function planHome(epoch,h,sky){
         :['guitar',rain?'music':'guitar','一緒に歌おう！','いいよ♪','music',rain?'cheer':'laugh','もう一曲！']);
     if(!morning)meet.push(['movie','album','映画、観ようよ','何にする？','star',rain?'cake':'icecream','おやつもあるよ！']);
   }
-  if(lunch)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
+  if(holidayHours(h)){
+    meet.splice(0,meet.length,
+      ['tea','tea','お茶、もう一杯どう？','いただきます！','tea','tea','あったまるね'],
+      ['read','album','何を見てるの？','去年の写真だよ','wave','album','この日、楽しかったね'],
+      ['wave','camera','晴れ着、似合う？','こっち向いて！','idle','album','いい顔だね']);
+  }
+  if(lunch&&!atHome)meet.push(['bento',rain?'salmon':'udon','おなかすいたね',rain?'炙りサーモンマヨ':'丸亀行きたい','eat','sushi','いただきます！']);
   if(!atHome){
     add(pet,'away',103,6,600);
     if(pair){
@@ -3134,7 +3143,7 @@ function homeRender(step,id,t){
       const frame=guest?(phase%2?1:x<from?0:2):[0,1,2,1][phase];
       const h=tokyoHour();
       const src=guest?companionSprite('step'+frame,h)
-        :(onDuty(h)?'bg/home/':'room-poses/lounge/')+'step'+frame+'.webp';
+        :holidayHours(h)?roomSprite('side',h)+'.webp':(onDuty(h)?'bg/home/':'room-poses/lounge/')+'step'+frame+'.webp';
       if(!guest)showPetImage(src);
       else if(img.getAttribute('src')!==src)img.src=src;
     }
@@ -3367,6 +3376,7 @@ function roomStart(){
       const line=roomWx?'東京は'+sky+'、'+Math.round(roomWx.temp)+'℃だよ':r.classList.contains('night')?'お月さまも夜ふかし中だね':r.classList.contains('evening')?'空がぼくのたてがみ色だ！':'丘の向こうまで見えるよ！';
       return roomVisit(44,'wave',line);
     }
+    if(holidayHours(tokyoHour()))return roomVisit(55,'wave',jstNow().getUTCMonth()===0?'今年もよろしくね！':'今年もあと少しだね');
     if(!onDuty(tokyoHour())){
       const [pose,line]=rp(tokyoHour()<8?[['pancake','一緒に朝ごはん！'],['wave','おはよう！']]:[['game','一緒に遊ぼ！'],['photos','この日、覚えてる？'],['star','おかえり！']]);
       return roomVisit(55,pose,line);

@@ -1,5 +1,9 @@
 // One shared clock. No timers, check-ins or mutable balance required for earnings.
 window.PostOffice=(()=>{
+  // One-off holiday in Tokyo. Day numbers are calendar dates, like balance().
+  const first=Date.UTC(2026,11,29)/86400000;
+  const holiday=(day=Math.floor((Date.now()+32400000)/86400000))=>day>=first&&day<first+6;
+  const festive=day=>day>=first-1&&day<first+10;
   const vehicles=['徒歩','自転車','郵便バイク','軽自動車','郵便トラック','ヘリコプター','ロケット'];
   const limits=[0,50,150,300,500,1000,3000];
   const rooms=['小さな郵便局','花の庭の家','海風の別荘','紅葉の町家','雪山のロッジ','パリの邸宅','星空の天文台']
@@ -23,7 +27,7 @@ window.PostOffice=(()=>{
   // Never write on playback or count an app opening as another delivery.
   const tipStart=20812;
   function tipSchedule(day,tier){
-    if(day<tipStart)return [];
+    if(holiday(day)||day<tipStart)return [];
     const span=spans[tier],morning=Math.floor(14400/span),count=morning+Math.floor(23400/span);
     const n=3+window.Plush.roll(day+518)%4;
     return Array.from({length:n},(_,i)=>{
@@ -47,7 +51,7 @@ window.PostOffice=(()=>{
     for(const book of days)for(const [d,n] of Object.entries(book))if(+d<20809)prior+=n;
     for(let d=20809;d<=day;d++){
       previous=active;active=rank(prior+income+tips);
-      bonus=d>=20810?active+event(d)[2]:0;
+      bonus=!holiday(d)&&d>=20810?active+event(d)[2]:0;
       if(d<=last){amount=window.Plush.salary(d)+bonus;income+=amount}
       if(d>=tipStart){
         for(const receipt of (d===day?stops(d,active):tipSchedule(d,active))){
@@ -165,6 +169,7 @@ window.PostOffice=(()=>{
   // Each round contains several stops, followed by a different route.
   function route(now,tier){
     const time=now+32400000,day=Math.floor(time/86400000),elapsed=(time%86400000-28800000)/1000;
+    if(holiday(day))return {day,holiday:true,live:false,done:false,count:0,delivered:0,tip:0};
     const live=elapsed>=0&&elapsed<39600,done=elapsed>=39600;
     const span=spans[tier];
     // Half an hour for lunch. Round lengths divide both halves or use the final part for paperwork.
@@ -234,5 +239,5 @@ window.PostOffice=(()=>{
     if(choice?.level!==level||!Number.isInteger(choice.id)||choice.id<0||choice.id>level)return level;
     return choice.id;
   }
-  return {towns,rooms,vehicles,limits,coins,ride,balance,tipSchedule,route,streetView,selectedRoom};
+  return {holiday,festive,towns,rooms,vehicles,limits,coins,ride,balance,tipSchedule,route,streetView,selectedRoom};
 })();

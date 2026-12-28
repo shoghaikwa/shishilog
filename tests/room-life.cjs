@@ -112,4 +112,4 @@ for(const [i,body] of bodies.entries()){
   assert.equal(bodyAt(midnight+7*86400000),body);
   assert(core.has('bg/decor/'+body+'.webp'));
 }
-assert(core.has('bg/decor/tree.webp'));
+for(const name of ['shime','mochi','fan','kadomatsu'])assert(core.has('bg/decor/'+name+'.webp'));
